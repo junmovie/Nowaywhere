@@ -3901,7 +3901,8 @@
         if (rpc && typeof rpc === "object" && Number(rpc.today_players) > 0) {
           const avgKm = Math.round(Number(rpc.avg_km) || base.avgKm);
           const avgPts = Math.max(180, Math.min(860, Math.round(1000 * Math.exp(-avgKm / 13000))));
-          const topPct = Math.max(1, Math.min(99, Math.round(Number(rpc.top_pct) || base.topPct)));
+          let topPct = Math.max(1, Math.min(99, Math.round(Number(rpc.top_pct) || base.topPct)));
+          if (myKm <= 0 || myPts >= 1000) topPct = 1;
           return {
             avgPts,
             avgKm,
@@ -3919,8 +3920,10 @@
           const kms = todayRows.map(r => Number(r.total_km) || 0);
           const avgKm = Math.round(kms.reduce((a, b) => a + b, 0) / kms.length);
           const avgPts = Math.max(180, Math.min(860, Math.round(1000 * Math.exp(-avgKm / 13000))));
-          const betterOrEqual = kms.filter(k => k <= myKm).length;
-          const topPct = Math.max(1, Math.min(99, Math.round((betterOrEqual / kms.length) * 100)));
+          const strictlyBetter = kms.filter(k => k < myKm).length;
+          const topPct = (myKm <= 0 || myPts >= 1000 || strictlyBetter === 0)
+            ? 1
+            : Math.max(1, Math.min(99, Math.round((strictlyBetter / kms.length) * 100)));
           return {
             avgPts,
             avgKm,
@@ -4346,9 +4349,23 @@
       const summary = buildShareSummary();
       const myPts = calcDeckPoints();
       const cr = v9LastCrowd || getBaselineCrowdMetrics(getTodayDailySpec().dateKey, myPts, summary.totalKm);
+      const displayTopPct = (summary.totalKm <= 0 || myPts >= 1000) ? 1 : Math.max(1, Math.min(99, Math.round(Number(cr.topPct) || 1)));
       const svgRaw = PERSONA_AVATARS[summary.pKey] || PERSONA_AVATARS.mythbuster;
       const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgRaw);
       const img = new Image();
+      const drawRoundRect = (ctx, x, y, w, h, r) => {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      };
       img.onload = () => {
         const W = 1080, H = 1440;
         const cvs = document.createElement("canvas");
@@ -4362,76 +4379,171 @@
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);
 
+        // Outer neon frame
         ctx.strokeStyle = "rgba(196, 248, 42, 0.5)";
         ctx.lineWidth = 5;
-        ctx.strokeRect(40, 40, W - 80, H - 80);
+        drawRoundRect(ctx, 40, 40, W - 80, H - 80, 28);
+        ctx.stroke();
 
         const l = state.lang || "en";
-        const topTxt = l === "ko" ? ("전체 상위 " + cr.topPct + "%") : ("TOP " + cr.topPct + "%");
+        const topTxt = l === "ko" ? ("전체 상위 " + displayTopPct + "%") : ("TOP " + displayTopPct + "%");
+        const socialHandle = (window.NOWAYWHERE_CONFIG && window.NOWAYWHERE_CONFIG.socialHandle) || "@playnowaywhere";
 
         // Header
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
         ctx.fillStyle = "#c4f82a";
         ctx.font = "900 32px 'Space Grotesk', sans-serif";
-        ctx.fillText("✦ NoWayWhere?  ·  " + state.setLabel, 88, 118);
+        ctx.fillText("✦ NoWayWhere?  ·  " + state.setLabel, 88, 118, 904);
 
-        // Top % pill
-        ctx.fillStyle = "#c4f82a";
-        ctx.fillRect(88, 156, 250, 54);
-        ctx.fillStyle = "#090b10";
+        // Top % pill (auto-sized to text)
         ctx.font = "900 28px 'Space Grotesk', sans-serif";
-        ctx.fillText(topTxt, 114, 193);
+        const topW = Math.max(210, Math.min(360, ctx.measureText(topTxt).width + 52));
+        ctx.fillStyle = "#c4f82a";
+        drawRoundRect(ctx, 88, 154, topW, 54, 12);
+        ctx.fill();
+        ctx.fillStyle = "#090b10";
+        ctx.fillText(topTxt, 88 + 26, 191);
 
-        // Avatar + Title
+        // Avatar + Persona Title
         ctx.drawImage(img, 88, 236, 170, 170);
         ctx.fillStyle = "#ffffff";
-        ctx.font = "900 60px 'Space Grotesk', sans-serif";
-        ctx.fillText(summary.persona.name, 286, 308);
+        ctx.font = "900 58px 'Space Grotesk', sans-serif";
+        ctx.fillText(summary.persona.name, 286, 306, 706);
 
         ctx.fillStyle = "#cbd5e1";
-        ctx.font = "700 28px 'Space Grotesk', sans-serif";
+        ctx.font = "700 30px 'Space Grotesk', sans-serif";
         const dots = state.roundOutcomes.map(o => o === "bullseye" ? "🟢" : (o === "close" ? "🟡" : "🔴")).join("  ");
         ctx.fillText(dots, 286, 366);
 
-        // Score vs Average Boxes
+        // Score vs Average Boxes (generous padding so 1000 / 1000 never overflows)
+        const boxY = 446, boxH = 200, boxW = 436;
         ctx.fillStyle = "rgba(0,0,0,0.42)";
-        ctx.fillRect(88, 446, 436, 200);
-        ctx.fillRect(556, 446, 436, 200);
-        ctx.strokeStyle = "rgba(196,248,42,0.55)";
+        drawRoundRect(ctx, 88, boxY, boxW, boxH, 20);
+        ctx.fill();
+        drawRoundRect(ctx, 556, boxY, boxW, boxH, 20);
+        ctx.fill();
         ctx.lineWidth = 3;
-        ctx.strokeRect(88, 446, 436, 200);
+        ctx.strokeStyle = "rgba(196,248,42,0.55)";
+        drawRoundRect(ctx, 88, boxY, boxW, boxH, 20);
+        ctx.stroke();
         ctx.strokeStyle = "rgba(255,255,255,0.18)";
-        ctx.strokeRect(556, 446, 436, 200);
+        drawRoundRect(ctx, 556, boxY, boxW, boxH, 20);
+        ctx.stroke();
 
         ctx.fillStyle = "#c4f82a";
-        ctx.font = "800 24px 'Space Grotesk', sans-serif";
-        ctx.fillText(l === "ko" ? "내 스코어" : "MY SCORE", 122, 496);
+        ctx.font = "800 22px 'Space Grotesk', sans-serif";
+        ctx.fillText(l === "ko" ? "내 스코어" : "MY SCORE", 122, 496, 368);
         ctx.fillStyle = "#94a3b8";
-        ctx.fillText(l === "ko" ? "참여자 평균" : "PLAYERS AVG", 590, 496);
+        ctx.fillText(l === "ko" ? "참여자 평균" : "PLAYERS AVG", 590, 496, 368);
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = "900 72px 'Space Grotesk', sans-serif";
-        ctx.fillText(myPts + " / 1000", 122, 576);
+        ctx.font = "900 54px 'Space Grotesk', sans-serif";
+        ctx.fillText(myPts + " / 1000", 122, 566, 368);
         ctx.fillStyle = "#cbd5e1";
-        ctx.fillText(cr.avgPts + " / 1000", 590, 576);
+        ctx.fillText(cr.avgPts + " / 1000", 590, 566, 368);
 
         ctx.fillStyle = "#c4f82a";
-        ctx.font = "700 25px 'Space Grotesk', sans-serif";
-        ctx.fillText("🎯 " + summary.bullseyes + "/5  ·  " + summary.totalKm.toLocaleString("en-US") + " km", 122, 622);
+        ctx.font = "700 24px 'Space Grotesk', sans-serif";
+        ctx.fillText("🎯 " + summary.bullseyes + "/5  ·  " + summary.totalKm.toLocaleString("en-US") + " km", 122, 618, 368);
         ctx.fillStyle = "#94a3b8";
-        ctx.fillText((l === "ko" ? "평균 오차 " : "Avg ") + cr.avgKm.toLocaleString("en-US") + " km", 590, 622);
+        ctx.fillText((l === "ko" ? "평균 오차 " : "Avg ") + cr.avgKm.toLocaleString("en-US") + " km", 590, 618, 368);
 
-        // Spoiler-free 5-Round Trajectory World Map!
-        const mapCvs = document.createElement("canvas");
-        mapCvs.width = 904; mapCvs.height = 520;
-        drawReviewDetailMap(mapCvs, -1, false); // spoiler-free glowing arcs!
-        ctx.drawImage(mapCvs, 88, 690, 904, 520);
-        ctx.strokeStyle = "rgba(255,255,255,0.18)";
-        ctx.strokeRect(88, 690, 904, 520);
+        // Spoiler-Free 5-Round Score Breakdown Panel (replaces spoiler world map!)
+        const panelX = 88, panelY = 690, panelW = 904, panelH = 540;
+        ctx.fillStyle = "rgba(8, 12, 24, 0.72)";
+        drawRoundRect(ctx, panelX, panelY, panelW, panelH, 22);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.16)";
+        ctx.lineWidth = 2.5;
+        drawRoundRect(ctx, panelX, panelY, panelW, panelH, 22);
+        ctx.stroke();
 
-        // Footer
+        // Panel header
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "800 24px 'Space Grotesk', sans-serif";
+        ctx.fillText(l === "ko" ? "라운드별 결과" : "ROUND BREAKDOWN", panelX + 36, panelY + 54);
+        ctx.textAlign = "right";
         ctx.fillStyle = "#c4f82a";
-        ctx.font = "800 32px 'Space Grotesk', sans-serif";
-        ctx.fillText("Play today's 5 clues → " + getPublicDisplayHost() + "   @playnowaywhere", 88, 1322);
+        ctx.font = "700 21px 'Space Grotesk', sans-serif";
+        ctx.fillText(l === "ko" ? "🔒 스포일러 없음 · 정답 비공개" : "🔒 SPOILER-FREE · NO ANSWERS SHOWN", panelX + panelW - 36, panelY + 54);
+
+        // 5 round horizontal score bars
+        const rowStartY = panelY + 94;
+        const rowGap = 82;
+        const barX = panelX + 128;
+        const barW = 472;
+        const barH = 38;
+
+        for (let i = 0; i < 5; i++) {
+          const out = state.roundOutcomes[i] || "pending";
+          const kmVal = Number(state.roundKm[i]);
+          const km = isNaN(kmVal) ? 0 : Math.round(kmVal);
+          const pts = out === "pending" ? 0 : calcRoundPoints(km, out === "bullseye");
+          const ratio = Math.max(0, Math.min(1, pts / 200));
+          const y = rowStartY + i * rowGap;
+
+          const color = out === "bullseye" ? "#4ade80" : (out === "close" ? "#facc15" : "#f87171");
+          const badge = out === "bullseye" ? "🟢" : (out === "close" ? "🟡" : "🔴");
+
+          // Row subtle container
+          ctx.fillStyle = "rgba(255,255,255,0.04)";
+          drawRoundRect(ctx, panelX + 28, y - 10, panelW - 56, 62, 14);
+          ctx.fill();
+
+          // Q label + dot
+          ctx.textAlign = "left";
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 26px 'Space Grotesk', sans-serif";
+          ctx.fillText("Q" + (i + 1) + "  " + badge, panelX + 46, y + 30);
+
+          // Bar track
+          ctx.fillStyle = "rgba(255,255,255,0.10)";
+          drawRoundRect(ctx, barX, y + 2, barW, barH, 10);
+          ctx.fill();
+
+          // Bar fill
+          const fillW = Math.max(ratio > 0 ? 18 : 0, Math.round(barW * ratio));
+          if (fillW > 0) {
+            ctx.fillStyle = color;
+            drawRoundRect(ctx, barX, y + 2, fillW, barH, 10);
+            ctx.fill();
+          }
+
+          // Points & distance text
+          ctx.textAlign = "right";
+          ctx.fillStyle = color;
+          ctx.font = "900 24px 'Space Grotesk', sans-serif";
+          ctx.fillText(pts + " / 200", panelX + panelW - 148, y + 30);
+
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "700 20px 'Space Grotesk', sans-serif";
+          const distLabel = out === "bullseye" ? "0 km" : (km.toLocaleString("en-US") + " km");
+          ctx.fillText(distLabel, panelX + panelW - 44, y + 29, 98);
+        }
+
+        // Subtle tagline inside bottom of panel
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(203, 213, 225, 0.78)";
+        ctx.font = "600 22px 'Space Grotesk', sans-serif";
+        ctx.fillText(
+          l === "ko" ? "오늘의 5개 반전 상식, 맞힐 수 있을까요?" : "Can you beat this score on today's 5 plot twists?",
+          panelX + panelW / 2,
+          panelY + panelH - 22
+        );
+
+        // Centered Footer (always comfortably inside the outer frame)
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#c4f82a";
+        ctx.font = "800 26px 'Space Grotesk', sans-serif";
+        ctx.fillText(
+          (l === "ko" ? "오늘의 5문제 도전하기 → " : "Play today's 5 clues → ") + getPublicDisplayHost() + "  ·  " + socialHandle,
+          W / 2,
+          1328,
+          890
+        );
+        ctx.textAlign = "left";
 
         onReady(cvs, summary);
       };

@@ -118,10 +118,18 @@ begin
   if v_today <= 0 then
     v_pct := 15;
   else
-    select count(*) into v_better
-      from public.daily_scores
-      where daily_date = p_date and total_km <= p_my_km;
-    v_pct := greatest(1, least(99, round((greatest(1, v_better)::numeric / v_today::numeric) * 100)));
+    if p_my_km <= 0 then
+      v_pct := 1;
+    else
+      select count(*) into v_better
+        from public.daily_scores
+        where daily_date = p_date and total_km < p_my_km;
+      if v_better = 0 then
+        v_pct := 1;
+      else
+        v_pct := greatest(1, least(99, round((v_better::numeric / v_today::numeric) * 100)));
+      end if;
+    end if;
   end if;
 
   return json_build_object(
