@@ -152,7 +152,7 @@
             <span>💡</span>
             <span id="lblSubmitFactBtn">+Fact</span>
           </button>
-          <button id="btnOpenPool" type="button" class="tactile-btn px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 flex items-center gap-1">
+          <button id="btnOpenPool" type="button" title="World Atlas & Stages (Stage 1/6)" class="tactile-btn px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 flex items-center gap-1">
             <span>🎲</span>
             <span id="headerPoolCount" class="font-display">0/35</span>
           </button>
@@ -339,6 +339,21 @@
             <div id="resultBullseyeCount" class="font-display text-lg sm:text-xl font-bold text-white">0 / 5</div>
           </div>
         </div>
+
+        <!-- v8 Atlas Progress & Next Daily Countdown -->
+        <div class="relative z-10 mb-2.5 grid grid-cols-2 gap-1.5 text-[11px]">
+          <div class="rounded-2xl px-3 py-2 bg-white/[0.04] border border-white/10 flex flex-col">
+            <span id="lblResAtlas" class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">WORLD ATLAS</span>
+            <span id="resAtlasPct" class="font-display font-extrabold text-[#c4f82a]">0 / 210 (0.0%)</span>
+          </div>
+          <div class="rounded-2xl px-3 py-2 bg-white/[0.04] border border-white/10 flex flex-col">
+            <span id="lblResNextDaily" class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">NEXT DAILY IN</span>
+            <span id="resNextCountdown" class="font-display font-extrabold text-white">--:--:--</span>
+          </div>
+        </div>
+        <button id="btnOpenAtlasFromResult" type="button" class="tactile-btn relative z-10 w-full mb-2.5 py-2.5 px-3 rounded-2xl text-xs font-extrabold bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 flex items-center justify-center gap-1.5">
+          🗺️ <span id="lblOpenAtlasFromResult">View World Atlas & Certificate</span>
+        </button>
 
         <!-- 1v1 Duel Verdict (only in 1v1 Duel) -->
         <div id="duelSummaryBox" class="hidden relative z-10 mb-2.5 p-2.5 rounded-2xl bg-violet-500/15 border border-violet-400/35 text-xs">
@@ -865,6 +880,13 @@
     };
 
     const CLUE_SVGS = {
+      ballpoint: `<svg viewBox="0 0 120 120" class="w-full h-full"><defs><linearGradient id="bp1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0284c7"/></linearGradient></defs><rect width="120" height="120" rx="26" fill="#082f49" fill-opacity="0.35"/><g transform="rotate(-42 60 60)"><rect x="52" y="18" width="16" height="66" rx="6" fill="url(#bp1)" stroke="#e0f2fe" stroke-width="2.5"/><rect x="55" y="10" width="10" height="10" rx="3" fill="#c4f82a"/><polygon points="52,84 68,84 60,104" fill="#f8fafc"/><circle cx="60" cy="104" r="3" fill="#0284c7"/></g><path d="M36 96 Q60 112 88 92" fill="none" stroke="#c4f82a" stroke-width="4" stroke-linecap="round"/></svg>`,
+      snakesladders: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="26" fill="#4a044e" fill-opacity="0.35"/><g stroke="#f0abfc" stroke-width="4.5" stroke-linecap="round"><line x1="30" y1="98" x2="54" y2="24"/><line x1="48" y1="102" x2="72" y2="28"/><line x1="35" y1="84" x2="53" y2="88"/><line x1="40" y1="68" x2="58" y2="72"/><line x1="45" y1="52" x2="63" y2="56"/><line x1="50" y1="36" x2="68" y2="40"/></g><path d="M88 26 C102 36, 70 50, 92 66 C108 78, 66 86, 82 102" fill="none" stroke="#c4f82a" stroke-width="8" stroke-linecap="round"/><circle cx="88" cy="24" r="6" fill="#c4f82a"/></svg>`,
+      rubik: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="26" fill="#1e1b4b" fill-opacity="0.45"/><g transform="translate(22 22)"><rect x="0" y="0" width="23" height="23" rx="4" fill="#ef4444"/><rect x="26" y="0" width="23" height="23" rx="4" fill="#facc15"/><rect x="52" y="0" width="23" height="23" rx="4" fill="#3b82f6"/><rect x="0" y="26" width="23" height="23" rx="4" fill="#f8fafc"/><rect x="26" y="26" width="23" height="23" rx="4" fill="#22c55e"/><rect x="52" y="26" width="23" height="23" rx="4" fill="#f97316"/><rect x="0" y="52" width="23" height="23" rx="4" fill="#f97316"/><rect x="26" y="52" width="23" height="23" rx="4" fill="#ef4444"/><rect x="52" y="52" width="23" height="23" rx="4" fill="#facc15"/></g></svg>`,
+      salmonsushi: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="26" fill="#0f172a" fill-opacity="0.4"/><rect x="26" y="60" width="68" height="28" rx="14" fill="#f8fafc"/><path d="M18 62 C26 36, 94 36, 102 62 C90 70, 30 70, 18 62 Z" fill="#fb7185" stroke="#fff7ed" stroke-width="2"/><path d="M36 46 L48 64 M54 42 L66 64 M72 44 L84 62" stroke="#fed7aa" stroke-width="3.5" stroke-linecap="round"/><rect x="52" y="42" width="16" height="46" rx="3" fill="#0f172a" opacity="0.88"/></svg>`,
+      orangecarrot: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="26" fill="#431407" fill-opacity="0.35"/><path d="M74 36 C82 18, 98 20, 92 38 C108 34, 108 50, 88 50" fill="none" stroke="#4ade80" stroke-width="7" stroke-linecap="round"/><path d="M78 40 C92 52, 46 102, 24 100 C18 98, 62 32, 78 40 Z" fill="#f97316" stroke="#fed7aa" stroke-width="2.5"/><path d="M62 56 L70 62 M50 70 L58 76 M38 84 L44 88" stroke="#ffedd5" stroke-width="3" stroke-linecap="round"/></svg>`,
+      jikji: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="26" fill="#172554" fill-opacity="0.4"/><rect x="26" y="18" width="68" height="84" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="4"/><line x1="40" y1="18" x2="40" y2="102" stroke="#92400e" stroke-width="3" stroke-dasharray="4 5"/><g fill="#1e293b"><rect x="48" y="32" width="36" height="6" rx="2"/><rect x="48" y="46" width="30" height="5" rx="2"/><rect x="48" y="58" width="36" height="5" rx="2"/><rect x="48" y="70" width="24" height="5" rx="2"/><rect x="48" y="82" width="32" height="5" rx="2"/></g><circle cx="84" cy="84" r="9" fill="#dc2626" opacity="0.85"/></svg>`,
+      halloween: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="26" fill="#2e1065" fill-opacity="0.45"/><path d="M56 28 C58 18, 68 18, 66 30" fill="none" stroke="#4ade80" stroke-width="7" stroke-linecap="round"/><ellipse cx="60" cy="68" rx="38" ry="30" fill="#ea580c" stroke="#fed7aa" stroke-width="2.5"/><ellipse cx="60" cy="68" rx="20" ry="29" fill="#f97316" opacity="0.7"/><polygon points="44,58 54,58 49,49" fill="#fef08a"/><polygon points="66,58 76,58 71,49" fill="#fef08a"/><path d="M40 76 L48 84 L55 77 L60 85 L65 77 L72 84 L80 76" fill="none" stroke="#fef08a" stroke-width="4" stroke-linejoin="round"/></svg>`,
       boba: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <rect x="52" y="6" width="8" height="36" rx="3" transform="rotate(11 56 24)" fill="#a855f7"/>
         <path d="M28 32 L72 32 L66 88 Q65 93 60 93 L40 93 Q35 93 34 88 Z" fill="#f5d0a9" stroke="#1e1b4b" stroke-width="2.5"/>
@@ -1167,14 +1189,14 @@
         }
       },
       {
-        id: "churros", setTag: "DAILY #01", targetCid: "156", trapCid: "724", isPlotTwist: true,
-        bg: "linear-gradient(135deg, #3b0764 0%, #a21caf 52%, #fb7185 100%)",
+        id: "ballpoint", setTag: "DAILY #02", targetCid: "032", trapCid: "840", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #0c4a6e 0%, #0284c7 52%, #7dd3fc 100%)",
         i18n: {
-          en: { cat: "ROUND 5 BOSS · 94% MISS", ct: "CHURROS", cs: "Final Boss · Sugar Fried Dough", trapLbl: "Spain · 77.6%", note: "77.6% guessed Spain · 94.2% missed overall (Radical Storage survey)", q: "Round 5 Final Boss: Crispy fried-dough sticks! Where did the original savory fried-dough strip technique begin centuries before sugar-dusted churros hit café tables?", t: "China · 'Youtiao' Fried Dough Ancestor", b: "⚠️ Ultimate Plot Twist! 94.2% missed Churros (77.6% picked Spain) — Portuguese sailors encountered salted fried 'youtiao' strips in China and brought the technique west." },
-          ko: { cat: "5라운드 보스 · 오답률 94%", ct: "추로스 (CHURROS)", cs: "10명 중 9명이 틀리는 최종 보스", trapLbl: "스페인 · 77.6%", note: "77.6%가 스페인에 낚임 · 전체 오답률 94.2%!", q: "5라운드 최종 보스: 바삭하게 튀겨낸 길쭉한 도우 간식 '추로스'! 설탕 뿌린 추로스가 카페에 퍼지기 수백 년 전, 이 길쭉한 튀김 반죽 조리법이 처음 시작된 원조 나라는?", t: "중국 · 추로스의 조상 '유탸오(油条)'", b: "⚠️ 역대급 반전! 설문에서 무려 94.2%가 틀렸고 77.6%가 스페인에 낚였습니다. 중국 아침 튀김 빵 '유탸오'가 이베리아로 전해져 별 모양 추로스가 됐습니다." },
-          ja: { cat: "最終ボス · 誤答率94%", ct: "チュロス", cs: "94.2%が間違える最終問題", trapLbl: "スペイン · 77.6%", note: "77.6%がスペインを選択 · 誤答率94.2%！", q: "最終ボス：サクサクの揚げ生地おやつ「チュロス」！砂糖をまぶすカフェ定番になる何世紀も前、この細長い揚げパン製法が最初に生まれた国はどこ？", t: "中国 · 原型の揚げパン「油条」", b: "⚠️ 最大のどんでん返し！94.2%が不正解（77.6%がスペイン）。中国の朝食「油条」がイベリア半島へ伝わり星形チュロスになりました。" },
-          zh: { cat: "终极反转 · 94%答错", ct: "吉事果 CHURROS", cs: "94.2%玩家答错的终极题", trapLbl: "西班牙 · 77.6%", note: "77.6%误选西班牙 · 总错误率高达94.2%！", q: "第5题终极Boss：外酥里嫩的长条炸面点“吉事果（Churros）”！在裹糖吉事果流行于欧洲咖啡馆数百年之前，这种长条炸面团技艺最早源自哪国？", t: "中国 · 早餐“油条”西传", b: "⚠️ 惊天反转！调查中94.2%的人答错（77.6%选了西班牙），它的原型正是葡萄牙水手从中国学回去的早餐油条。" },
-          es: { cat: "JEFE FINAL · 94% FALLA", ct: "CHURROS", cs: "El 94,2% falla esta ronda", trapLbl: "España · 77,6%", note: "77,6% eligió España · 94,2% falló en total", q: "Ronda Final: ¡Bastones crujientes de masa frita! ¿En qué país nació la técnica original de freír tiras de masa siglos antes de los churros con azúcar?", t: "China · El Ancestro 'Youtiao'", b: "⚠️ ¡Giro final! El 94,2% falló: marineros portugueses conocieron el 'youtiao' en China y llevaron la técnica a Iberia." }
+          en: { cat: "EVERYDAY INVENTIONS", ct: "BALLPOINT PEN", cs: "Pocket Ink Classic (Birome)", trapLbl: "United States", note: "László Bíró launched the commercial ballpoint pen in Buenos Aires in 1943", q: "Nearly every desk on Earth has one today — in which country did inventor László Bíró launch the first commercially successful modern ballpoint pen ('Birome') in 1943?", t: "Argentina (Buenos Aires, 1943)", b: "⚠️ Plot Twist! Born in Hungary, László Bíró built and sold the iconic 'Birome' in Argentina, where the Royal Air Force even ordered pens for high-altitude flight!" },
+          ko: { cat: "일상 발명품 반전", ct: "볼펜 (비롬)", cs: "전 세계 책상 위의 필수품", trapLbl: "미국", note: "1943년 라슬로 비로가 부에노스아이레스에서 상용화", q: "오늘날 전 세계 책상에 하나씩 있는 현대식 '볼펜'! 1943년 발명가 라슬로 비로가 처음 상용화해 대히트시킨 나라는 어디일까요?", t: "아르헨티나 (부에노스아이레스, 1943)", b: "⚠️ 상식 반전! 헝가리 출신 라슬로 비로가 아르헨티나로 이주해 '비롬(Birome)'이라는 이름으로 상용화했고, 영국 공군도 고고도 비행용으로 주문했습니다!" },
+          ja: { cat: "身近な発明の罠", ct: "ボールペン", cs: "世界中で愛される文房具", trapLbl: "アメリカ", note: "1943年にブエノスアイレスで商業化成功", q: "今や世界中のデスクにある現代の「ボールペン」。1943年に発明家ラースロー・ビーローが世界で初めて商業化に成功した国はどこ？", t: "アルゼンチン（ブエノスアイレス、1943年）", b: "⚠️ ハンガリー出身のビーローがアルゼンチンで「ビローム」として発売し、イギリス空軍も高度飛行用に採用しました。" },
+          zh: { cat: "日常发明反转", ct: "圆珠笔", cs: "全球书桌必备文具", trapLbl: "美国", note: "1943年在布宜诺斯艾利斯率先商业化", q: "如今几乎每张书桌上都有的现代“圆珠笔”，1943年发明家拉兹洛·比罗是在哪个国家首次成功实现商业化的？", t: "阿根廷（布宜诺斯艾利斯，1943）", b: "⚠️ 大反转！匈牙利裔的比罗在阿根廷推出 Birome 圆珠笔，连英国空军都专门订购用于高空飞行！" },
+          es: { cat: "INVENTO COTIDIANO", ct: "BOLÍGRAFO (BIROME)", cs: "El clásico de bolsillo", trapLbl: "Estados Unidos", note: "Lanzado comercialmente en Buenos Aires en 1943", q: "Casi todos los escritorios tienen uno: ¿en qué país lanzó László Bíró en 1943 el primer bolígrafo moderno exitoso ('Birome')?", t: "Argentina (Buenos Aires, 1943)", b: "⚠️ ¡Giro! Bíró lanzó la célebre 'Birome' en Argentina, y hasta la Fuerza Aérea Británica encargó miles para volar a gran altura." }
         }
       },
 
@@ -1315,25 +1337,25 @@
         }
       },
       {
-        id: "winterpram", setTag: "DAILY #06", targetCid: "208", trapCid: "124", isPlotTwist: false,
-        bg: "linear-gradient(135deg, #0c4a6e 0%, #0284c7 52%, #38bdf8 100%)",
+        id: "orangecarrot", setTag: "DAILY #06", targetCid: "528", trapCid: "840", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #431407 0%, #ea580c 52%, #fbbf24 100%)",
         i18n: {
-          en: { cat: "EVERYDAY CULTURE", ct: "WINTER CAFE PRAM NAPS", cs: "Babies Sleeping Outdoors in Snow", trapLbl: "Canada", note: "High-trust Nordic outdoor infant nap tradition", q: "Parents sip coffee indoors while bundled babies nap peacefully in strollers parked on chilly winter sidewalks — a signature parenting norm of which kingdom?", t: "Denmark · Outdoor Pram Nap Culture", b: "Danish parents and health visitors swear by crisp fresh-air naps in insulated prams parked right outside cafés and windows." },
-          ko: { cat: "일상 육아 문화", ct: "겨울 카페 밖 유모차 낮잠", cs: "눈 내리는 거리 위 평화로운 낮잠", trapLbl: "캐나다", note: "찬 바깥 공기가 수면·면역에 좋다는 북유럽 고신뢰 문화", q: "한겨울에도 부모는 카페 안에서 커피를 마시고, 패딩 침낭에 싸인 아기들은 카페 밖 인도 유모차에서 줄지어 낮잠을 자는 일상 풍경으로 유명한 왕국은?", t: "덴마크 · 야외 유모차 낮잠 문화", b: "신선한 찬 공기가 아기 숙면에 좋다는 믿음과 높은 치안 신뢰 덕분에 덴마크 카페 앞엔 겨울에도 유모차가 나란히 주차됩니다." },
-          ja: { cat: "世界の日常文化", ct: "冬のカフェ外ベビーカー昼寝", cs: "雪の歩道で赤ちゃんがすやすや", trapLbl: "カナダ", note: "新鮮な冷気と高い治安信頼から生まれた北欧習慣", q: "冬でも親はカフェの中でコーヒーを飲み、防寒した赤ちゃんが店先の歩道のベビーカーでお昼寝する光景で知られる王国は？", t: "デンマーク · 屋外お昼寝カルチャー", b: "冷たく新鮮な空気が赤ちゃんの眠りを深くするという考えと高い信頼社会を象徴するデンマークの日常です。" },
-          zh: { cat: "日常文化奇观", ct: "冬日咖啡馆外婴儿车午睡", cs: "寒风人行道上的安心熟睡", trapLbl: "加拿大", note: "高信任度社会与户外新鲜空气育儿传统", q: "哪怕在寒冷冬日，父母在咖啡馆内喝咖啡，裹得严实的宝宝却成排停在门外人行道婴儿车里酣睡——这是哪个北欧王国的日常？", t: "丹麦 · 户外婴儿车午睡传统", b: "丹麦父母普遍相信清冽的户外空气有助于婴儿深睡，咖啡馆窗外成排的婴儿车是当地独特风景。" },
-          es: { cat: "CULTURA COTIDIANA", ct: "SIESTA EN CARRITO AL FRÍO", cs: "Bebés durmiendo fuera del café", trapLbl: "Canadá", note: "Tradición nórdica de aire fresco y alta confianza social", q: "Los padres toman café dentro mientras sus bebés bien abrigados duermen la siesta en carritos en la acera invernal: ¿de qué reino es típico?", t: "Dinamarca · Siestas al Aire Libre", b: "En Dinamarca es habitual ver filas de cochecitos fuera de los cafés incluso en pleno invierno." }
+          en: { cat: "VEGGIE PLOT TWIST", ct: "ORANGE CARROTS", cs: "Originally Purple & Yellow!", trapLbl: "United States", note: "Bred bright orange in the 17th century (often linked to the House of Orange)", q: "Carrots used to be mostly purple, yellow, or white — in which country did 17th-century farmers popularize the bright orange carrots we eat today?", t: "Netherlands (17th Century)", b: "⚠️ Plot Twist! Dutch growers selectively bred vivid orange carrots in the 1600s, and the color later became strongly associated with the Dutch royal House of Orange!" },
+          ko: { cat: "채소 상식 반전", ct: "주황색 당근", cs: "원래 당근은 보라색·노란색!", trapLbl: "미국", note: "17세기 네덜란드 농부들이 주황색 품종을 대중화", q: "원래 야생 당근은 보라색이나 노란색이 대부분이었습니다. 17세기 오늘날 우리가 먹는 선명한 '주황색 당근'을 개량해 퍼뜨린 나라는?", t: "네덜란드 (17세기)", b: "⚠️ 상식 반전! 네덜란드 농부들이 달고 튼튼한 주황색 당근을 개량해 전 세계에 퍼뜨렸으며, 왕실 '오라녀(Orange)' 가문과도 엮여 유명해졌습니다!" },
+          ja: { cat: "野菜の常識の罠", ct: "オレンジ色のニンジン", cs: "昔は紫や黄色が主流だった！", trapLbl: "アメリカ", note: "17世紀のオランダでオレンジ色の品種が定着", q: "かつてニンジンは紫や白・黄色が主流でした。17世紀に今日のような鮮やかな「オレンジ色のニンジン」を広めた国はどこ？", t: "オランダ（17世紀）", b: "⚠️ 17世紀のオランダの農家が改良したオレンジ色のニンジンが世界基準になり、王家のオレンジ家とも結びついて広まりました！" },
+          zh: { cat: "蔬菜冷知识反转", ct: "橙色胡萝卜", cs: "古代胡萝卜其实是紫色和白色！", trapLbl: "美国", note: "17世纪由荷兰农夫选育并推广", q: "历史上胡萝卜大多是紫色、黄色或白色的——17世纪是哪个国家的农民把如今常见的“橙色胡萝卜”培育并推广至全球的？", t: "荷兰（17世纪）", b: "⚠️ 大反转！17世纪荷兰农夫选育出更甜美的橙色胡萝卜，后来还与象征荷兰王室的“奥兰治橙色”紧密相连。" },
+          es: { cat: "MITO DE LA HUERTA", ct: "ZANAHORIA NARANJA", cs: "¡Antes eran moradas y amarillas!", trapLbl: "Estados Unidos", note: "Seleccionadas en el siglo XVII", q: "Las zanahorias solían ser moradas, blancas o amarillas. ¿En qué país se popularizaron en el siglo XVII las naranjas que comemos hoy?", t: "Países Bajos (siglo XVII)", b: "⚠️ ¡Giro! Agricultores neerlandeses desarrollaron en el siglo XVII las zanahorias naranjas que conquistaron el mundo." }
         }
       },
       {
-        id: "tombili", setTag: "DAILY #05", targetCid: "792", trapCid: "300", isPlotTwist: false,
-        bg: "linear-gradient(135deg, #78350f 0%, #d97706 52%, #fbbf24 100%)",
+        id: "halloween", setTag: "DAILY #05", targetCid: "372", trapCid: "840", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #2e1065 0%, #c2410c 55%, #facc15 100%)",
         i18n: {
-          en: { cat: "STREET CULTURE", ct: "TOMBILI CAT STATUE", cs: "Bronze Monument to a Chubby Cat", trapLbl: "Greece", note: "Unveiled in Kadikoy, Istanbul on World Animal Day 2016", q: "When viral street cat 'Tombili' — famous for leaning one paw on a sidewalk step like a boss — passed away, locals cast a bronze statue on his exact spot in which country?", t: "Turkey (Istanbul) · Tombili of Kadikoy", b: "Istanbul reveres its hundreds of thousands of communal street cats, immortalizing chubby lounger Tombili in bronze in 2016." },
-          ko: { cat: "거리 일상 문화", ct: "팔 걸친 길고양이 동상", cs: "전설의 뚱냥이 '톰빌리' 청동상", trapLbl: "그리스", note: "2016년 이스탄불 카드쾨이 인도에 실제 설치", q: "보도블록 계단에 사람처럼 한쪽 팔을 턱 걸치고 앉아 화제가 된 길고양이 '톰빌리'가 세상을 떠나자, 그 자리에 청동 동상까지 세워준 길고양이 천국 나라는?", t: "튀르키예 (이스탄불) · 카드쾨이의 톰빌리", b: "온 동네 주민이 길고양이를 함께 돌보는 이스탄불에서는 2016년 시민 청원으로 실제 그 계단 위에 톰빌리 청동상을 세웠습니다." },
-          ja: { cat: "ストリート文化", ct: "肘掛け猫トンビリの銅像", cs: "歩道でくつろぐ伝説の街猫", trapLbl: "ギリシャ", note: "2016年イスタンブール・カドゥキョイの歩道に設置", q: "歩道の段差に片肘をついてくつろぐ姿が愛された街猫「トンビリ」のため、同じ場所にブロンズ像を建てた猫天国の国は？", t: "トルコ（イスタンブール） · トンビリ像", b: "街全体で地域猫を愛するイスタンブールでは、2016年に市民の声でトンビリの銅像が同じ歩道に設置されました。" },
-          zh: { cat: "街头暖心文化", ct: "网红街猫 Tombili 铜像", cs: "单爪搭台阶的大佬胖猫纪念像", trapLbl: "希腊", note: "2016年立于伊斯坦布尔卡德柯伊原台阶处", q: "胖街猫“Tombili”因像大爷一样单爪搭在路边台阶上走红，去世后市民在原位为它铸造了一尊青铜雕像——这发生在哪个爱猫国度？", t: "土耳其（伊斯坦布尔） · 街猫之城", b: "伊斯坦布尔全城善待流浪猫，2016年居民请愿在卡德柯伊台阶原处为 Tombili 立下了这尊铜像。" },
-          es: { cat: "CULTURA URBANA", ct: "ESTATUA DEL GATO TOMBILI", cs: "Monumento en bronce en la acera", trapLbl: "Grecia", note: "Inaugurada en Kadikoy, Estambul, en 2016", q: "Cuando murió el famoso gato callejero 'Tombili', célebre por apoyarse como un humano en un escalón, los vecinos le pusieron una estatua de bronce ¿en qué país?", t: "Turquía (Estambul) · El Gato Tombili", b: "Estambul cuida comunitariamente a miles de gatos callejeros y homenajeó a Tombili en bronce en 2016." }
+          en: { cat: "HOLIDAY PLOT TWIST", ct: "HALLOWEEN (SAMHAIN)", cs: "Jack-o'-Lanterns Started as Turnips!", trapLbl: "United States", note: "Originated from ancient Celtic Samhain festival; immigrants swapped turnips for pumpkins", q: "Before trick-or-treating and glowing pumpkins became massive in America, which country gave birth to Halloween's ancient Celtic ancestor 'Samhain' — originally carving turnips?", t: "Ireland (Ancient Samhain)", b: "⚠️ Holiday Twist! Halloween began over 2,000 years ago as Celtic Samhain in Ireland. Irish immigrants in America switched from carving turnips to bigger pumpkins!" },
+          ko: { cat: "기념일 상식 반전", ct: "할로윈 (삼하인)", cs: "원래 호박이 아니라 순무를 팠다!", trapLbl: "미국", note: "고대 켈트족 '삼하인' 축제에서 유래 (이민자들이 호박으로 교체)", q: "호박 등불과 사탕 바구니로 유명한 할로윈! 사실 2,000년 전 고대 켈트족 축제 '삼하인(Samhain)'에서 시작됐으며, 원래 호박 대신 '순무'를 파서 등불을 만들던 나라는?", t: "아일랜드 (고대 삼하인)", b: "⚠️ 반전! 아일랜드 이민자들이 미국에 건너간 뒤 순무 대신 속 파기 훨씬 쉬운 호박을 쓰기 시작하며 전 세계 할로윈 아이콘이 됐습니다!" },
+          ja: { cat: "イベントの罠", ct: "ハロウィン（サウィン）", cs: "元祖ランタンはカボチャでなくカブ！", trapLbl: "アメリカ", note: "古代ケルトの祭り「サウィン」が起源", q: "カボチャのランタンでおなじみのハロウィン。実は2000年前の古代ケルトの祭り「サウィン」から始まり、元はカブをくり抜いてランタンを作っていた発祥国はどこ？", t: "アイルランド（古代サウィン）", b: "⚠️ アイルランド移民がアメリカへ渡った際、手に入りやすいカボチャに切り替えたことで今の姿になりました。" },
+          zh: { cat: "节日大反转", ct: "万圣节（萨温节）", cs: "最早的鬼脸灯是用芜菁刻的！", trapLbl: "美国", note: "源自古代凯尔特人的萨温节", q: "南瓜灯和讨糖果让万圣节风靡全球，但它其实起源于2000多年前的凯尔特节日“萨温节”（最初用芜菁刻灯）——它的真正发源国是？", t: "爱尔兰（古代萨温节）", b: "⚠️ 大反转！爱尔兰移民来到美国后，发现大南瓜比芜菁更容易雕刻，才造就了今天的南瓜灯传统。" },
+          es: { cat: "GIRO FESTIVO", ct: "HALLOWEEN (SAMHAIN)", cs: "¡Antes se tallaban nabos!", trapLbl: "Estados Unidos", note: "Nació del festival celta Samhain hace más de 2.000 años", q: "Antes de las calabazas iluminadas en EE. UU., ¿en qué país nació el festival celta 'Samhain' origen de Halloween, donde se tallaban nabos?", t: "Irlanda (Antiguo Samhain)", b: "⚠️ ¡Giro! Los inmigrantes irlandeses en América cambiaron los nabos por calabazas, mucho más grandes y fáciles de tallar." }
         }
       },
 
@@ -1383,14 +1405,14 @@
         }
       },
       {
-        id: "avatar", setTag: "DAILY #06", targetCid: "156", trapCid: "704", isPlotTwist: false,
-        bg: "linear-gradient(135deg, #064e3b 0%, #0d9488 52%, #38bdf8 100%)",
+        id: "snakesladders", setTag: "DAILY #06", targetCid: "356", trapCid: "826", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #4a044e 0%, #a21caf 52%, #f0abfc 100%)",
         i18n: {
-          en: { cat: "CINEMA INSPIRATION", ct: "FLOATING AVATAR PEAKS", cs: "1,080m Mist-Wrapped Stone Pillars", trapLbl: "Vietnam", note: "Zhangjiajie's quartz-sandstone pillars inspired Pandora's peaks", q: "Avatar's floating 'Hallelujah Mountains' were modeled on real 1,080-meter quartz-sandstone pillars rising through sea-like mist in a national forest park in which country?", t: "China · Zhangjiajie National Forest Park", b: "Concept designers photographed Hunan's Zhangjiajie pillars; in 2010 the park officially renamed its Southern Sky Column 'Avatar Hallelujah Mountain'." },
-          ko: { cat: "영화 모티브 절경", ct: "아바타 공중 부양 바위산", cs: "구름 위로 솟은 1,080m 수직 사암 기둥", trapLbl: "베트남", note: "장가계(장자제) 국가삼림공원 '남천일주' 실사 모티브", q: "영화 <아바타> 속 구름 위에 둥둥 떠 있는 '할렐루야 산'의 실제 모델이 된 1,080m 수직 규사암 기둥 숲은 어느 나라에 있을까요?", t: "중국 · 후난성 장가계(장자제)", b: "구름 안개가 허리를 감싸 공중에 뜬 것처럼 보이는 장가계 사암 기둥들이 아바타 판도라 행성의 실제 모델입니다." },
-          ja: { cat: "映画の絶景モデル", ct: "アバター浮遊山のモデル", cs: "雲海にそびえる高さ1,080mの岩柱群", trapLbl: "ベトナム", note: "張家界国家森林公園の珪砂岩の柱がモデル", q: "映画『アバター』の空に浮かぶ「ハレルヤ・マウンテン」の実在モデルとなった、雲海にそびえる無数の巨大石柱群がある国は？", t: "中国 · 湖南省・張家界国家森林公園", b: "霧が足元を覆うと岩山が空中に浮いて見える張家界の絶景からパンドラの浮遊山がデザインされました。" },
-          zh: { cat: "电影灵感奇观", ct: "阿凡达悬浮“哈利路亚山”", cs: "云海中拔地而起的千米石英砂岩峰林", trapLbl: "越南", note: "取景灵感源自张家界国家森林公园“乾坤柱”", q: "电影《阿凡达》中潘多拉星球云雾缭绕的悬浮“哈利路亚山”，其真实自然原型峰林位于哪个国家？", t: "中国 · 湖南张家界国家森林公园", b: "好莱坞概念设计师在张家界拍摄了数千张石英砂岩峰林照片，“南天一柱”也于2010年获名阿凡达哈利路亚山。" },
-          es: { cat: "PAISAJE DE CINE", ct: "MONTAÑAS FLOTANTES AVATAR", cs: "Pilares reales de arenisca entre niebla", trapLbl: "Vietnam", note: "Parque Forestal Nacional de Zhangjiajie (pilar de 1.080 m)", q: "Las montañas flotantes 'Aleluya' de Avatar se inspiraron en gigantescos pilares verticales de arenisca envueltos en niebla ¿en qué país?", t: "China · Parque Nacional de Zhangjiajie", b: "Los pilares de cuarzo y arenisca de Zhangjiajie (Hunan, China) inspiraron las montañas flotantes de Pandora." }
+          en: { cat: "BOARD GAME TWIST", ct: "SNAKES & LADDERS", cs: "Chutes, Ladders & Karma", trapLbl: "United Kingdom", note: "Originally 'Moksha Patam', played centuries before Victorian Britain", q: "Kids everywhere race up ladders and slide down snakes — in which country did this classic board game originate centuries ago as a moral lesson about karma?", t: "India ('Moksha Patam')", b: "⚠️ Plot Twist! Known as 'Moksha Patam' in ancient India, ladders stood for virtues and snakes for vices. Victorian Britain later imported and renamed it!" },
+          ko: { cat: "보드게임 반전", ct: "뱀과 사다리 게임", cs: "올라가고 미끄러지는 추억의 게임", trapLbl: "영국", note: "원래 고대 인도의 '목샤 파탐'에서 유래", q: "주사위를 굴려 사다리를 타고 오르거나 뱀을 밟아 미끄러지는 고전 보드게임 '뱀과 사다리'! 수백 년 전 카르마(업보)를 가르치는 교훈 게임으로 시작된 나라는?", t: "인도 ('목샤 파탐')", b: "⚠️ 상식 반전! 고대 인도의 '목샤 파탐'에서 사다리는 선행, 뱀은 악행을 뜻했으며 19세기 영국이 가져가 지금의 형태로 퍼뜨렸습니다!" },
+          ja: { cat: "ボードゲームの罠", ct: "ヘビとハシゴ", cs: "世界中で遊ばれる定番ゲーム", trapLbl: "イギリス", note: "古代インドの道徳ゲーム「モークシャ・パタム」が起源", q: "サイコロを振ってハシゴを登りヘビで滑る定番ボードゲーム「ヘビとハシゴ」。数世紀前にカルマ（業）を教える遊びとして生まれた国はどこ？", t: "インド（モークシャ・パタム）", b: "⚠️ 古代インド発祥で、ハシゴは善行、ヘビは悪行を象徴。後にヴィクトリア朝のイギリスが輸入して広めました。" },
+          zh: { cat: "桌游反转", ct: "蛇梯棋", cs: "爬梯子滑长蛇的童年经典", trapLbl: "英国", note: "源自古代印度教导因果报应的 Moksha Patam", q: "摇骰子爬梯子、踩到蛇头就滑落的经典桌游“蛇梯棋”，几百年前它最早起源于哪个国家，用来教导孩子善恶因果？", t: "印度（Moksha Patam）", b: "⚠️ 大反转！它起源于古印度的道德游戏，梯子代表美德、蛇代表恶习，后来才被维多利亚时代的英国引入并改编流行。" },
+          es: { cat: "JUEGO DE MESA", ct: "SERPIENTES Y ESCALERAS", cs: "Clásico infantil del karma", trapLbl: "Reino Unido", note: "Originalmente 'Moksha Patam' en la antigua India", q: "Subir escaleras y caer por serpientes: ¿en qué país nació hace siglos este clásico juego de mesa como lección moral sobre el karma?", t: "India ('Moksha Patam')", b: "⚠️ ¡Giro! En la antigua India las escaleras representaban virtudes y las serpientes vicios; el Reino Unido lo popularizó después." }
         }
       },
 
@@ -1429,14 +1451,14 @@
         }
       },
       {
-        id: "lakes", setTag: "DAILY #07", targetCid: "124", trapCid: "246", isPlotTwist: true,
-        bg: "linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #16a34a 100%)",
+        id: "jikji", setTag: "DAILY #07", targetCid: "410", trapCid: "276", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #172554 0%, #1d4ed8 52%, #60a5fa 100%)",
         i18n: {
-          en: { cat: "GEOGRAPHY SCALE", ct: "MOST NATURAL LAKES", cs: "Glacial Shield Carved With ~900,000 Lakes", trapLbl: "Finland", note: "Holds more natural lakes than any other individual country", q: "Carved by ancient ice-age glaciers, which country holds more natural lakes within its borders than any other individual nation on Earth?", t: "Canada · Glacial Lake Capital of Earth", b: "⚠️ Scale Surprise! Ice-age glaciers gouged hundreds of thousands of lakes across the Canadian Shield, more than any other single country." },
-          ko: { cat: "지리 스케일 반전", ct: "자연 호수가 가장 많은 나라", cs: "빙하가 깎아 만든 압도적 세계 1위 호수 대국", trapLbl: "핀란드", note: "단일 국가 기준 전 세계 자연 호수 개수 압도적 1위", q: "빙하기 대륙 빙하가 대지를 깎아 만든 절경! 단일 국가 영토 기준으로 전 세계에서 '자연 호수' 개수가 가장 많은 세계 1위 나라는?", t: "캐나다 · 빙하가 조각한 호수 왕국", b: "⚠️ 별명의 함정! 빙하기 대륙 빙하가 단단한 암반을 긁고 지나가며 수십만 개의 자연 호수를 남긴 캐나다가 단일 국가 기준 세계 1위입니다." },
-          ja: { cat: "地理スケール罠", ct: "自然湖の数が世界一の国", cs: "氷河が刻んだ圧倒的ナンバーワンの湖大国", trapLbl: "フィンランド", note: "単独の国として世界最多の自然湖を保有", q: "氷河期の巨大な氷床が大地を削って誕生！単独の国の領土として、世界で最も多くの「自然の湖」を持つナンバーワンの国はどこ？", t: "カナダ · 氷河が生んだ湖の王国", b: "⚠️ 二つ名の罠！氷河期の氷床が大地を削って無数の湖を残したカナダが、国別で断トツの世界1位です。" },
-          zh: { cat: "地理尺度反转", ct: "天然湖泊数量最多的国家", cs: "冰川雕琢出的世界第一湖泊大国", trapLbl: "芬兰", note: "以单一国家计，拥有全球最多的天然湖泊", q: "由冰河期巨型冰盖雕琢大地而成——按单个国家领土计算，地球上“天然湖泊”数量排名第一的国家是谁？", t: "加拿大 · 冰川盾地湖泊之王", b: "⚠️ 别被外号骗了！冰河期巨型冰盖在加拿大地盾上刨出了成千上万座天然湖泊，居全球各国之首。" },
-          es: { cat: "ESCALA GEOGRÁFICA", ct: "EL PAÍS CON MÁS LAGOS", cs: "Esculpido por glaciares de la Edad de Hielo", trapLbl: "Finlandia", note: "Posee más lagos naturales que cualquier otro país individual", q: "Esculpido por antiguos glaciares de la Edad de Hielo, ¿qué país posee más lagos naturales dentro de sus fronteras que cualquier otra nación?", t: "Canadá · Capital Mundial de los Lagos", b: "⚠️ Los antiguos glaciares esculpieron cientos de miles de lagos naturales sobre el Escudo Canadiense." }
+          en: { cat: "HISTORY PLOT TWIST", ct: "FIRST METAL PRINT BOOK", cs: "78 Years Before Gutenberg!", trapLbl: "Germany", note: "Jikji was printed with movable metal type in Cheongju in 1377", q: "Forget the Gutenberg Bible (1455) — in which country was 'Jikji', the world's oldest surviving book printed with movable metal type, created 78 years earlier in 1377?", t: "South Korea (Cheongju, 1377)", b: "⚠️ History Twist! Printed at Heungdeok Temple in 1377, 'Jikji' is UNESCO Memory of the World certified as the oldest extant movable metal-type book!" },
+          ko: { cat: "세계사 반전", ct: "현존 최고 금속활자본 직지", cs: "구텐베르크보다 78년 앞선 1377년!", trapLbl: "독일", note: "1377년 청주 흥덕사에서 간행 (유네스코 세계기록유산)", q: "흔히 1455년 구텐베르크 성경이 최초라고 알지만, 그보다 78년 빠른 1377년에 현존 세계 최고(最古) 금속활자본 '직지심체요절'을 찍어낸 나라는?", t: "대한민국 (청주 흥덕사, 1377)", b: "⚠️ 세계사 반전! 유네스코 세계기록유산으로 등재된 '직지'는 1377년 충북 청주에서 금속활자로 인쇄됐습니다!" },
+          ja: { cat: "世界史の罠", ct: "世界最古の金属活字本「直指」", cs: "グーテンベルクより78年早い！", trapLbl: "ドイツ", note: "1377年に清州の興徳寺で印刷", q: "グーテンベルク聖書（1455年）より78年も早い1377年、現存する世界最古の金属活字本『直指』が印刷された国はどこ？", t: "韓国（清州・興徳寺、1377年）", b: "⚠️ ユネスコ世界の記憶に登録されている『直指心体要節』は1377年に韓国・清州で印刷されました。" },
+          zh: { cat: "世界史反转", ct: "现存最早金属活字书《直指》", cs: "比古登堡圣经早了整整78年！", trapLbl: "德国", note: "1377年印刷于清州兴德寺", q: "比古登堡圣经（1455年）还要早78年，现存世界最古老的金属活字印刷书籍《直指》（1377年）诞生于哪个国家？", t: "韩国（清州兴德寺，1377）", b: "⚠️ 历史反转！《直指心体要节》已被列入联合国教科文组织《世界记忆名录》，比欧洲金属活字早了近一个世纪。" },
+          es: { cat: "GIRO HISTÓRICO", ct: "PRIMER LIBRO EN METAL", cs: "¡78 años antes de Gutenberg!", trapLbl: "Alemania", note: "Impreso en Cheongju en 1377 ('Jikji')", q: "78 años antes de la Biblia de Gutenberg (1455), ¿en qué país se imprimió en 1377 el 'Jikji', el libro más antiguo hecho con tipos metálicos móviles?", t: "Corea del Sur (Cheongju, 1377)", b: "⚠️ ¡Giro! El 'Jikji', impreso en 1377, está reconocido por la UNESCO como el libro impreso en metal más antiguo conservado." }
         }
       },
 
@@ -1475,25 +1497,25 @@
         }
       },
       {
-        id: "ramen", setTag: "DAILY #05", targetCid: "392", trapCid: "156", isPlotTwist: false,
-        bg: "linear-gradient(135deg, #991b1b 0%, #ef4444 52%, #f59e0b 100%)",
+        id: "salmonsushi", setTag: "DAILY #05", targetCid: "578", trapCid: "392", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #0f172a 0%, #0369a1 50%, #fb7185 100%)",
         i18n: {
-          en: { cat: "FOOD INVENTION", ct: "INSTANT & CUP NOODLES", cs: "3-Minute Flash-Fried Dorm Lifesaver", trapLbl: "China", note: "Invented by Momofuku Ando in Osaka in 1958 (Cup Noodles 1971)", q: "Pulled wheat noodles are ancient, but flash-frying noodle blocks so boiling water revives them in 3 minutes (1958) — plus Cup Noodles (1971) — was invented where?", t: "Japan (Osaka, 1958) · Momofuku Ando", b: "Momofuku Ando perfected flash-fried Chicken Ramen in a backyard shed in Ikeda, Osaka in 1958, followed by Cup Noodles in 1971." },
-          ko: { cat: "음식 발명 기원", ct: "인스턴트 라면 & 컵라면", cs: "뜨거운 물 3분 만에 완성되는 유탕면 발명", trapLbl: "중국", note: "1958년 오사카 이케다에서 안도 모모후쿠가 최초 개발 (컵라면 1971년)", q: "밀가루 국수의 역사는 오래됐지만, 면을 기름에 튀겨 뜨거운 물만 부으면 3분 만에 살아나는 '인스턴트 라면(1958)'과 '컵라면(1971)'을 처음 발명한 나라는?", t: "일본 (오사카, 1958) · 안도 모모후쿠", b: "대만계 일본인 발명가 안도 모모후쿠가 1958년 오사카 뒷마당 오두막에서 치킨라멘을, 1971년 컵누들을 세상에 내놓았습니다." },
-          ja: { cat: "食の発明", ct: "インスタント麺＆カップ麺", cs: "お湯を注いで3分の瞬間油熱乾燥法", trapLbl: "中国", note: "1958年に大阪府池田市で安藤百福が発明（カップ麺は1971年）", q: "お湯を注いで3分で戻せる「インスタントラーメン（1958年）」と「カップヌードル（1971年）」が発明された国はどこ？", t: "日本（大阪・池田、1958年） · 安藤百福", b: "安藤百福氏が1958年に大阪府池田市の裏庭の小屋で瞬間油熱乾燥法を完成させました。" },
-          zh: { cat: "现代饮食发明", ct: "方便面与杯面", cs: "沸水冲泡3分钟即食的油炸干燥面饼", trapLbl: "中国", note: "1958年安藤百福在大阪池田市发明（1971年推出杯面）", q: "面条历史悠久，但用瞬间油热干燥法制成面饼、沸水3分钟即食的现代“方便面（1958）”与“杯面（1971）”诞生于哪国？", t: "日本（大阪，1958） · 安藤百福", b: "安藤百福于1958年在日本大阪池田市后院木屋研制出鸡汤拉面，并于1971年发明泡沫杯装杯面。" },
-          es: { cat: "INVENCIÓN CULINARIA", ct: "FIDEOS INSTANTÁNEOS", cs: "Listos en 3 minutos con agua hirviendo", trapLbl: "China", note: "Inventados por Momofuku Ando en Osaka en 1958", q: "¿En qué país inventó Momofuku Ando en 1958 los fideos instantáneos deshidratados por fritura rápida y los vasos Cup Noodles en 1971?", t: "Japón (Osaka, 1958) · Momofuku Ando", b: "Momofuku Ando creó el primer ramen instantáneo en Osaka en 1958 y el formato en vaso en 1971." }
+          en: { cat: "SUSHI PLOT TWIST", ct: "SALMON SUSHI", cs: "Not Traditional — Invented in 1980s!", trapLbl: "Japan", note: "Created during Norway's 'Project Japan' salmon export campaign in the 1980s", q: "Raw orange salmon nigiri is now a global sushi staple — yet Japan historically avoided raw salmon due to parasites! Which country successfully introduced salmon sushi in the 1980s?", t: "Norway ('Project Japan', 1980s)", b: "⚠️ Mind-Blown! Norwegian fisheries launched 'Project Japan' in the 1980s to sell surplus farmed Atlantic salmon for sushi — turning it into a worldwide icon!" },
+          ko: { cat: "초밥 역대급 반전", ct: "연어 초밥", cs: "사실 1980년대 마케팅의 산물!", trapLbl: "일본", note: "노르웨이 수산청 '프로젝트 재팬'으로 1980년대 탄생", q: "전 세계 초밥집의 인기 메뉴 '연어 초밥'! 사실 예전엔 기생충 때문에 생연어를 거의 안 먹던 나라에 1980년대 수출 캠페인으로 연어 초밥을 처음 유행시킨 나라는?", t: "노르웨이 ('프로젝트 재팬', 1980년대)", b: "⚠️ 역대급 반전! 노르웨이가 남아도는 양식 대서양 연어를 팔기 위해 1980년대 대대적인 마케팅을 펼쳐 전 세계 연어 초밥 열풍을 만들었습니다!" },
+          ja: { cat: "寿司の衝撃事実", ct: "サーモン寿司", cs: "実は1980年代に生まれた新定番", trapLbl: "日本", note: "ノルウェーの「プロジェクト・ジャパン」で普及", q: "今や世界中で大人気の「サーモン寿司」。しかし昔は生食が一般的ではなかったため、1980年代に輸出キャンペーンで生サーモン寿司を流行させた国はどこ？", t: "ノルウェー（1980年代）", b: "⚠️ 衝撃の事実！ノルウェーの養殖アトランティックサーモンの消費拡大キャンペーン「プロジェクト・ジャパン」から世界中に広まりました。" },
+          zh: { cat: "寿司大反转", ct: "三文鱼寿司", cs: "其实诞生于1980年代！", trapLbl: "日本", note: "源于挪威渔业的“日本计划”推广", q: "如今全球日料店必点的“三文鱼寿司”，历史上因为寄生虫问题传统上并不生吃——1980年代是谁靠营销把它变成全球寿司主角的？", t: "挪威（1980年代“日本计划”）", b: "⚠️ 惊呆了！挪威为了推销过剩的养殖大西洋三文鱼，在80年代发起“日本计划”，才彻底改变了全球寿司菜单！" },
+          es: { cat: "GIRO EN EL SUSHI", ct: "SUSHI DE SALMÓN", cs: "Creado en los años 80", trapLbl: "Japón", note: "Campaña 'Project Japan' de los años 80", q: "El nigiri de salmón crudo es hoy un clásico mundial, pero antes se evitaba por parásitos. ¿Qué país lo impuso con una campaña en los años 80?", t: "Noruega ('Project Japan', años 80)", b: "⚠️ ¡Increíble! Noruega lanzó 'Project Japan' en los 80 para vender su excedente de salmón de piscifactoría como sushi." }
         }
       },
       {
-        id: "bandoneon", setTag: "DAILY #07", targetCid: "276", trapCid: "032", isPlotTwist: true,
-        bg: "linear-gradient(135deg, #31102f 0%, #9d174d 52%, #f59e0b 100%)",
+        id: "rubik", setTag: "DAILY #07", targetCid: "348", trapCid: "392", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #1e1b4b 0%, #4338ca 52%, #ef4444 100%)",
         i18n: {
-          en: { cat: "MUSIC PLOT TWIST", ct: "TANGO'S BANDONEON", cs: "Soul of Buenos Aires — Born as Church Organ!", trapLbl: "Argentina", note: "Built in 1840s Saxony & named after Krefeld dealer Heinrich Band", q: "Nothing sounds more like Buenos Aires tango than the soulful bandoneon — yet in the mid-1800s, which country actually built and named this instrument to accompany church music?", t: "Germany (Saxony & Krefeld, ~1850)", b: "⚠️ Musical Plot Twist! Crafted in Saxony and named after Krefeld music dealer Heinrich Band in Germany before sailors & emigrants carried it to Argentina." },
-          ko: { cat: "음악 기원 반전", ct: "탱고 악기 반도네온", cs: "부에노스아이레스의 영혼? 원래는 교회 풍금 대용!", trapLbl: "아르헨티나", note: "1840~50년대 작센 제작 · 크레펠트 악기상 '하인리히 반트' 이름에서 유래", q: "아르헨티나 탱고의 애절한 영혼이라 불리는 손풍금 '반도네온'! 원래 19세기 중반 작은 교회의 오르간 대용으로 이 악기를 처음 만들고 이름 붙인 나라는?", t: "독일 (작센 & 크레펠트) · 하인리히 반트", b: "⚠️ 탱고 팬도 놀라는 반전! 독일 작센에서 제작되고 크레펠트의 악기상 하인리히 반트(Heinrich Band)의 이름을 딴 뒤, 이민자와 선원들을 통해 아르헨티나로 건너갔습니다." },
-          ja: { cat: "音楽のどんでん返し", ct: "タンゴの楽器バンドネオン", cs: "ブエノスアイレスの魂、実は教会オルガン代用！", trapLbl: "アルゼンチン", note: "19世紀半ばザクセンで製作・クレーフェルトのH.バントが名前の由来", q: "アルゼンチン・タンゴの魂と呼ばれる手風琴「バンドネオン」。実は19世紀半ばに小さな教会のオルガン代わりとして最初に作られ名付けられた国はどこ？", t: "ドイツ（ザクセン＆クレーフェルト）", b: "⚠️ 音楽史の罠！ドイツの楽器商ハインリヒ・バントの名に由来し、後に船乗りや移民によって南米へ渡りました。" },
-          zh: { cat: "音乐史大反转", ct: "探戈灵魂乐器·班多钮琴", cs: "最初竟是为小型教堂替代管风琴而造！", trapLbl: "阿根廷", note: "19世纪中叶造于萨克森，得名于克雷费尔德乐器商海因里希·班德", q: "凄美深沉的班多钮琴（Bandoneon）被誉为阿根廷探戈的灵魂——但19世纪中叶最初为小型教堂制造并命名这件乐器的其实是哪个国家？", t: "德国（萨克森与克雷费尔德）", b: "⚠️ 音乐冷知识！它诞生于德国并以乐器商 Heinrich Band 命名，19世纪末随水手与移民漂洋过海成为布宜诺斯艾利斯探戈的象征。" },
-          es: { cat: "GIRO MUSICAL", ct: "EL BANDONEÓN DEL TANGO", cs: "Alma de Buenos Aires, nacido para iglesias", trapLbl: "Argentina", note: "Fabricado en Sajonia y nombrado por Heinrich Band en Krefeld", q: "Es el alma del tango de Buenos Aires, pero a mediados del siglo XIX ¿en qué país se fabricó y bautizó originalmente el bandoneón para música de iglesia?", t: "Alemania (Sajonia y Krefeld, ~1850)", b: "⚠️ ¡Sorpresa tanguera! Tomó su nombre del comerciante alemán Heinrich Band antes de viajar en barco hasta el Río de la Plata." }
+          en: { cat: "TOY ICON TWIST", ct: "RUBIK'S CUBE", cs: "43 Quintillion Combinations", trapLbl: "Japan", note: "Invented in 1974 by architecture professor Ernő Rubik in Budapest", q: "The world's best-selling puzzle toy with 43 quintillion possible states — in which country did architecture professor Ernő Rubik invent it in 1974?", t: "Hungary (Budapest, 1974)", b: "⚠️ Plot Twist! Ernő Rubik built the 'Magic Cube' in Budapest in 1974 as a classroom tool to teach 3D geometry — not in Japan or the USA!" },
+          ko: { cat: "장난감 반전", ct: "루빅스 큐브", cs: "전 세계에서 가장 많이 팔린 퍼즐", trapLbl: "일본", note: "1974년 부다페스트 건축학 교수가 수업용으로 발명", q: "4,300경 가지 경우의 수를 가진 전설의 퍼즐 '루빅스 큐브'! 1974년 건축학 교수 에르뇌 루빅이 학생들에게 입체 도형을 설명하려 발명한 나라는?", t: "헝가리 (부다페스트, 1974)", b: "⚠️ 상식 반전! 일본도 미국도 아닌 헝가리 부다페스트에서 '매직 큐브'라는 이름으로 3D 기하학 교구로 탄생했습니다!" },
+          ja: { cat: "パズルの罠", ct: "ルービックキューブ", cs: "4325京通りの組み合わせ", trapLbl: "日本", note: "1974年にブダペストの建築学教授が考案", q: "世界一売れた立体パズル「ルービックキューブ」。1974年に建築学教授エルノー・ルービックが授業の教材として発明した国はどこ？", t: "ハンガリー（ブダペスト、1974年）", b: "⚠️ 日本でもアメリカでもなく、ハンガリーのブダペストで3D空間を理解するための教具として生まれました！" },
+          zh: { cat: "玩具反转", ct: "魔方（鲁比克方块）", cs: "4325亿亿种排列组合", trapLbl: "日本", note: "1974年由布达佩斯建筑学教授发明", q: "全球最畅销的益智玩具“三阶魔方”，1974年由建筑学教授厄尔诺·鲁比克作为教学工具发明于哪个国家？", t: "匈牙利（布达佩斯，1974）", b: "⚠️ 既不是日本也不是美国！它诞生于匈牙利布达佩斯，最初只是教授用来演示立体几何的木头模型。" },
+          es: { cat: "ICONO DE JUGUETE", ct: "CUBO DE RUBIK", cs: "43 trillones de combinaciones", trapLbl: "Japón", note: "Inventado en 1974 en Budapest por Ernő Rubik", q: "El rompecabezas más vendido del mundo: ¿en qué país lo inventó en 1974 el profesor de arquitectura Ernő Rubik para explicar geometría 3D?", t: "Hungría (Budapest, 1974)", b: "⚠️ ¡Giro! No nació en Japón ni EE. UU.: Ernő Rubik lo creó en Budapest en 1974 como herramienta de clase." }
         }
       },
       {
@@ -1526,12 +1548,12 @@
     // 7 Curated Balanced 5-Round Daily Decks (mixing Food/Tech + Wild Laws + Movies + Map Illusions + Round 5 Final Boss!)
     const DAILY_DECK_IDS = [
       ["boba", "gumban", "hobbiton", "croissant", "pyramids"],
-      ["emoji", "guineapig", "tatooine", "hawaiian", "churros"],
+      ["emoji", "guineapig", "tatooine", "hawaiian", "ballpoint"],
       ["haribo", "kingslanding", "wifi", "caesar", "franceborder"],
       ["lego", "petra", "bluetooth", "tikka", "timezones"],
-      ["ramen", "tombili", "incastone", "fortune", "fishchips"],
-      ["coffee", "winterpram", "avatar", "chupachups", "meatballs"],
-      ["sauna", "badgir", "lakes", "bandoneon", "ketchup"]
+      ["salmonsushi", "halloween", "incastone", "fortune", "fishchips"],
+      ["coffee", "orangecarrot", "snakesladders", "chupachups", "meatballs"],
+      ["sauna", "badgir", "jikji", "rubik", "ketchup"]
     ];
 
     function getTodayDailySpec() {
@@ -2305,6 +2327,7 @@
       state.roundPicks[state.roundIdx] = chosen.cid;
       state.roundKm[state.roundIdx] = distKm;
       state.roundOutcomes[state.roundIdx] = outcome;
+      if (typeof recordFirstTryAtlas === 'function') recordFirstTryAtlas(clue.targetCid, outcome, distKm, clue.id);
 
       if (!state.playedIds.includes(clue.id)) {
         state.playedIds.push(clue.id);
@@ -3405,6 +3428,369 @@
         playTone("bullseye");
       });
     });
+  
+    // =========================================================================
+    // NoWayWhere? v8: Permanent First-Try Atlas (35 unique / 210 total),
+    // Stage 1-6 Progress %, 3-Color World Map Certificate & Countdown
+    // =========================================================================
+    const ATLAS_STORAGE_KEY = "nowaywhere_atlas_v8";
+    const TOTAL_ATLAS_TARGET = 210; // 6 stages x 35 unique countries
+    const STAGE1_TOTAL = 35;
+
+    function loadAtlasMap() {
+      try {
+        const raw = localStorage.getItem(ATLAS_STORAGE_KEY);
+        const obj = raw ? JSON.parse(raw) : {};
+        return (obj && typeof obj === "object") ? obj : {};
+      } catch (e) { return {}; }
+    }
+    function saveAtlasMap(m) {
+      try { localStorage.setItem(ATLAS_STORAGE_KEY, JSON.stringify(m)); } catch (e) {}
+    }
+
+    function recordFirstTryAtlas(targetCid, outcome, km, clueId) {
+      if (!targetCid) return false;
+      const m = loadAtlasMap();
+      // Permanent first-try lock: NEVER overwrite once recorded!
+      if (m[targetCid]) return false;
+      m[targetCid] = { outcome: outcome || "miss", km: Math.round(Number(km) || 0), clueId: clueId || "", ts: Date.now() };
+      saveAtlasMap(m);
+      return true;
+    }
+
+    function getAtlasStats() {
+      const m = loadAtlasMap();
+      const entries = Object.values(m);
+      const played = entries.length;
+      const lime = entries.filter(e => e.outcome === "bullseye").length;
+      const amber = entries.filter(e => e.outcome === "close").length;
+      const rose = entries.filter(e => e.outcome === "miss").length;
+      const mapPct = ((played / TOTAL_ATLAS_TARGET) * 100).toFixed(1);
+      const accPct = played > 0 ? ((lime / played) * 100).toFixed(1) : null;
+      const stage1Done = DAILY_DECK_IDS.flat().filter(id => {
+        const c = CLUE_BY_ID[id];
+        return c && m[c.targetCid];
+      }).length;
+      return { map: m, played, lime, amber, rose, mapPct, accPct, stage1Done };
+    }
+
+    function renderAtlasCanvasTo(cvs, opts) {
+      opts = opts || {};
+      const W = cvs.width, H = cvs.height;
+      const ctx = cvs.getContext("2d");
+      ctx.clearRect(0, 0, W, H);
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#0b1224");
+      bg.addColorStop(1, "#0f1c36");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Draw countries using D3 NaturalEarth1 projection
+      const proj = d3.geoNaturalEarth1().fitExtent([[18, 18], [W - 18, H - 18]], {
+        type: "FeatureCollection",
+        features: state.countries.map(c => c.feature)
+      });
+      const pathGen = d3.geoPath(proj, ctx);
+      const atlasMap = loadAtlasMap();
+
+      state.countries.forEach(c => {
+        const rec = atlasMap[c.cid];
+        ctx.beginPath();
+        pathGen(c.feature);
+        if (rec) {
+          ctx.fillStyle = rec.outcome === "bullseye" ? "#c4f82a" : (rec.outcome === "close" ? "#facc15" : "#f43f5e");
+          ctx.strokeStyle = "#090b10";
+          ctx.lineWidth = 0.8;
+        } else {
+          ctx.fillStyle = "rgba(148,163,184,0.18)";
+          ctx.strokeStyle = "rgba(148,163,184,0.28)";
+          ctx.lineWidth = 0.4;
+        }
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Tiny glowing beacons for small states (like Singapore) that have been played
+      state.countries.forEach(c => {
+        const rec = atlasMap[c.cid];
+        if (!rec) return;
+        const xy = proj(c.center);
+        if (!xy) return;
+        if (c.cid === "702" || c.cid === "344" || c.cid === "446" || c.cid === "470" || c.cid === "492") {
+          ctx.beginPath();
+          ctx.arc(xy[0], xy[1], 5, 0, Math.PI * 2);
+          ctx.fillStyle = rec.outcome === "bullseye" ? "#c4f82a" : (rec.outcome === "close" ? "#facc15" : "#f43f5e");
+          ctx.fill();
+          ctx.strokeStyle = "#090b10";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      });
+    }
+
+    function buildAtlasCertificateCanvas() {
+      const stats = getAtlasStats();
+      const W = 1080, H = 1350;
+      const cvs = document.createElement("canvas");
+      cvs.width = W; cvs.height = H;
+      const ctx = cvs.getContext("2d");
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#0b1224");
+      bg.addColorStop(0.55, "#111a33");
+      bg.addColorStop(1, "#090e1c");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Frame
+      ctx.strokeStyle = "rgba(196,248,42,0.45)";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(42, 42, W - 84, H - 84);
+
+      const isCompleteStage1 = stats.stage1Done >= STAGE1_TOTAL;
+      const isCompleteAll = stats.played >= TOTAL_ATLAS_TARGET;
+      const badgeTxt = isCompleteAll ? "WORLD ATLAS 100% MASTER" : (isCompleteStage1 ? "STAGE 1 COMPLETE · CERTIFICATE" : "WORLD ATLAS PROGRESS");
+
+      ctx.fillStyle = "#c4f82a";
+      ctx.font = "800 28px 'Space Grotesk', sans-serif";
+      ctx.fillText("✦ " + badgeTxt, 88, 122);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 72px 'Space Grotesk', sans-serif";
+      ctx.fillText("NoWayWhere?", 88, 206);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "700 30px 'Space Grotesk', sans-serif";
+      ctx.fillText("1 Country = 1 Clue · First-Try Locked Atlas", 88, 256);
+
+      // Draw World Map inside card
+      const mapCvs = document.createElement("canvas");
+      mapCvs.width = 920; mapCvs.height = 460;
+      renderAtlasCanvasTo(mapCvs);
+      ctx.drawImage(mapCvs, 80, 305, 920, 460);
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(80, 305, 920, 460);
+
+      // Dual % boxes
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      ctx.fillRect(80, 810, 444, 210);
+      ctx.fillRect(556, 810, 444, 210);
+      ctx.strokeStyle = "rgba(196,248,42,0.4)";
+      ctx.strokeRect(80, 810, 444, 210);
+      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      ctx.strokeRect(556, 810, 444, 210);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "800 24px 'Space Grotesk', sans-serif";
+      ctx.fillText("MAP COMPLETED", 116, 868);
+      ctx.fillText("FIRST-TRY ACCURACY", 592, 868);
+
+      ctx.fillStyle = "#c4f82a";
+      ctx.font = "900 74px 'Space Grotesk', sans-serif";
+      ctx.fillText(stats.mapPct + "%", 116, 950);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(stats.accPct !== null ? (stats.accPct + "%") : "—", 592, 950);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "700 24px 'Space Grotesk', sans-serif";
+      ctx.fillText(stats.played + " / " + TOTAL_ATLAS_TARGET + " countries", 116, 992);
+      ctx.fillText("Lime " + stats.lime + " · Amber " + stats.amber + " · Rose " + stats.rose, 592, 992);
+
+      // Grade line
+      const accNum = Number(stats.accPct || 0);
+      const grade = accNum >= 70 ? "GOLD EXPLORER" : (accNum >= 40 ? "SILVER NAVIGATOR" : "BRONZE ROOKIE");
+      ctx.fillStyle = "rgba(196,248,42,0.12)";
+      ctx.fillRect(80, 1060, 920, 100);
+      ctx.fillStyle = "#c4f82a";
+      ctx.font = "800 32px 'Space Grotesk', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("RANK: " + grade + "  ·  STAGE 1: " + stats.stage1Done + "/" + STAGE1_TOTAL, W / 2, 1122);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "700 26px 'Space Grotesk', sans-serif";
+      ctx.fillText("Play free → " + getPublicDisplayHost() + "   @nowaywhere", 88, 1252);
+
+      return cvs;
+    }
+
+    function openAtlasModal() {
+      const stats = getAtlasStats();
+      const l = state.lang || "en";
+      const i18n = {
+        en: { k: "WORLD ATLAS · STAGE 1 / 6", t: "Your Plot-Twist World Map", p: "MAP COMPLETED", a: "FIRST-TRY ACCURACY", lim: "Bullseye", amb: "Close", ros: "Fooled", dp: "STAGE 1 · 7 DAILY SETS (35 UNIQUE COUNTRIES)", cp: "📋 Copy Certificate", sv: "Save Certificate ↓", soon: "Soon" },
+        ko: { k: "세계지도 도감 · STAGE 1 / 6", t: "나만의 반전 세계지도 & 상장", p: "전체 지도 완성률", a: "첫 시도 적중률", lim: "정답", amb: "근접", ros: "낚임", dp: "STAGE 1 · 7일치 세트 (35개 서로 다른 나라)", cp: "📋 상장 이미지 복사", sv: "상장 이미지 저장 ↓", soon: "예정" },
+        ja: { k: "世界地図アトラス · STAGE 1 / 6", t: "あなただけの世界地図＆認定証", p: "地図完成率", a: "初回正解率", lim: "正解", amb: "惜しい", ros: "引っ掛かり", dp: "STAGE 1 · 全7セット（35か国・重複なし）", cp: "📋 認定証をコピー", sv: "認定証を保存 ↓", soon: "準備中" },
+        zh: { k: "世界地图图鉴 · STAGE 1 / 6", t: "你的反转世界地图与证书", p: "地图完成率", a: "首试命中率", lim: "命中", amb: "接近", ros: "被坑", dp: "STAGE 1 · 7日关卡（35个不同国家）", cp: "📋 复制证书图片", sv: "保存证书 ↓", soon: "敬请期待" },
+        es: { k: "ATLAS MUNDIAL · ETAPA 1 / 6", t: "Tu Mapa Mundial y Certificado", p: "MAPA COMPLETADO", a: "PRECISIÓN AL 1ER INTENTO", lim: "Exacto", amb: "Cerca", ros: "Caíste", dp: "ETAPA 1 · 7 RETO DIARIOS (35 PAÍSES ÚNICOS)", cp: "📋 Copiar certificado", sv: "Guardar certificado ↓", soon: "Pronto" }
+      };
+      const tx = i18n[l] || i18n.en;
+      document.getElementById("atlasKicker").textContent = tx.k;
+      document.getElementById("atlasTitle").textContent = tx.t;
+      document.getElementById("lblAtlasProg").textContent = tx.p;
+      document.getElementById("lblAtlasAcc").textContent = tx.a;
+      document.getElementById("legLime").textContent = tx.lim;
+      document.getElementById("legAmber").textContent = tx.amb;
+      document.getElementById("legRose").textContent = tx.ros;
+      document.getElementById("lblDayPicker").textContent = tx.dp;
+      document.getElementById("btnCopyAtlasCert").textContent = tx.cp;
+      document.getElementById("btnSaveAtlasCert").textContent = tx.sv;
+
+      document.getElementById("atlasProgressPct").textContent = stats.mapPct + "%";
+      document.getElementById("atlasProgressSub").textContent = stats.played + " / " + TOTAL_ATLAS_TARGET + (l === "ko" ? "개국" : " countries");
+      document.getElementById("atlasAccuracyPct").textContent = stats.accPct !== null ? (stats.accPct + "%") : "—";
+      document.getElementById("atlasBreakdownSub").textContent = "🟢 " + stats.lime + " · 🟡 " + stats.amber + " · 🔴 " + stats.rose;
+      document.getElementById("atlasStageStatus").textContent = "Stage 1: " + stats.stage1Done + " / " + STAGE1_TOTAL;
+
+      renderAtlasCanvasTo(document.getElementById("atlasMapCanvas"));
+
+      // 6-stage pills
+      const row = document.getElementById("stageRoadmapRow");
+      row.innerHTML = "";
+      for (let s = 1; s <= 6; s++) {
+        const pill = document.createElement("div");
+        if (s === 1) {
+          pill.className = "rounded-xl py-1.5 text-[10px] font-extrabold bg-[#c4f82a]/20 border border-[#c4f82a]/60 text-[#c4f82a]";
+          pill.textContent = "S1 · " + stats.stage1Done + "/35";
+        } else {
+          pill.className = "rounded-xl py-1.5 text-[10px] font-bold bg-white/[0.03] border border-white/10 text-slate-500";
+          pill.textContent = "🔒 S" + s;
+        }
+        row.appendChild(pill);
+      }
+
+      // Day 1-7 selector buttons inside Stage 1
+      const dRow = document.getElementById("stageDayButtons");
+      dRow.innerHTML = "";
+      DAILY_DECK_IDS.forEach((ids, idx) => {
+        const doneCount = ids.filter(id => {
+          const c = CLUE_BY_ID[id];
+          return c && stats.map[c.targetCid];
+        }).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tactile-btn rounded-xl py-2 text-[10px] font-extrabold border " + (doneCount === 5
+          ? "bg-[#c4f82a]/20 border-[#c4f82a]/50 text-[#c4f82a]"
+          : "bg-white/5 hover:bg-white/15 border-white/15 text-white");
+        btn.innerHTML = "D" + (idx + 1) + "<div class='text-[9px] font-semibold opacity-75'>" + doneCount + "/5</div>";
+        btn.addEventListener("click", () => {
+          const deck = ids.map(id => CLUE_BY_ID[id]).filter(Boolean);
+          document.getElementById("atlasModal").classList.add("hidden");
+          document.getElementById("resultModal").classList.add("hidden");
+          startDeck("STAGE 1 · D" + (idx + 1), deck, false, true);
+        });
+        dRow.appendChild(btn);
+      });
+
+      document.getElementById("atlasModal").classList.remove("hidden");
+    }
+
+    function updateCountdownTick() {
+      const el = document.getElementById("resNextCountdown");
+      if (!el) return;
+      const now = new Date();
+      const nextUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+      const sec = Math.max(0, Math.floor((nextUtc - now.getTime()) / 1000));
+      const hh = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const ss = String(sec % 60).padStart(2, "0");
+      el.textContent = hh + ":" + mm + ":" + ss;
+    }
+
+    // Hook into confirm guess to record permanent first-try atlas status
+    (function wireV8AtlasHooks() {
+      const origRecord = window.recordGuessIntoAtlas;
+      const origResult = typeof openResultModal === "function" ? openResultModal : null;
+
+      // Wrap result modal to update dual % & expandable 1-line explanations
+      if (origResult) {
+        const patchedOpenResult = function() {
+          origResult();
+          const stats = getAtlasStats();
+          const ap = document.getElementById("resAtlasPct");
+          if (ap) ap.textContent = stats.played + " / " + TOTAL_ATLAS_TARGET + " (" + stats.mapPct + "%)";
+          updateCountdownTick();
+
+          // Make each round row clickable to expand 1-line plot-twist fact
+          const rList = document.getElementById("resultRoundList");
+          if (rList) {
+            Array.from(rList.children).forEach((row, idx) => {
+              const clue = state.activeDeck[idx];
+              if (!clue) return;
+              const ct = clueText(clue);
+              row.style.cursor = "pointer";
+              const factDiv = document.createElement("div");
+              factDiv.className = "hidden mt-1.5 pt-1.5 border-t border-white/10 text-[11px] text-slate-300 leading-relaxed";
+              factDiv.textContent = ct.b || ct.note || "";
+              row.appendChild(factDiv);
+              row.addEventListener("click", () => {
+                factDiv.classList.toggle("hidden");
+              });
+            });
+          }
+          // Localized labels
+          const l = state.lang || "en";
+          const lblMap = { en: "WORLD ATLAS", ko: "전체 지도 완성률", ja: "世界地図達成率", zh: "世界地图进度", es: "ATLAS MUNDIAL" };
+          const lblNext = { en: "NEXT DAILY IN", ko: "내일 문제까지", ja: "次の問題まで", zh: "距明日题库", es: "PRÓXIMO RETO" };
+          const lblBtn = { en: "View World Atlas & Certificate", ko: "세계지도 도감 & 상장 보기", ja: "世界地図アトラス＆認定証", zh: "查看世界地图图鉴与证书", es: "Ver Atlas y Certificado" };
+          const a1 = document.getElementById("lblResAtlas"); if (a1) a1.textContent = lblMap[l] || lblMap.en;
+          const a2 = document.getElementById("lblResNextDaily"); if (a2) a2.textContent = lblNext[l] || lblNext.en;
+          const a3 = document.getElementById("lblOpenAtlasFromResult"); if (a3) a3.textContent = lblBtn[l] || lblBtn.en;
+        };
+        openResultModal = patchedOpenResult;
+      }
+
+      // Wire header Atlas button & result Atlas button (capture phase so it opens Atlas cleanly!)
+      const _bindV8 = () => {
+        const poolBtn = document.getElementById("btnOpenPool");
+        if (poolBtn) {
+          poolBtn.addEventListener("click", (e) => {
+            e.stopImmediatePropagation();
+            openAtlasModal();
+          }, true);
+        }
+        const fromRes = document.getElementById("btnOpenAtlasFromResult");
+        if (fromRes) fromRes.addEventListener("click", openAtlasModal);
+        const closeAtlas = document.getElementById("btnCloseAtlas");
+        if (closeAtlas) closeAtlas.addEventListener("click", () => {
+          document.getElementById("atlasModal").classList.add("hidden");
+        });
+        const btnCopyCert = document.getElementById("btnCopyAtlasCert");
+        if (btnCopyCert) {
+          btnCopyCert.addEventListener("click", () => {
+            const cvs = buildAtlasCertificateCanvas();
+            const dataUrl = cvs.toDataURL("image/png");
+            if (typeof ClipboardItem !== "undefined" && navigator.clipboard && navigator.clipboard.write) {
+              cvs.toBlob(blob => {
+                if (!blob) { openCardPreviewModal(dataUrl); return; }
+                navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
+                  .then(() => showToastMsg(state.lang === "ko" ? "📋 세계지도 상장 이미지 복사 완료!" : "📋 Certificate copied!"))
+                  .catch(() => openCardPreviewModal(dataUrl));
+              }, "image/png");
+            } else {
+              openCardPreviewModal(dataUrl);
+            }
+          });
+        }
+        const btnSaveCert = document.getElementById("btnSaveAtlasCert");
+        if (btnSaveCert) {
+          btnSaveCert.addEventListener("click", () => {
+            const cvs = buildAtlasCertificateCanvas();
+            const a = document.createElement("a");
+            a.download = "nowaywhere_atlas_certificate.png";
+            a.href = cvs.toDataURL("image/png");
+            a.click();
+            showToastMsg(state.lang === "ko" ? "📸 세계지도 상장 저장 완료!" : "📸 Certificate saved!");
+          });
+        }
+        setInterval(updateCountdownTick, 1000);
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", _bindV8);
+      else _bindV8();
+    })();
+
   </script>
 
   <!-- 1v1 Duel Challenge Intro Overlay -->
@@ -3443,6 +3829,65 @@
       <button id="btnCloseCardPreview" type="button" class="tactile-btn w-full py-2.5 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 text-white">
         Close
       </button>
+    </div>
+  </div>
+
+  <!-- v8 World Atlas & 6-Stage Certificate Modal -->
+  <div id="atlasModal" class="hidden fixed inset-0 z-[85] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
+    <div class="max-w-lg w-full glass-card rounded-3xl border border-[#c4f82a]/35 p-4 sm:p-5 shadow-2xl anim-up my-auto">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <div id="atlasKicker" class="font-display text-[10px] font-bold text-[#c4f82a] tracking-widest uppercase">WORLD ATLAS · STAGE 1 / 6</div>
+          <h2 id="atlasTitle" class="text-base sm:text-lg font-extrabold text-white">Your Plot-Twist World Map</h2>
+        </div>
+        <button id="btnCloseAtlas" type="button" class="tactile-btn w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-bold shrink-0">✕</button>
+      </div>
+
+      <!-- Dual Percentage Stats -->
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <div class="rounded-2xl p-3 bg-white/[0.04] border border-white/10">
+          <div id="lblAtlasProg" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">MAP COMPLETED</div>
+          <div id="atlasProgressPct" class="font-display text-2xl font-black text-[#c4f82a] leading-tight">0.0%</div>
+          <div id="atlasProgressSub" class="text-[11px] text-slate-300 font-semibold">0 / 210 countries</div>
+        </div>
+        <div class="rounded-2xl p-3 bg-white/[0.04] border border-white/10">
+          <div id="lblAtlasAcc" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">FIRST-TRY ACCURACY</div>
+          <div id="atlasAccuracyPct" class="font-display text-2xl font-black text-white leading-tight">—</div>
+          <div id="atlasBreakdownSub" class="text-[11px] text-slate-300 font-semibold">🟢 0 · 🟡 0 · 🔴 0</div>
+        </div>
+      </div>
+
+      <!-- 3-Color World Map Canvas Preview -->
+      <div class="rounded-2xl overflow-hidden bg-[#0a1020] border border-white/15 mb-3 relative">
+        <canvas id="atlasMapCanvas" width="900" height="440" class="w-full h-auto block"></canvas>
+        <div class="px-3 py-1.5 bg-slate-950/75 flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center gap-1 text-[#c4f82a]"><span class="w-2.5 h-2.5 rounded-full bg-[#c4f82a] inline-block"></span><span id="legLime">Bullseye</span></span>
+            <span class="flex items-center gap-1 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span><span id="legAmber">Close</span></span>
+            <span class="flex items-center gap-1 text-rose-400"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span><span id="legRose">Fooled</span></span>
+          </div>
+          <span id="atlasStageStatus" class="text-slate-300">Stage 1: 0/35</span>
+        </div>
+      </div>
+
+      <!-- Stage 1-6 Roadmap Pills -->
+      <div id="stageRoadmapRow" class="grid grid-cols-6 gap-1 mb-3 text-center"></div>
+
+      <!-- Play Any Day 1-7 in Stage 1 (for testing & full play) -->
+      <div class="mb-3">
+        <div id="lblDayPicker" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">STAGE 1 · 7 DAILY SETS (35 UNIQUE COUNTRIES)</div>
+        <div id="stageDayButtons" class="grid grid-cols-7 gap-1"></div>
+      </div>
+
+      <!-- Certificate Actions -->
+      <div class="grid grid-cols-2 gap-1.5">
+        <button id="btnCopyAtlasCert" type="button" class="tactile-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#c4f82a] hover:bg-[#d5ff4a] text-slate-950">
+          📋 Copy Certificate
+        </button>
+        <button id="btnSaveAtlasCert" type="button" class="tactile-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 text-white border border-white/15">
+          Save Certificate ↓
+        </button>
+      </div>
     </div>
   </div>
 </body>
