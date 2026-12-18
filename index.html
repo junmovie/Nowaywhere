@@ -427,6 +427,12 @@
             <div id="lblStatStreak" class="text-[10px] font-bold text-slate-400">Streak</div>
           </div>
         </div>
+
+        <!-- Compact Live Top 5 Ranking List (Zero Login, works even with 1-3 players!) -->
+        <div id="v9TopRankersWrap" class="hidden mt-2.5 pt-2.5 border-t border-white/10">
+          <div id="lblV9TopRankersHdr" class="text-[10px] font-extrabold text-[#c4f82a] uppercase tracking-wider mb-1.5">🏆 TODAY'S LIVE TOP 5</div>
+          <div id="v9TopRankersList" class="space-y-1 text-xs"></div>
+        </div>
       </div>
 
       <!-- 3. GeoSports-Style 5-Round Detail Review Map (오답노트 디테일 맵) -->
@@ -1182,6 +1188,110 @@
         <line x1="68" y1="40" x2="86" y2="40" stroke="#1e293b" stroke-width="2.4"/>
         <line x1="48" y1="72" x2="48" y2="82" stroke="#1e293b" stroke-width="2.4"/>
         <text x="49" y="54" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">12</text>
+      </svg>`      ,
+      panamahat: `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <ellipse cx="50" cy="64" rx="42" ry="13" fill="#fef3c7" stroke="#78350f" stroke-width="3"/>
+        <path d="M26 60 C27 34 36 24 50 26 C64 24 73 34 74 60 Z" fill="#fde68a" stroke="#78350f" stroke-width="3"/>
+        <path d="M26 54 Q50 61 74 54 L73 61 Q50 68 27 61 Z" fill="#1e293b"/>
+        <path d="M40 27 Q50 32 60 27" stroke="#d97706" stroke-width="2.2" fill="none"/>
+      </svg>`,
+      nepalflag: `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <line x1="26" y1="12" x2="26" y2="90" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="28,16 76,46 42,46 78,78 28,78" fill="#dc2626" stroke="#1d4ed8" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="43" cy="36" r="5.5" fill="#ffffff"/>
+        <circle cx="45" cy="63" r="6.5" fill="#ffffff"/>
+      </svg>`,
+      madmax: `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <circle cx="50" cy="44" r="24" fill="#fb923c" opacity="0.85"/>
+        <path d="M10 72 Q32 54 54 68 T92 64 L92 84 L10 84 Z" fill="#c2410c"/>
+        <rect x="28" y="54" width="38" height="13" rx="3" fill="#1e293b" stroke="#f8fafc" stroke-width="2"/>
+        <circle cx="36" cy="69" r="7" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5"/>
+        <circle cx="58" cy="69" r="7" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5"/>
+      </svg>`,
+      riftvalley: `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <polygon points="12,24 43,24 36,46 42,64 34,82 12,82" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+        <polygon points="88,24 57,24 64,46 58,64 66,82 88,82" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+        <polygon points="43,24 57,24 64,46 58,64 66,82 34,82 42,64 36,46" fill="#38bdf8"/>
+        <path d="M20 53 L32 53 M25 48 L20 53 L25 58" stroke="#c4f82a" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M80 53 L68 53 M75 48 L80 53 L75 58" stroke="#c4f82a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>`,
+      pnglangs: `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <rect x="14" y="20" width="46" height="32" rx="10" fill="#c4f82a" stroke="#0f172a" stroke-width="2.5"/>
+        <polygon points="26,52 34,52 24,62" fill="#c4f82a"/>
+        <rect x="40" y="44" width="46" height="32" rx="10" fill="#38bdf8" stroke="#0f172a" stroke-width="2.5"/>
+        <polygon points="74,76 66,76 76,86" fill="#38bdf8"/>
+        <text x="37" y="41" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">840+</text>
+        <text x="63" y="65" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">A·Z</text>
+      </svg>`,
+      kratingdaeng: `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <rect x="30" y="18" width="40" height="66" rx="8" fill="#facc15" stroke="#78350f" stroke-width="3"/>
+        <rect x="34" y="22" width="32" height="10" rx="3" fill="#fde047"/>
+        <circle cx="50" cy="52" r="14" fill="#fef08a"/>
+        <path d="M33 54 L46 49 L44 58 Z" fill="#dc2626"/>
+        <path d="M67 54 L54 49 L56 58 Z" fill="#dc2626"/>
+        <rect x="34" y="70" width="32" height="8" rx="2" fill="#1d4ed8"/>
+      </svg>`,
+      spatown: `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <ellipse cx="50" cy="68" rx="34" ry="14" fill="#38bdf8" stroke="#e2e8f0" stroke-width="3"/>
+        <path d="M16 68 Q16 84 50 84 Q84 84 84 68" fill="#0284c7" stroke="#e2e8f0" stroke-width="3"/>
+        <path d="M36 50 Q32 40 38 30 T36 16" stroke="#bae6fd" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M50 52 Q46 42 52 32 T50 18" stroke="#e0f2fe" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M64 50 Q60 40 66 30 T64 16" stroke="#bae6fd" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      </svg>`,
+      tikal: `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <rect x="38" y="20" width="24" height="14" rx="2" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.5"/>
+        <polygon points="32,34 68,34 74,50 26,50" fill="#94a3b8" stroke="#1e293b" stroke-width="2.5"/>
+        <polygon points="24,50 76,50 82,66 18,66" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>
+        <rect x="45" y="34" width="10" height="32" fill="#e2e8f0"/>
+        <path d="M10 76 Q26 62 42 74 Q58 62 74 74 Q84 66 92 76 L92 86 L10 86 Z" fill="#16a34a"/>
+      </svg>`,
+      skykingdom: `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <polygon points="14,76 38,30 56,54 70,24 88,76" fill="#6366f1" stroke="#e0e7ff" stroke-width="2.8" stroke-linejoin="round"/>
+        <polygon points="38,30 31,44 45,44" fill="#ffffff"/>
+        <polygon points="70,24 62,40 78,40" fill="#ffffff"/>
+        <line x1="10" y1="62" x2="90" y2="62" stroke="#c4f82a" stroke-width="3" stroke-dasharray="5,4"/>
+        <text x="50" y="88" text-anchor="middle" font-size="11" font-weight="900" fill="#c4f82a">1,400m+</text>
+      </svg>`,
+      chinchorro: `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <ellipse cx="50" cy="48" rx="24" ry="30" fill="#d6d3d1" stroke="#44403c" stroke-width="3"/>
+        <ellipse cx="41" cy="42" rx="4.5" ry="3.2" fill="#1c1917"/>
+        <ellipse cx="59" cy="42" rx="4.5" ry="3.2" fill="#1c1917"/>
+        <ellipse cx="50" cy="58" rx="4.5" ry="6" fill="#1c1917"/>
+        <path d="M26 38 Q50 14 74 38" stroke="#1c1917" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </svg>`,
+      robotword: `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <line x1="50" y1="14" x2="50" y2="26" stroke="#94a3b8" stroke-width="3.5"/>
+        <circle cx="50" cy="13" r="4.5" fill="#c4f82a"/>
+        <rect x="24" y="26" width="52" height="46" rx="10" fill="#475569" stroke="#e2e8f0" stroke-width="3"/>
+        <circle cx="38" cy="45" r="6" fill="#38bdf8"/>
+        <circle cx="62" cy="45" r="6" fill="#38bdf8"/>
+        <rect x="34" y="58" width="32" height="6" rx="3" fill="#c4f82a"/>
+      </svg>`,
+      firstworldcup: `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <circle cx="50" cy="34" r="16" fill="#facc15" stroke="#854d0e" stroke-width="3"/>
+        <path d="M36 44 L44 68 L56 68 L64 44 Z" fill="#eab308" stroke="#854d0e" stroke-width="2.8"/>
+        <rect x="34" y="68" width="32" height="12" rx="3" fill="#78350f" stroke="#fde047" stroke-width="2"/>
+        <text x="50" y="38" text-anchor="middle" font-size="11" font-weight="900" fill="#713f12">1930</text>
+      </svg>`,
+      apocalypsenow: `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <circle cx="50" cy="52" r="30" fill="#fb923c"/>
+        <line x1="22" y1="34" x2="78" y2="34" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse cx="48" cy="46" rx="16" ry="8" fill="#0f172a"/>
+        <path d="M64 46 L80 42 L82 48 Z" fill="#0f172a"/>
+        <path d="M16 74 Q36 62 54 74 T86 72 L86 84 L16 84 Z" fill="#064e3b"/>
+      </svg>`,
+      onecountryaway: `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <circle cx="20" cy="50" r="11" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>
+        <circle cx="80" cy="50" r="11" fill="#f43f5e" stroke="#ffffff" stroke-width="2.5"/>
+        <path d="M31 46 Q50 22 69 46" stroke="#c4f82a" stroke-width="3.5" fill="none" stroke-dasharray="5,4"/>
+        <rect x="39" y="42" width="22" height="18" rx="6" fill="#c4f82a"/>
+        <text x="50" y="55" text-anchor="middle" font-size="13" font-weight="900" fill="#090b10">1</text>
+      </svg>`,
+      wildapple: `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <path d="M50 28 C46 18 52 14 56 14" stroke="#78350f" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M52 24 C62 16 70 20 64 28 C58 30 54 27 52 24 Z" fill="#4ade80"/>
+        <path d="M50 30 C34 26 22 38 24 56 C26 74 38 84 50 80 C62 84 74 74 76 56 C78 38 66 26 50 30 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2.8"/>
+        <path d="M33 42 Q31 52 35 60" stroke="#fca5a5" stroke-width="3" fill="none" stroke-linecap="round"/>
       </svg>`
     };
 
@@ -1582,6 +1692,172 @@
           zh: { cat: "古建筑工程奇迹", ct: "连纸片都插不进的“十二角石”", cs: "不用一滴灰浆抗住数百年大地震的六吨巨石", trapLbl: "墨西哥", note: "位于库斯科哈通鲁米约克街的印加十二角绿闪长岩", q: "不用一滴灰浆粘合，将6吨巨石打磨出12个严丝合缝的咬合角、连一张纸都插不进去且扛过数百年大地震的古石墙位于哪个国家？", t: "秘鲁（库斯科） · 印加十二角石", b: "位于秘鲁库斯科老城街道上的印加十二角石历经1650、1950与1986年大地震依然稳如泰山。" },
           es: { cat: "INGENIERÍA ANTIGUA", ct: "PIEDRA DE LOS 12 ÁNGULOS", cs: "6 toneladas encajadas sin mortero ni fisuras", trapLbl: "México", note: "Calle Hatun Rumiyoc en Cusco — mampostería antisísmica inca", q: "Tallada con 12 esquinas que encajan sin mortero con tal precisión que no cabe ni una hoja de papel entre bloques de 6 toneladas: ¿en qué país está este muro?", t: "Perú (Cusco) · Piedra de los Doce Ángulos", b: "En la calle Hatun Rumiyoc de Cusco (Perú), esta joya inca ha resistido grandes terremotos durante siglos." }
         }
+      },
+      // === WEEK 2 VERIFIED EXPANSION (DAILY #08 - #10 · 15 NEW UNIQUE COUNTRIES · 50 TOTAL) ===
+      {
+        id: "panamahat", setTag: "DAILY #08", targetCid: "218", trapCid: "591", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #451a03 0%, #b45309 52%, #facc15 100%)",
+        i18n: {
+          en: { cat: "NAME TRAP · UNESCO", ct: "PANAMA HAT", cs: "Hand-Woven Toquilla Straw Hat", trapLbl: "Panama", note: "UNESCO Intangible Cultural Heritage (#00729)", q: "Authentic 'Panama hats' never originated in Panama — in which country have artisans hand-woven these famous toquilla-straw hats for centuries?", t: "Ecuador · Montecristi & Cuenca Weavers", b: "⚠️ Name Trap! Hand-woven from native toquilla straw in Ecuador for centuries, they got nicknamed 'Panama hats' only because exporters shipped them via the Isthmus of Panama." },
+          ko: { cat: "이름 함정 · 유네스코", ct: "파나마 모자", cs: "손으로 짠 토키야 밀짚모자", trapLbl: "파나마", note: "유네스코 인류무형문화유산 등재(#00729)", q: "진짜 '파나마 모자'의 원산지는 파나마가 아닙니다! 수백 년간 토키야 야자 잎으로 이 모자를 손수 짜온 유네스코 공인 원조 국가는?", t: "에콰도르 · 몬테크리스티 장인 전통", b: "⚠️ 이름 함정! 에콰도르 연안에서 수백 년간 제작된 모자가 19세기 교역항 파나마 지협을 거쳐 수출되면서 '파나마 모자'라는 별명이 굳어졌습니다." },
+          ja: { cat: "名前の罠 · ユネスコ遺産", ct: "パナマ帽", cs: "手編みのトキヤ草ストローハット", trapLbl: "パナマ", note: "ユネスコ無形文化遺産（2012年登録）", q: "本物の「パナマ帽（パナマハット）」の原産国はパナマではありません。何世紀もトキヤ草でこの帽子を手編みしてきたユネスコ登録の本場の国はどこ？", t: "エクアドル · モンテクリスティの伝統工芸", b: "⚠️ 名前の罠！エクアドルで編まれた帽子が19世紀に交易拠点パナマ経由で輸出されたため「パナマ帽」と呼ばれるようになりました。" },
+          zh: { cat: "名字陷阱 · 非遗认证", ct: "巴拿马草帽", cs: "纯手工托基亚草编礼帽", trapLbl: "巴拿马", note: "联合国教科文组织非物质文化遗产", q: "正宗的“巴拿马草帽”从未发源于巴拿马！数百年来用托基亚棕榈叶手工编织这种名帽的非遗原产国是哪个国家？", t: "厄瓜多尔 · 蒙特克里斯蒂手工编织", b: "⚠️ 名字陷阱！它产自厄瓜多尔，只因19世纪经由巴拿马地峡转口贸易才被误称为“巴拿马草帽”。" },
+          es: { cat: "TRAMPA DE NOMBRE", ct: "SOMBRERO PANAMÁ", cs: "Tejido a mano en paja toquilla", trapLbl: "Panamá", note: "Patrimonio Cultural Inmaterial de la UNESCO", q: "El auténtico 'sombrero Panamá' nunca nació en Panamá: ¿en qué país llevan siglos tejiendo a mano estos famosos sombreros de paja toquilla?", t: "Ecuador · Montecristi y Cuenca", b: "⚠️ ¡Trampa de nombre! Siempre se tejieron en Ecuador; tomaron el apodo en el siglo XIX porque se exportaban a través del istmo de Panamá." }
+        }
+      },
+      {
+        id: "nepalflag", setTag: "DAILY #08", targetCid: "524", trapCid: "756", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #450a0a 0%, #dc2626 55%, #1d4ed8 100%)",
+        i18n: {
+          en: { cat: "CONSTITUTIONAL LAW", ct: "GEOMETRY FLAG LAW", cs: "24-Step Math Proof in the Constitution", trapLbl: "Switzerland", note: "Constitution Schedule 1 codifies 24 compass-and-straightedge steps", q: "Which country flies the world's only non-rectangular national flag — and writes a 24-step compass-and-straightedge geometry proof into its Constitution to draw it?", t: "Nepal · Five-Cornered Double Pennon", b: "⚠️ Geometry Twist! Switzerland's square flag is still a rectangle. Nepal stands alone with a 5-cornered crimson flag defined by Euclidean math in Schedule 1 of its Constitution." },
+          ko: { cat: "헌법·국기 반전", ct: "헌법 속 국기 작도 공식", cs: "사각형이 아닌 세계 유일의 국기", trapLbl: "스위스", note: "헌법 별표 제1호에 24단계 기하학 작도법 명시", q: "세계에서 유일하게 사각형이 아닌 국기를 쓰며, 헌법에 자와 컴퍼스로 국기를 그리는 24단계 수학 공식을 못 박은 나라는?", t: "네팔 · 삼각 페넌트 두 개를 겹친 국기", b: "⚠️ 도형 반전! 스위스의 정사각형 국기도 사각형입니다. 사각형이 아닌 국기는 네팔이 유일하며 헌법에 선분 AB·AC 작도 공식이 적혀 있습니다." },
+          ja: { cat: "憲法と国旗の雑学", ct: "憲法に書かれた作図公式", cs: "世界で唯一「四角形ではない」国旗", trapLbl: "スイス", note: "憲法附則に定規とコンパスによる24段階の作図法を規定", q: "世界で唯一「四角形ではない国旗」を持ち、憲法に定規とコンパスで国旗を描く24段階の幾何学公式を定めている国はどこ？", t: "ネパール · 2つの三角旗を重ねた五角形国旗", b: "⚠️ 図形の罠！スイスの正方形国旗も四角形の一種。四角形でない国旗はネパールだけで、憲法に厳密な作図手順が記されています。" },
+          zh: { cat: "宪法与国旗冷知识", ct: "写进宪法的几何作图国旗", cs: "世界上唯一非矩形的国家国旗", trapLbl: "瑞士", note: "宪法附则规定了24步尺规作图法", q: "哪个国家拥有世界上唯一不是矩形（四边形）的国旗，甚至在宪法中用24步尺规作图几何公式规定了国旗画法？", t: "尼泊尔 · 双三角旗重叠国旗", b: "⚠️ 几何陷阱！瑞士的正方形国旗仍属矩形。唯独尼泊尔国旗由两个三角形叠成，并在宪法附则1中写明了尺规作图步骤。" },
+          es: { cat: "LEY CONSTITUCIONAL", ct: "BANDERA GEOMÉTRICA", cs: "24 pasos matemáticos en la Constitución", trapLbl: "Suiza", note: "La única bandera nacional no cuadrangular del mundo", q: "¿Qué país tiene la única bandera nacional no rectangular del mundo e incluye en su Constitución una fórmula geométrica de 24 pasos con regla y compás para dibujarla?", t: "Nepal · Doble gallardete carmesí", b: "⚠️ ¡Giro geométrico! La bandera cuadrada de Suiza sigue siendo un rectángulo; solo Nepal tiene una bandera de cinco puntas definida con geometría en su Constitución." }
+        }
+      },
+      {
+        id: "madmax", setTag: "DAILY #08", targetCid: "516", trapCid: "036", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #431407 0%, #c2410c 52%, #fb923c 100%)",
+        i18n: {
+          en: { cat: "MOVIE LOCATION TWIST", ct: "MAD MAX: FURY ROAD", cs: "When the Outback Bloomed Too Green", trapLbl: "Australia", note: "Freak rains covered Broken Hill in wildflowers before filming", q: "Set in post-apocalyptic Australia, 'Mad Max: Fury Road' had to flee the Outback after freak rains carpeted it in wildflowers — where were its desert road chases actually filmed?", t: "Namibia · Towering Dunes of the Namib Desert", b: "⚠️ Cinema Twist! Record rainfall turned Australia's Broken Hill desert lush and green, forcing George Miller to ship his war rigs across the ocean to Namibia!" },
+          ko: { cat: "영화 촬영지 반전", ct: "매드맥스: 분노의 도로", cs: "꽃밭이 되어버린 세기말 사막", trapLbl: "호주", note: "기습 폭우로 호주 사막에 야생화가 만발해 대륙 이동", q: "호주 황무지가 배경인 《매드맥스: 분노의 도로》는 폭우로 호주 사막에 꽃이 만발하자 촬영지를 옮겼습니다. 실제 사막 추격전을 찍은 나라는?", t: "나미비아 · 아프리카 남서부 나미브 사막", b: "⚠️ 촬영지 반전! 호주 브로큰힐 사막에 비가 내려 푸른 꽃밭이 되자, 개조 차량들을 아프리카 나미비아의 나미브 사막으로 통째로 옮겨 찍었습니다." },
+          ja: { cat: "映画ロケ地の罠", ct: "マッドマックス 怒りのデス・ロード", cs: "大雨で花畑になった終末砂漠", trapLbl: "オーストラリア", note: "豪州の砂漠に花が咲き誇り別大陸へ移動", q: "豪州の荒野が舞台の映画『マッドマックス 怒りのデス・ロード』は、豪雨で砂漠が花畑になったためロケ地を変更しました。砂漠の追跡劇を実際に撮影した国はどこ？", t: "ナミビア · ナミブ砂漠", b: "⚠️ ロケ地の罠！豪州ブロークンヒルが記録的な雨で緑の花畑になったため、改造車ごとアフリカのナミビアへ運んで撮影されました。" },
+          zh: { cat: "电影取景地反转", ct: "疯狂的麦克斯：狂暴之路", cs: "暴雨让末日荒漠开满野花", trapLbl: "澳大利亚", note: "澳洲内陆因罕见降雨变绿，剧组跨洋转场", q: "以澳洲末日荒原为背景的《疯狂的麦克斯：狂暴之路》，开拍前因暴雨让澳洲沙漠开满野花而被迫跨洲转场——片中的沙漠追逐戏实际拍自哪个国家？", t: "纳米比亚 · 非洲纳米布沙漠", b: "⚠️ 银幕反转！罕见降雨把澳洲拍摄地变成了鲜花草地，剧组只好把所有改装战车运往非洲西南部的纳米比亚沙漠实拍。" },
+          es: { cat: "RODAJE DE CINE", ct: "MAD MAX: FURIA EN EL CAMINO", cs: "Cuando el Outback floreció de verde", trapLbl: "Australia", note: "Lluvias récord llenaron de flores el desierto australiano", q: "Ambientada en Australia, 'Mad Max: Fury Road' tuvo que huir del Outback cuando lluvias inusuales lo cubrieron de flores silvestres: ¿en qué país se rodaron sus persecuciones en el desierto?", t: "Namibia · El desierto del Namib", b: "⚠️ ¡Giro de cine! El desierto australiano se volvió verde y florido, así que George Miller embarcó todos los vehículos hacia las dunas de Namibia." }
+        }
+      },
+      {
+        id: "riftvalley", setTag: "DAILY #08", targetCid: "352", trapCid: "840", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #0f172a 0%, #0369a1 55%, #38bdf8 100%)",
+        i18n: {
+          en: { cat: "TECTONIC MARVEL", ct: "WALK BETWEEN CONTINENTS", cs: "Mid-Atlantic Ridge Above Sea Level", trapLbl: "United States", note: "UNESCO Þingvellir National Park (#1152)", q: "In which country does the Mid-Atlantic Ridge rise above the ocean onto dry land, letting you walk through a UNESCO canyon right between the North American and Eurasian plates?", t: "Iceland · Þingvellir Rift Canyon", b: "⚠️ Map Marvel! Nearly the entire Mid-Atlantic Ridge hides deep underwater — except in Iceland, where North America and Eurasia drift apart ~2 cm/year right under your feet." },
+          ko: { cat: "지질·지리 반전", ct: "걸어서 건너는 두 대륙 틈새", cs: "육지 위로 솟아오른 해저 대서양 중앙해령", trapLbl: "미국", note: "유네스코 세계유산 싱벨리르 국립공원(#1152)", q: "깊은 바닷속 대서양 중앙해령이 육지 위로 솟아올라, 북아메리카판과 유라시아판이 갈라지는 협곡 사이를 두 발로 걸을 수 있는 나라는?", t: "아이슬란드 · 싱벨리르 열곡 협곡", b: "⚠️ 지질 반전! 심해에 잠겨 있는 대서양 중앙해령이 화산 열점 덕분에 육지 위로 드러난 곳으로, 매년 두 대륙판이 약 2cm씩 멀어지고 있습니다." },
+          ja: { cat: "地球科学の奇跡", ct: "2つの大陸プレートの裂け目", cs: "地上に隆起した大西洋中央海嶺", trapLbl: "アメリカ", note: "ユネスコ世界遺産シンクヴェトリル国立公園", q: "海底の大西洋中央海嶺が地上に隆起し、北米プレートとユーラシアプレートが裂ける世界遺産の渓谷を自分の足で歩ける国はどこ？", t: "アイスランド · シンクヴェトリル国立公園", b: "⚠️ 地形の驚き！通常は深海に沈む大西洋中央海嶺が地上に現れ、北米とユーラシアが毎年約2cmずつ離れていく谷間を歩けます。" },
+          zh: { cat: "地质奇观", ct: "徒步穿越两大洲板块裂缝", cs: "露出海面的大西洋中脊峡谷", trapLbl: "美国", note: "联合国教科文组织世界遗产辛格韦德利国家公园", q: "在哪个国家，原本深藏海底的大西洋中脊隆起露出陆地，让你能徒步走在北美板块与欧亚板块分裂的世界遗产峡谷正中间？", t: "冰岛 · 辛格韦德利裂谷", b: "⚠️ 地理奇观！几乎整条大西洋中脊都在深海之下，唯独在冰岛露出地表，两大洲板块每年在此向两侧拉开约2厘米。" },
+          es: { cat: "MARAVILLA TECTÓNICA", ct: "CAMINAR ENTRE CONTINENTES", cs: "La dorsal mesoatlántica sobre tierra firme", trapLbl: "Estados Unidos", note: "Parque Nacional Þingvellir (UNESCO)", q: "¿En qué país emerge la dorsal mesoatlántica sobre la tierra firme, permitiendo caminar por un cañón de la UNESCO justo entre las placas norteamericana y euroasiática?", t: "Islandia · Cañón de Þingvellir", b: "⚠️ ¡Asombro geológico! Casi toda la dorsal está bajo el océano, salvo en Islandia, donde Norteamérica y Eurasia se separan unos 2 cm al año." }
+        }
+      },
+      {
+        id: "pnglangs", setTag: "DAILY #08", targetCid: "598", trapCid: "356", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #064e3b 0%, #059669 52%, #a3e635 100%)",
+        i18n: {
+          en: { cat: "GUINNESS WORLD RECORD", ct: "840+ LIVING LANGUAGES", cs: "12% of Earth's Languages in One Nation", trapLbl: "India", note: "Guinness World Record & Ethnologue (~840 living languages)", q: "Which single country holds the Guinness World Record for the most languages, speaking around 840 living languages — roughly 12% of all languages on Earth?", t: "Papua New Guinea · 840+ Living Languages", b: "⚠️ Mind-Blown Finale! Steep mountain valleys isolated communities for millennia in Papua New Guinea — giving ~10M people nearly double India's language count (~450)!" },
+          ko: { cat: "기네스 세계기록", ct: "한 나라에 언어만 840개", cs: "지구 전체 언어의 12%가 모인 나라", trapLbl: "인도", note: "기네스북 및 에스놀로그 집계 현존 언어 약 840개 세계 1위", q: "전 세계 언어의 약 12%에 달하는 약 840개의 살아있는 언어가 쓰여 '세계 최다 언어 사용국' 기네스 1위 기록을 가진 나라는?", t: "파푸아뉴기니 · 골짜기마다 다른 840여 개 언어", b: "⚠️ 대반전 피날레! 인도(약 450개)나 중국이 아닙니다! 험준한 산맥과 밀림이 마을들을 수천 년간 고립시켜 압도적 세계 1위가 되었습니다." },
+          ja: { cat: "ギネス世界記録", ct: "1つの国に840以上の言語", cs: "地球上の全言語の約12%が集中", trapLbl: "インド", note: "ギネス世界記録（現存言語数 約840で世界第1位）", q: "地球上の全言語の約12%にあたる「約840の生きた言語」が話され、世界で最も言語が多い国としてギネス記録を持つ国はどこ？", t: "パプアニューギニア · インドの約2倍の言語数", b: "⚠️ 衝撃の結末！インド（約450言語）のほぼ2倍！険しい山脈と密林が谷ごとの集落を何千年も隔て、840もの独自言語を育みました。" },
+          zh: { cat: "吉尼斯世界纪录", ct: "一个国家拥有840种语言", cs: "占全球语言总数约12%的冠军", trapLbl: "印度", note: "吉尼斯世界纪录：现存约840种语言居全球第一", q: "哪个国家拥有约840种仍在使用的语言（占全球语言总数的12%），保持着“世界上语言最多国家”的吉尼斯世界纪录？", t: "巴布亚新几内亚 · 约840种现存语言", b: "⚠️ 震撼压轴！不是印度（约450种）也不是中国！陡峭的山谷与热带雨林隔绝了各部落数千年，孕育出全球第一的语言多样性。" },
+          es: { cat: "RÉCORD GUINNESS", ct: "840 LENGUAS VIVAS", cs: "El 12 % de los idiomas del planeta en un país", trapLbl: "India", note: "Récord Guinness mundial en diversidad lingüística", q: "¿Qué país ostenta el récord Guinness con unas 840 lenguas vivas habladas en su territorio, cerca del 12 % de todos los idiomas de la Tierra?", t: "Papúa Nueva Guinea · Casi el doble que la India", b: "⚠️ ¡Final explosivo! Sus escarpados valles selváticos aislaron comunidades por milenios, superando por casi el doble a la India (~450 idiomas)." }
+        }
+      },
+      {
+        id: "kratingdaeng", setTag: "DAILY #09", targetCid: "764", trapCid: "040", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #713f12 0%, #ca8a04 52%, #ef4444 100%)",
+        i18n: {
+          en: { cat: "BRAND ORIGIN TWIST", ct: "RED BULL (KRATING DAENG)", cs: "Twin Charging Red Bulls Since 1976", trapLbl: "Austria", note: "Chaleo Yoovidhya created Krating Daeng in Bangkok in 1976", q: "Eleven years before Red Bull launched in Austria in 1987, in which country was the original drink — and its famous twin-charging-red-bulls logo — created in 1976?", t: "Thailand · Chaleo Yoovidhya's 'Krating Daeng'", b: "⚠️ Brand Twist! Thai inventor Chaleo Yoovidhya created 'Krating Daeng' (Red Gaur) in 1976; Austrian marketer Dietrich Mateschitz tried it for jet lag in 1982 and co-founded Red Bull!" },
+          ko: { cat: "브랜드 원산지 반전", ct: "레드불 (끄라팅댕)", cs: "1976년 탄생한 붉은 황소 두 마리 로고", trapLbl: "오스트리아", note: "1976년 찰레오 유위티야가 출시한 원조 음료", q: "1987년 오스트리아에서 레드불이 출시되기 11년 전인 1976년, 붉은 황소 두 마리 로고와 원조 음료 '끄라팅댕'이 처음 탄생한 나라는?", t: "태국 · 찰레오 유위티야의 '끄라팅댕(붉은 들소)'", b: "⚠️ 브랜드 반전! 태국에서 1976년 개발된 음료를 오스트리아 출장객 마테쉬츠가 시차 해소용으로 마셔보고 반해 동업으로 글로벌 레드불을 세웠습니다." },
+          ja: { cat: "ブランド起源の罠", ct: "レッドブル（クラティン・デーン）", cs: "1976年生まれの赤い2頭の雄牛ロゴ", trapLbl: "オーストリア", note: "1976年にチャリアオ・ユーウィッタヤーが開発", q: "1987年にオーストリアでレッドブルが発売される11年前の1976年、2頭の赤い雄牛ロゴと元祖飲料「クラティン・デーン」が生まれた国はどこ？", t: "タイ · 1976年誕生「クラティン・デーン」", b: "⚠️ ブランドの罠！タイの起業家が開発した飲料を、出張中のオーストリア人マーケターが時差ボケ解消に飲んで感動し共同創業しました。" },
+          zh: { cat: "品牌起源反转", ct: "红牛 RED BULL", cs: "1976年诞生的双红牛对撞标志", trapLbl: "奥地利", note: "许书标1976年在曼谷创立Krating Daeng", q: "在1987年奥地利红牛问世的11年前（1976年），原版红牛饮料及其经典“双红牛对撞”标志最初诞生在哪个国家？", t: "泰国 · 1976年“Krating Daeng”原版红牛", b: "⚠️ 品牌反转！泰国企业家许书标于1976年推出这款提神饮料，奥地利商人马特希茨1982年出差喝到它治好了时差，随后合资推向全球。" },
+          es: { cat: "GIRO DE MARCA", ct: "RED BULL (KRATING DAENG)", cs: "Dos toros rojos creados en 1976", trapLbl: "Austria", note: "Creado por Chaleo Yoovidhya 11 años antes de Red Bull Austria", q: "Once años antes de que Red Bull se lanzara en Austria en 1987, ¿en qué país se creó en 1976 la bebida original con su famoso logo de dos toros rojos?", t: "Tailandia · 'Krating Daeng' (1976)", b: "⚠️ ¡Sorpresa! El tailandés Chaleo Yoovidhya creó Krating Daeng en 1976; Dietrich Mateschitz lo probó contra el jet lag en 1982 y se asoció con él." }
+        }
+      },
+      {
+        id: "spatown", setTag: "DAILY #09", targetCid: "056", trapCid: "380", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #0c4a6e 0%, #0284c7 52%, #38bdf8 100%)",
+        i18n: {
+          en: { cat: "WORD MYTH-BUSTER", ct: "THE WORD 'SPA'", cs: "Not a Roman Acronym — A Real Town!", trapLbl: "Italy", note: "UNESCO Great Spa Towns of Europe (#1613)", q: "Forget the fake myth that 'spa' is a Roman Latin acronym — every thermal bath resort on Earth is actually named after a real mineral-spring town called Spa in which country?", t: "Belgium · The Ardennes Town of Spa", b: "⚠️ Myth Busted! 'Salus Per Aquam' is a fake modern backronym. Since the 1300s, royalty flocked to the iron-rich springs of Spa, Belgium, turning its name into the word 'spa'." },
+          ko: { cat: "어원 속설 타파", ct: "온천 '스파(SPA)'의 어원", cs: "로마 라틴어 약자가 아닌 실제 마을 이름!", trapLbl: "이탈리아", note: "유네스코 세계유산 유럽의 온천 도시(#1613)", q: "'스파(Spa)'가 고대 로마 라틴어 약자라는 속설은 가짜입니다! 전 세계 온천 휴양지를 뜻하는 이 단어의 어원이 된 실제 온천 도시 '스파'가 있는 나라는?", t: "벨기에 · 아르덴 지역의 온천 도시 '스파(Spa)'", b: "⚠️ 가짜 속설 타파! 라틴어 약자설은 현대 마케팅이 지어낸 말이고, 실제로는 14세기부터 왕실 휴양지로 유명했던 벨기에 도시 'Spa'의 이름에서 유래했습니다." },
+          ja: { cat: "語源の都市伝説を打破", ct: "温泉「スパ（SPA）」の語源", cs: "古代ローマの略語ではなく実在の街！", trapLbl: "イタリア", note: "ユネスコ世界遺産「ヨーロッパの大温泉保養都市群」", q: "「スパ（Spa）」が古代ローマのラテン語略語というのは俗説です！世界中の温泉リゾートを指す言葉の由来となった実在の温泉街「スパ」がある国はどこ？", t: "ベルギー · アルデンヌ地方の温泉街スパ", b: "⚠️ 俗説打破！ラテン語略語説は後世の創作で、14世紀から王侯貴族が湯治に訪れたベルギーの街「Spa」がそのまま一般名詞になりました。" },
+          zh: { cat: "词源辟谣", ct: "水疗“SPA”的真实起源", cs: "不是古罗马拉丁缩写，而是真实小镇名！", trapLbl: "意大利", note: "联合国教科文组织世界遗产欧洲温泉重镇", q: "别再信“SPA”是古罗马拉丁语缩写的假传言了！全球水疗温泉统称“Spa”，其实源自一座名叫“斯帕（Spa）”的真实矿泉小镇——它位于哪个国家？", t: "比利时 · 阿登地区的斯帕（Spa）温泉镇", b: "⚠️ 谣言粉碎！所谓拉丁缩写是现代编造的，真实词源是14世纪起就吸引欧洲皇室疗养的比利时矿泉名镇 Spa。" },
+          es: { cat: "MITO DESMENTIDO", ct: "LA PALABRA 'SPA'", cs: "No es una sigla romana, ¡es un pueblo real!", trapLbl: "Italia", note: "Patrimonio Mundial de la UNESCO (#1613)", q: "Olvida el falso mito de que 'spa' es una sigla latina romana: todos los balnearios del mundo toman su nombre de una ciudad termal real llamada Spa, ¿en qué país?", t: "Bélgica · La villa termal de Spa en las Ardenas", b: "⚠️ ¡Mito falso! 'Salus Per Aquam' es un acrónimo inventado después; la palabra viene de la famosa ciudad termal belga de Spa." }
+        }
+      },
+      {
+        id: "tikal", setTag: "DAILY #09", targetCid: "320", trapCid: "484", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #064e3b 0%, #15803d 52%, #84cc16 100%)",
+        i18n: {
+          en: { cat: "CINEMA LOCATION", ct: "STAR WARS REBEL BASE", cs: "Real 2,000-Year-Old Maya Pyramids", trapLbl: "Mexico", note: "Yavin 4 filmed atop Temple IV at Tikal National Park", q: "In the original 1977 'Star Wars,' the towering jungle temples of the Rebel base on Yavin 4 weren't studio models — they were real 2,000-year-old Maya pyramids filmed where?", t: "Guatemala · Tikal National Park", b: "⚠️ Movie Twist! George Lucas spotted a travel poster in London and sent a crew to Tikal, Guatemala to film Maya temples piercing the rainforest mist!" },
+          ko: { cat: "영화 촬영지 반전", ct: "스타워즈 반란군 비밀기지", cs: "밀림 위로 솟은 실제 2천 년 된 마야 신전", trapLbl: "멕시코", note: "1977년 스타워즈 야빈 4 기지 실제 촬영지", q: "1977년 오리지널 《스타워즈》 속 반란군 기지 '야빈 4'의 정글 신전은 모형이 아닙니다! 밀림 위로 솟은 실제 2천 년 된 마야 피라미드를 촬영한 나라는?", t: "과테말라 · 페텐 열대우림의 티칼 국립공원", b: "⚠️ 촬영지 반전! 조지 루카스 감독이 런던 여행사 포스터를 보고 반해 과테말라 티칼 국립공원 4호 신전 꼭대기에서 실제 마야 유적을 찍었습니다." },
+          ja: { cat: "映画ロケ地の秘密", ct: "スター・ウォーズ反乱軍基地", cs: "密林にそびえる本物の古代マヤ神殿", trapLbl: "メキシコ", note: "1977年『スター・ウォーズ』ヤヴィン第4衛星ロケ地", q: "1977年の初代『スター・ウォーズ』に登場する反乱軍基地ヤヴィン4の密林神殿は模型ではありません。実際に撮影された2000年前のマヤ・ピラミッドがある国はどこ？", t: "グアテマラ · ティカル国立公園", b: "⚠️ 名シーンの秘密！ルーカス監督が旅行ポスターで一目惚れし、グアテマラのティカル国立公園で雲海から突き出るマヤ神殿を実写撮影しました。" },
+          zh: { cat: "电影取景地揭秘", ct: "《星球大战》义军丛林基地", cs: "穿透雨林云雾的真实两千年玛雅金字塔", trapLbl: "墨西哥", note: "1977年《星球大战》雅文4号基地实拍地", q: "1977年初代《星球大战》中义军基地“雅文4号”耸立在丛林之上的神庙并非模型，而是实拍自两千年前的玛雅金字塔——它位于哪个国家？", t: "危地马拉 · 蒂卡尔国家公园", b: "⚠️ 银幕揭秘！卢卡斯在伦敦看到一张旅游海报后派摄制组前往危地马拉蒂卡尔雨林，登上4号神庙顶拍下了这一经典镜头。" },
+          es: { cat: "CINE Y ARQUEOLOGÍA", ct: "BASE REBELDE DE STAR WARS", cs: "Pirámides mayas reales de 2.000 años", trapLbl: "México", note: "Yavin 4 se rodó en el Parque Nacional Tikal", q: "En 'Star Wars' (1977), los templos selváticos de la base rebelde de Yavin 4 no eran maquetas: eran pirámides mayas reales de 2.000 años filmadas ¿en qué país?", t: "Guatemala · Parque Nacional Tikal", b: "⚠️ ¡Giro galáctico! George Lucas vio un cartel turístico de Tikal en Londres y envió un equipo al Petén guatemalteco para filmar los templos reales." }
+        }
+      },
+      {
+        id: "skykingdom", setTag: "DAILY #09", targetCid: "426", trapCid: "756", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #1e1b4b 0%, #4338ca 52%, #38bdf8 100%)",
+        i18n: {
+          en: { cat: "ELEVATION ILLUSION", ct: "100% ABOVE 1,000 METERS", cs: "Lowest Valley Still Sits at 1,400m", trapLbl: "Switzerland", note: "Highest minimum elevation of any sovereign country on Earth", q: "Forget the Alps and Himalayas — which is the only sovereign country on Earth whose ENTIRE territory sits above 1,000 meters, with a lowest point of 1,400 m?", t: "Lesotho · 'The Kingdom in the Sky'", b: "⚠️ Elevation Shock! Nepal drops to ~59 m and Switzerland to 193 m in their lowlands. Encircled by South Africa, Lesotho never dips below 1,400 m anywhere!" },
+          ko: { cat: "고도 착시 반전", ct: "전 국토가 해발 1,000m 위", cs: "제일 낮은 강가조차 해발 1,400m인 나라", trapLbl: "스위스", note: "세계에서 '최저 해발고도'가 가장 높은 주권국", q: "알프스·히말라야 국가들도 저지대는 낮습니다. 지구상에서 유일하게 국토 전체가 해발 1,000m 위에 있어 '가장 낮은 곳'조차 해발 1,400m인 나라는?", t: "레소토 · 남아공에 둘러싸인 '하늘의 왕국'", b: "⚠️ 고도 반전! 네팔도 남부 평원은 해발 59m, 스위스도 최저점은 193m까지 내려갑니다. 전 국토가 1,400m 이상인 주권국은 레소토뿐입니다!" },
+          ja: { cat: "標高のトリック", ct: "国土の100%が標高1,000m超", cs: "一番低い谷底でも標高1,400mの王国", trapLbl: "スイス", note: "世界で最も「最低標高」が高い主権国家", q: "アルプスやヒマラヤの国々にも低地はあります。地球上で唯一、国土全体が標高1,000m以上にあり、国内の「最低地点」ですら標高1,400mある国はどこ？", t: "レソト · 南アフリカに囲まれた「天空の王国」", b: "⚠️ 標高の罠！ネパールの最低地点は約59m、スイスは193mですが、レソトは一番低い川の合流点でも標高1,400mあります。" },
+          zh: { cat: "海拔错觉反转", ct: "全国100%位于海拔千米之上", cs: "连全国最低河谷都高达海拔1400米", trapLbl: "瑞士", note: "全球“最低海拔点”最高的主权国家", q: "忘掉阿尔卑斯和喜马拉雅吧——地球上唯一一个全境都在海拔1000米以上、连全国“最低点”也高达1400米的主权国家是谁？", t: "莱索托 · 南非境内的“天空王国”", b: "⚠️ 海拔反转！尼泊尔平原最低处仅59米，瑞士最低处193米；而被南非环绕的莱索托全境从未低于海拔1400米！" },
+          es: { cat: "ILUSIÓN DE ALTITUD", ct: "100 % SOBRE 1.000 METROS", cs: "Su punto más bajo está a 1.400 m", trapLbl: "Suiza", note: "La cota mínima más alta de cualquier país soberano", q: "Olvida los Alpes y el Himalaya: ¿cuál es el único país soberano del mundo cuyo territorio ENTERO supera los 1.000 metros, con su punto más bajo a 1.400 m?", t: "Lesoto · 'El Reino en el Cielo'", b: "⚠️ ¡Sorpresa geográfica! Nepal baja hasta 59 m y Suiza a 193 m; rodeado por Sudáfrica, Lesoto jamás baja de 1.400 metros." }
+        }
+      },
+      {
+        id: "chinchorro", setTag: "DAILY #09", targetCid: "152", trapCid: "818", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #292524 0%, #78350f 52%, #d97706 100%)",
+        i18n: {
+          en: { cat: "ARCHAEOLOGY FINALE", ct: "OLDEST ARTIFICIAL MUMMIES", cs: "2,000+ Years Before Egyptian Pharaohs", trapLbl: "Egypt", note: "UNESCO World Heritage Chinchorro Mummies (~5050 BCE, #1634)", q: "Over 2,000 years before ancient Egyptians mummified pharaohs, hunter-gatherers crafted clay-masked, wigged artificial mummies (~5050 BCE) in the desert coast of which country?", t: "Chile · Atacama's UNESCO Chinchorro Mummies", b: "⚠️ History Shattered! Everyone picks Egypt (~2600 BCE), yet Chile's Chinchorro fishing communities practiced elaborate artificial mummification around 5050 BCE!" },
+          ko: { cat: "고고학 대반전", ct: "인류 최초의 인공 미라", cs: "이집트 파라오보다 2,000년 앞선 미라", trapLbl: "이집트", note: "유네스코 세계유산 친초로 문화 인공 미라(기원전 5050년경)", q: "고대 이집트가 파라오를 미라로 만들기 무려 2,000년 전(기원전 5050년경), 점토 가면과 가발을 씌운 정교한 인공 미라를 먼저 만든 나라는?", t: "칠레 · 아타카마 해안의 유네스코 '친초로 미라'", b: "⚠️ 고고학 대반전! 이집트(기원전 2600년경)보다 2천 년 이상 앞선 칠레 북부 친초로 어민들의 인공 미라가 유네스코 공인 세계 최고(最古)입니다." },
+          ja: { cat: "考古学の大どんでん返し", ct: "世界最古の人工ミイラ", cs: "エジプトのファラオより2,000年以上古い", trapLbl: "エジプト", note: "ユネスコ世界遺産チンチョーロ文化のミイラ（紀元前5050年頃）", q: "古代エジプトでファラオのミイラが作られる2,000年以上前（紀元前5050年頃）、粘土の仮面とかつらを施した精巧な「人工ミイラ」を作っていた海岸砂漠の国はどこ？", t: "チリ · アタカマ海岸のチンチョーロ・ミイラ", b: "⚠️ 常識崩壊！誰もがエジプトを選びますが、チリ北部のチンチョーロ文化の人工ミイラはエジプトより2千年も古い世界最古の記録です。" },
+          zh: { cat: "考古终极反转", ct: "比埃及早两千年的人工木乃伊", cs: "公元前5050年的黏土面具与假发木乃伊", trapLbl: "埃及", note: "联合国教科文组织世界遗产钦乔罗木乃伊（#1634）", q: "在古埃及制作法老木乃伊整整两千多年前（约公元前5050年），哪个国家海岸沙漠的先民就已经制作出戴黏土面具与假发的精细人工木乃伊？", t: "智利 · 阿塔卡马海岸钦乔罗文化木乃伊", b: "⚠️ 颠覆常识！人人都选埃及（约前2600年），但智利北部的钦乔罗人工木乃伊比古埃及早了两千多年！" },
+          es: { cat: "FINAL ARQUEOLÓGICO", ct: "LAS MOMIAS MÁS ANTIGUAS", cs: "2.000 años antes que los faraones egipcios", trapLbl: "Egipto", note: "Momias Chinchorro, Patrimonio Mundial UNESCO (~5050 a. C.)", q: "Más de 2.000 años antes que los faraones de Egipto, pescadores crearon momias artificiales con máscaras de arcilla y pelucas (~5050 a. C.) en la costa desértica de ¿qué país?", t: "Chile · Las momias Chinchorro de Atacama", b: "⚠️ ¡Historia pura! Casi todos marcan Egipto, pero la cultura Chinchorro en el norte de Chile momificaba a sus muertos dos milenios antes." }
+        }
+      },
+      {
+        id: "robotword", setTag: "DAILY #10", targetCid: "203", trapCid: "392", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #0f172a 0%, #334155 52%, #38bdf8 100%)",
+        i18n: {
+          en: { cat: "TECH WORD ORIGIN", ct: "THE WORD 'ROBOT'", cs: "Coined on a 1920 Theater Stage", trapLbl: "Japan", note: "Karel & Josef Capek coined 'Robot' in Prague in 1920 (R.U.R.)", q: "Every sci-fi fan and AI lab uses the word 'robot' daily — in which country did brothers Karel and Josef Capek coin the word 'robot' for a 1920 stage play?", t: "Czechia · Prague's 1920 Play 'R.U.R.' (from 'robota')", b: "⚠️ Tech Twist! Not Japan or the US — 'robot' comes from the Czech word 'robota' (forced labor), introduced in Karel Capek's 1920 Prague sci-fi play R.U.R.!" },
+          ko: { cat: "테크 어원 반전", ct: "'로봇(ROBOT)'의 탄생지", cs: "1920년 연극 무대에서 태어난 단어", trapLbl: "일본", note: "1920년 카렐·요세프 차페크 형제가 희곡 R.U.R.에서 최초 사용", q: "오늘날 전 세계가 매일 쓰는 단어 '로봇(Robot)'! 1920년 차페크 형제가 강제 노동을 뜻하는 자국어에서 따와 이 단어를 처음 만든 나라는?", t: "체코 · 프라하 희곡 《R.U.R.》 ('로보타'에서 유래)", b: "⚠️ 어원 반전! 일본이나 미국이 아니라 체코어 '로보타(robota·고된 노동)'에서 탄생해 1920년 프라하 SF 연극을 통해 전 세계로 퍼졌습니다." },
+          ja: { cat: "テック語源の罠", ct: "「ロボット」という言葉の誕生地", cs: "1920年のSF戯曲で生まれた言葉", trapLbl: "日本", note: "カレル＆ヨゼフ・チャペック兄弟が1920年プラハで考案", q: "世界中で毎日使われる「ロボット（Robot）」という言葉。1920年のSF戯曲のためにチャペック兄弟がこの言葉を初めて生み出した国はどこ？", t: "チェコ · 戯曲『R.U.R.』（チェコ語 robota 由来）", b: "⚠️ 語源の罠！日本や米国ではなく、チェコ語の「robota（強制労働）」からチャペック兄弟が造語し、1920年のプラハから世界に広まりました。" },
+          zh: { cat: "科技词源反转", ct: "“机器人 ROBOT”一词诞生地", cs: "1920年从剧院舞台走向全世界的词汇", trapLbl: "日本", note: "恰佩克兄弟1920年在布拉格科幻剧《R.U.R.》中首创", q: "今天全世界都在说“Robot（机器人）”——1920年，恰佩克兄弟从本国语言“苦役（robota）”一词衍生并首次创造出“Robot”的是哪个国家？", t: "捷克 · 1920年布拉格科幻剧《R.U.R.》", b: "⚠️ 词源反转！不是日本也不是美国，“Robot”源自捷克语“robota”，由作家卡雷尔·恰佩克在布拉格推向世界。" },
+          es: { cat: "ORIGEN TECNOLÓGICO", ct: "LA PALABRA 'ROBOT'", cs: "Acuñada en una obra teatral de 1920", trapLbl: "Japón", note: "Creada por Karel y Josef Capek en Praga (1920)", q: "Todo el mundo usa hoy la palabra 'robot': ¿en qué país la inventaron los hermanos Karel y Josef Capek para una obra de teatro de ciencia ficción en 1920?", t: "Chequia · Obra 'R.U.R.' en Praga ('robota')", b: "⚠️ ¡Sorpresa! No nació en Japón ni en EE. UU., sino del término checo 'robota' (trabajo forzado) en la obra R.U.R. de 1920." }
+        }
+      },
+      {
+        id: "firstworldcup", setTag: "DAILY #10", targetCid: "858", trapCid: "826", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #0c4a6e 0%, #0284c7 52%, #facc15 100%)",
+        i18n: {
+          en: { cat: "SPORTS HISTORY TWIST", ct: "FIRST FIFA WORLD CUP (1930)", cs: "Both First Host & First Champion!", trapLbl: "United Kingdom", note: "1930 Inaugural FIFA World Cup hosted and won in Montevideo", q: "Not England or Brazil — which country hosted AND won the very first FIFA World Cup in 1930 after winning back-to-back Olympic football golds?", t: "Uruguay · 1930 Montevideo Inaugural Champions", b: "⚠️ Football Twist! Chosen after dominating 1924 & 1928 Olympic football, Uruguay built Estadio Centenario in Montevideo and beat Argentina 4-2 in the first World Cup final!" },
+          ko: { cat: "스포츠 역사 반전", ct: "제1회 FIFA 월드컵 개최·우승국", cs: "축구 종가 영국도, 브라질도 아닌 초대 챔피언", trapLbl: "영국", note: "1930년 몬테비데오 제1회 FIFA 월드컵 개최 및 초대 우승", q: "축구 종가 영국도, 최다 우승국 브라질도 아닙니다! 1930년 역사상 첫 제1회 FIFA 월드컵을 직접 개최하고 초대 우승컵까지 들어 올린 나라는?", t: "우루과이 · 1930년 몬테비데오 초대 월드컵 챔피언", b: "⚠️ 축구사 반전! 1924·1928 올림픽 축구 2연패에 빛나던 우루과이가 제1회 월드컵을 유치해 결승에서 아르헨티나를 4-2로 꺾고 초대 챔피언이 되었습니다." },
+          ja: { cat: "サッカー史の罠", ct: "第1回FIFAワールドカップ（1930）", cs: "開催国にして初代王者に輝いた国", trapLbl: "イギリス", note: "1930年モンテビデオで第1回W杯を開催し初代優勝", q: "サッカーの母国イングランドでもブラジルでもありません。1930年に史上初の第1回FIFAワールドカップを開催し、そのまま初代王者に輝いた国はどこ？", t: "ウルグアイ · 1930年モンテビデオ大会初代王者", b: "⚠️ スポーツ史の罠！五輪サッカー2連覇の実績で第1回大会を招致したウルグアイが、決勝でアルゼンチンを4-2で破り初代王者となりました。" },
+          zh: { cat: "体育史反转", ct: "1930年首届世界杯东道主兼冠军", cs: "既不是英国也不是巴西的初代霸主", trapLbl: "英国", note: "1930年蒙得维的亚首届国际足联世界杯", q: "既不是现代足球发源地英国，也不是五星巴西——1930年举办了人类历史上第一届FIFA世界杯并一举夺得首冠的是哪个国家？", t: "乌拉圭 · 1930年首届世界杯东道主兼总冠军", b: "⚠️ 足坛反转！凭借1924和1928两届奥运会足球金牌，乌拉圭成功承办1930年首届世界杯并在决赛4比2击败阿根廷夺冠。" },
+          es: { cat: "HISTORIA DEL FÚTBOL", ct: "PRIMER MUNDIAL FIFA (1930)", cs: "Primer anfitrión y primer campeón mundial", trapLbl: "Reino Unido", note: "Copa Mundial de la FIFA Montevideo 1930", q: "Ni Inglaterra ni Brasil: ¿qué país organizó Y ganó la primera Copa Mundial de la FIFA de la historia en 1930?", t: "Uruguay · Campeón inaugural en Montevideo 1930", b: "⚠️ ¡Clásico histórico! Tras ganar dos oros olímpicos seguidos, Uruguay construyó el Estadio Centenario y venció 4-2 a Argentina en la primera final." }
+        }
+      },
+      {
+        id: "apocalypsenow", setTag: "DAILY #10", targetCid: "608", trapCid: "704", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #431407 0%, #ea580c 52%, #facc15 100%)",
+        i18n: {
+          en: { cat: "CINEMA LOCATION TWIST", ct: "APOCALYPSE NOW (1979)", cs: "Helicopter Surf Scene & Birth of Local Surfing", trapLbl: "Vietnam", note: "Francis Ford Coppola filmed for 238 days in Baler & Pagsanjan", q: "Set deep in the Vietnam War, Francis Ford Coppola's 1979 classic 'Apocalypse Now' — whose left-behind crew surfboards sparked a national surfing town — was actually filmed where?", t: "Philippines · Baler Bay & Pagsanjan River", b: "⚠️ Film Twist! Shot across 238 grueling days in the Philippines — when crew members left surfboards behind in Baler, locals turned it into the birthplace of Philippine surfing!" },
+          ko: { cat: "영화 촬영지 반전", ct: "지옥의 묵시록 (1979)", cs: "베트남전 명작이 남긴 뜻밖의 서핑 성지", trapLbl: "베트남", note: "코폴라 감독이 238일간 발레르·팍상한에서 촬영", q: "베트남 전쟁이 배경인 코폴라 감독의 명작 《지옥의 묵시록》은 실제 베트남에서 찍지 못했습니다! 촬영팀이 두고 간 서프보드 덕분에 서핑 성지가 탄생한 실제 촬영 국가는?", t: "필리핀 · 루손섬 발레르 해변 & 팍상한강", b: "⚠️ 영화사 반전! 전쟁 직후라 베트남 대신 필리핀에서 238일간 촬영했으며, 스태프들이 발레르 마을에 선물하고 간 보드가 필리핀 서핑 문화의 시초가 되었습니다." },
+          ja: { cat: "名画ロケ地の裏話", ct: "地獄の黙示録（1979）", cs: "ベトナム戦争映画が生んだサーフィンの聖地", trapLbl: "ベトナム", note: "コッポラ監督がルソン島バレルなどで238日間撮影", q: "ベトナム戦争を描いたコッポラ監督の名作『地獄の黙示録』は、実は別の国で撮影されました。撮影隊が残したボードから現地のサーフィン文化が始まった実際のロケ国はどこ？", t: "フィリピン · バレル湾とパグサンハン川", b: "⚠️ 映画の裏話！フィリピンで238日間かけて撮影され、スタッフがバレルの若者に残したサーフボードがフィリピン・サーフィン発祥のきっかけになりました。" },
+          zh: { cat: "经典电影取景反转", ct: "《现代启示录》(1979)", cs: "越战大片意外催生了一座冲浪圣地", trapLbl: "越南", note: "科波拉剧组在吕宋岛巴莱尔等地实拍238天", q: "以越战为背景的影史名作《现代启示录》其实根本没在越南拍！剧组留下的冲浪板甚至开创了当地冲浪运动——它的真实拍摄国是哪里？", t: "菲律宾 · 巴莱尔湾与百胜滩", b: "⚠️ 影史趣闻！全片在菲律宾耗时238天拍成，剧组离开巴莱尔镇时留下的冲浪板意外让当地成了菲律宾冲浪发源地。" },
+          es: { cat: "RODAJE LEGENDARIO", ct: "APOCALYPSE NOW (1979)", cs: "Helicópteros y tablas que crearon la cuna del surf local", trapLbl: "Vietnam", note: "Rodada durante 238 días en Baler y Pagsanjan", q: "Ambientada en la guerra de Vietnam, la obra maestra 'Apocalypse Now' (1979) —cuyas tablas de surf olvidadas iniciaron el surf en ese país— se filmó realmente ¿dónde?", t: "Filipinas · Bahía de Baler y Pagsanjan", b: "⚠️ ¡Dato de cine! Se rodó durante 238 días en Filipinas, y las tablas que el equipo dejó en Baler convirtieron al pueblo en la cuna del surf filipino." }
+        }
+      },
+      {
+        id: "onecountryaway", setTag: "DAILY #10", targetCid: "643", trapCid: "156", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #1e1b4b 0%, #1d4ed8 52%, #38bdf8 100%)",
+        i18n: {
+          en: { cat: "MAP ILLUSION", ct: "NORWAY TO NORTH KOREA", cs: "Separated by Only ONE Country!", trapLbl: "China", note: "196 km Norway border in the west to 17 km Tumen River border in the east", q: "They feel worlds apart, yet only ONE country on Earth touches both Scandinavia's Norway in the west AND North Korea in the east — which country bridges them?", t: "Russia · 196 km Norway Border to 17 km Tumen River", b: "⚠️ Map Illusion! Russia touches Norway in the Arctic west (196 km) and shares a tiny 17 km Tumen River border with North Korea in the Pacific east!" },
+          ko: { cat: "세계지도 착시", ct: "노르웨이와 북한 사이의 딱 한 나라", cs: "북유럽과 한반도를 단 한 칸으로 잇는 국경", trapLbl: "중국", note: "서쪽 노르웨이 국경(196km)부터 동쪽 두만강 북한 국경(17km)까지", q: "북유럽 끝 노르웨이와 동아시아의 북한 사이에는 단 '한 나라'만 끼어 있습니다! 서쪽으론 노르웨이, 동쪽으론 북한과 동시에 국경을 맞댄 이 나라는?", t: "러시아 · 노르웨이 국경에서 두만강 철교(17km)까지", b: "⚠️ 지도의 착시! 러시아는 북극권 서쪽에서 노르웨이와 196km를 맞대고, 극동 두만강 하구에서 북한과 약 17km 국경을 맞대고 있어 두 나라 사이에 딱 한 나라만 존재합니다." },
+          ja: { cat: "世界地図の錯覚", ct: "ノルウェーと北朝鮮の間の「たった1カ国」", cs: "北欧と朝鮮半島を1つでつなぐ国境線", trapLbl: "中国", note: "西はノルウェー国境196km、東は豆満江17kmで接する", q: "北欧のノルウェーと東アジアの北朝鮮は地球の反対側に見えますが、実は間に「たった1つの国」しかありません。両国と陸続きで国境を接するその国はどこ？", t: "ロシア · ノルウェー国境から豆満江の17km国境まで", b: "⚠️ 地図のトリック！ロシアは西端でノルウェーと接し、極東の豆満江河口で北朝鮮とも約17kmだけ国境を接しているため、間はわずか1カ国です。" },
+          zh: { cat: "世界地图错觉", ct: "挪威与朝鲜之间只隔“一个国家”", cs: "横跨欧亚两端同时接壤的地理奇迹", trapLbl: "中国", note: "西接挪威196公里，东在图们江口接壤朝鲜17公里", q: "北欧的挪威和东亚的朝鲜看似遥不可及，但它们之间其实只隔了唯一一个国家！哪个国家在西端接壤挪威、又在东端与朝鲜陆地相连？", t: "俄罗斯 · 从北极挪威边境到图们江17公里朝俄边境", b: "⚠️ 地图错觉！俄罗斯在西北北极圈与挪威接壤，又在远东图们江口与朝鲜共享短短17公里边界，把北欧与朝鲜半岛一国相连。" },
+          es: { cat: "ILUSIÓN DEL MAPA", ct: "DE NORUEGA A COREA DEL NORTE", cs: "¡Separadas por UN SOLO país!", trapLbl: "China", note: "Frontera ártica con Noruega (196 km) y río Tumen con Corea del Norte (17 km)", q: "Parecen estar en extremos opuestos del planeta, pero un solo país comparte frontera terrestre tanto con Noruega al oeste como con Corea del Norte al este: ¿cuál es?", t: "Rusia · De Escandinavia al río Tumen (17 km)", b: "⚠️ ¡Ilusión geográfica! Rusia limita 196 km con Noruega en el Ártico y comparte una diminuta frontera de 17 km con Corea del Norte en el río Tumen." }
+        }
+      },
+      {
+        id: "wildapple", setTag: "DAILY #10", targetCid: "398", trapCid: "840", isPlotTwist: true,
+        bg: "linear-gradient(135deg, #450a0a 0%, #dc2626 52%, #4ade80 100%)",
+        i18n: {
+          en: { cat: "NATURE ORIGIN FINALE", ct: "EVERY APPLE ON EARTH", cs: "Wild Forests of 'The Father of Apples'", trapLbl: "United States", note: "Genome studies trace Malus domestica to Tien Shan's Malus sieversii", q: "'As American as apple pie'? DNA studies proved every crisp domestic apple in supermarkets worldwide descends from wild mountain apple forests surrounding Almaty ('Father of Apples') where?", t: "Kazakhstan · Tien Shan 'Malus sieversii' Forests", b: "⚠️ Nature Finale! Wild Malus sieversii apples still grow tall as trees in the mountains outside Almaty, Kazakhstan — carried east and west by Silk Road travelers and bears!" },
+          ko: { cat: "자연 오리진 피날레", ct: "지구상 모든 사과의 진짜 고향", cs: "'사과의 아버지' 알마티 야생 사과 숲", trapLbl: "미국", note: "유전체 분석으로 확인된 재배 사과(Malus domestica)의 기원지", q: "전 세계 마트에서 파는 모든 사과의 유전자를 추적한 결과, 한 나라의 산맥 야생 사과 숲에서 퍼져나간 것으로 밝혀졌습니다. 옛 수도 이름조차 '사과의 아버지(알마아타)'인 이 나라는?", t: "카자흐스탄 · 톈산산맥 알마티 야생 사과림", b: "⚠️ 대반전 피날레! 현대 사과의 직계 조상(Malus sieversii)은 카자흐스탄 알마티 인근 산림이 고향이며, 실크로드 상인과 곰들을 통해 동서양으로 퍼졌습니다." },
+          ja: { cat: "自然史のフィナーレ", ct: "世界中のリンゴの本当の故郷", cs: "「リンゴの父」アルマトイの野生リンゴ林", trapLbl: "アメリカ", note: "ゲノム解析で栽培リンゴの原産地と証明された天山山脈", q: "世界中のスーパーに並ぶすべての栽培リンゴは、ある国の山脈に自生する野生リンゴの森が起源だとDNA解析で証明されました。「リンゴの父（アルマ・アタ）」と呼ばれた都市があるその国はどこ？", t: "カザフスタン · アルマトイ近郊の野生リンゴ林", b: "⚠️ 驚きの結末！現代のリンゴの祖先（Malus sieversii）はカザフスタン南部の山林で生まれ、シルクロードを通って世界中に広まりました。" },
+          zh: { cat: "自然起源终极反转", ct: "全世界苹果的真正老家", cs: "“苹果之父”阿拉木图天山野果林", trapLbl: "美国", note: "基因组研究证实全球栽培苹果源自新疆阿勒泰至阿拉木图天山野苹果", q: "DNA基因组研究证实，今天全世界超市里所有现代栽培苹果都起源于一个中亚国家的野生苹果林——其最大城市旧称甚至叫“苹果之父（Alma-Ata）”，这是哪个国家？", t: "哈萨克斯坦 · 阿拉木图周边野生塞威士苹果林", b: "⚠️ 自然压轴反转！现代苹果的直系祖先塞威士苹果起源于哈萨克斯坦阿拉木图山区，经古丝绸之路传遍欧亚与美洲。" },
+          es: { cat: "FINAL DE NATURALEZA", ct: "EL ORIGEN DE TODAS LAS MANZANAS", cs: "Los bosques salvajes del 'Padre de las Manzanas'", trapLbl: "Estados Unidos", note: "Estudios de ADN trazan Malus domestica hasta Malus sieversii en Almaty", q: "Los estudios de ADN demostraron que todas las manzanas modernas del mundo descienden de bosques silvestres junto a Almaty ('Padre de las Manzanas'), ¿en qué país?", t: "Kazajistán · Bosques de Malus sieversii en Tian Shan", b: "⚠️ ¡Gran final! El antepasado directo de toda manzana moderna crece aún silvestre en las montañas de Kazajistán y viajó al mundo por la Ruta de la Seda." }
+        }
       }
     ];
 
@@ -1596,7 +1872,10 @@
       ["coffee", "guineapig", "orangecarrot", "ballpoint", "meatballs"],
       ["sauna", "gumban", "bluetooth", "snakesladders", "ketchup"],
       ["hobbiton", "jikji", "kingslanding", "franceborder", "timezones"],
-      ["tatooine", "petra", "incastone", "badgir", "pyramids"]
+      ["tatooine", "petra", "incastone", "badgir", "pyramids"],
+      ["panamahat", "nepalflag", "madmax", "riftvalley", "pnglangs"],
+      ["kratingdaeng", "spatown", "tikal", "skykingdom", "chinchorro"],
+      ["robotword", "firstworldcup", "apocalypsenow", "onecountryaway", "wildapple"]
     ];
 
     function getTodayDailySpec() {
@@ -3920,7 +4199,7 @@
       try {
         // Direct REST query on daily_scores gives exact real-time #Rank / TodayPlayers + Avg + Top% without login!
         const [todayRows, allRows] = await Promise.all([
-          supaFetch("/rest/v1/daily_scores?daily_date=eq." + encodeURIComponent(dateKey) + "&select=total_km", { method: "GET" }),
+          supaFetch("/rest/v1/daily_scores?daily_date=eq." + encodeURIComponent(dateKey) + "&select=nickname,total_km,bullseyes&order=total_km.asc&limit=500", { method: "GET" }),
           supaFetch("/rest/v1/daily_scores?select=id", { method: "GET" }).catch(() => null)
         ]);
         if (Array.isArray(todayRows) && todayRows.length > 0) {
@@ -3938,11 +4217,31 @@
             ? 1
             : Math.max(1, Math.min(99, Math.round((strictlyBetter / todayCount) * 100)));
           const totalCount = Array.isArray(allRows) ? Math.max(allRows.length, todayCount) : todayCount;
+          let myNick = "";
+          try { myNick = localStorage.getItem("ww_player_nick_v1") || ""; } catch (e) {}
+          let taggedMe = false;
+          const sortedRows = todayRows.slice().sort((a, b) => (Number(a.total_km) || 0) - (Number(b.total_km) || 0));
+          const top5 = sortedRows.slice(0, 5).map((r, idx) => {
+            const rkm = Math.round(Number(r.total_km) || 0);
+            let isMe = false;
+            if (!taggedMe && Math.abs(rkm - roundedMyKm) <= 1 && (!myNick || r.nickname === myNick || todayCount <= 5)) {
+              isMe = true;
+              taggedMe = true;
+            }
+            return {
+              rank: idx + 1,
+              nick: r.nickname || ("Player_" + (idx + 1)),
+              km: rkm,
+              bullseyes: Number(r.bullseyes) || 0,
+              isMe
+            };
+          });
           return {
             avgPts,
             avgKm,
             topPct,
             rankPos,
+            top5,
             liveToday: todayCount,
             liveTotal: totalCount
           };
@@ -4851,6 +5150,35 @@
           document.getElementById("v9StatMyAvg").textContent = avgMyScore + "pt";
           document.getElementById("v9StatBestPct").textContent = (l === "ko" ? "상위 " : "Top ") + myStats.bestTopPct + "%";
           document.getElementById("v9StatStreak").textContent = myStats.streak + "🔥";
+
+          // Live Top 5 Ranking Board (shows immediately even with 1-3 players!)
+          const rkWrap = document.getElementById("v9TopRankersWrap");
+          const rkList = document.getElementById("v9TopRankersList");
+          const rkHdr = document.getElementById("lblV9TopRankersHdr");
+          if (rkHdr) {
+            rkHdr.textContent = l === "ko" ? "🏆 오늘의 실시간 TOP 5 랭킹" : "🏆 TODAY'S LIVE TOP 5 RANKING";
+          }
+          if (rkWrap && rkList && Array.isArray(cr.top5) && cr.top5.length > 0) {
+            rkWrap.classList.remove("hidden");
+            rkList.innerHTML = "";
+            const medals = ["🥇", "🥈", "🥉", "4.", "5."];
+            cr.top5.forEach((item, idx) => {
+              const row = document.createElement("div");
+              row.className = item.isMe
+                ? "flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#c4f82a]/18 border border-[#c4f82a]/55 font-extrabold text-[#c4f82a]"
+                : "flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-black/30 text-slate-200 font-bold";
+              const youTag = item.isMe ? (l === "ko" ? " (나)" : " (YOU)") : "";
+              const left = document.createElement("span");
+              left.className = "truncate mr-2";
+              left.textContent = (medals[idx] || ((idx + 1) + ".")) + " " + item.nick + youTag;
+              const right = document.createElement("span");
+              right.className = "font-display shrink-0 text-[11px]";
+              right.textContent = item.km.toLocaleString("en-US") + " km · 🎯" + item.bullseyes + "/5";
+              row.appendChild(left);
+              row.appendChild(right);
+              rkList.appendChild(row);
+            });
+          }
         };
 
         const baseCr = getBaselineCrowdMetrics(spec.dateKey, myPts, summary.totalKm);
