@@ -1,0 +1,90 @@
+-- ============================================================================
+-- NoWayWhere? (nowaywhere.com) — Supabase Free-Tier SQL Schema ($0/month)
+-- Supabase 대시보드 -> SQL Editor -> New Query 에 전체 복사해 붙여넣고 [Run] 만 누르세요!
+-- ============================================================================
+
+-- 1. 문제별 유저 선택 국가 실시간 집계 테이블 (나중에 r/MapPorn 바이럴 지도 제작용!)
+create table if not exists public.clue_country_votes (
+  clue_id text not null,
+  country_cid text not null,
+  vote_count bigint not null default 0,
+  correct_count bigint not null default 0,
+  updated_at timestamptz not null default now(),
+  primary key (clue_id, country_cid)
+);
+
+-- 2. 오늘의 공식 데일리 5문제 실시간 랭킹 테이블
+create table if not exists public.daily_scores (
+  id bigint generated always as identity primary key,
+  daily_date date not null default (now() at time zone 'utc')::date,
+  set_label text not null,
+  nickname text not null default 'Explorer',
+  total_km integer not null check (total_km >= 0 and total_km <= 200000),
+  bullseyes smallint not null default 0 check (bullseyes >= 0 and bullseyes <= 5),
+  persona text not null default 'tourist',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_daily_scores_date_km
+  on public.daily_scores (daily_date, total_km asc);
+
+-- 3. 유저 '반전 상식 제보하기 (Submit a Fact)' 보관 테이블
+create table if not exists public.fact_submissions (
+  id bigint generated always as identity primary key,
+  pillar text not null default 'food_brand',
+  true_country text not null,
+  trap_country text default '',
+  twist_fact text not null,
+  submitter_handle text default '',
+  ui_lang text default 'en',
+  reviewed boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+-- 4. 원자적(Atomic) 국가 투표 카운트 증가 함수 (RPC)
+create or replace function public.record_clue_vote(
+  p_clue_id text,
+  p_country_cid text,
+  p_is_correct boolean default false
+)
+returns void
+language plpgsql
+security definer
+as $$
+begin
+  insert into public.clue_country_votes (clue_id, country_cid, vote_count, correct_count, updated_at)
+  values (p_clue_id, p_country_cid, 1, case when p_is_correct then 1 else 0 end, now())
+  on conflict (clue_id, country_cid)
+  do update set
+    vote_count = public.clue_country_votes.vote_count + 1,
+    correct_count = public.clue_country_votes.correct_count + (case when p_is_correct then 1 else 0 end),
+    updated_at = now();
+end;
+$$;
+
+-- 5. 보안 정책 (Row Level Security: 누구나 게임에서 읽기/투표/제보 가능, 삭제·변조 불가)
+alter table public.clue_country_votes enable row level security;
+alter table public.daily_scores enable row level security;
+alter table public.fact_submissions enable row level security;
+
+drop policy if exists "Allow public read votes" on public.clue_country_votes;
+create policy "Allow public read votes"
+  on public.clue_country_votes for select
+  to anon using (true);
+
+drop policy if exists "Allow public read daily scores" on public.daily_scores;
+create policy "Allow public read daily scores"
+  on public.daily_scores for select
+  to anon using (true);
+
+drop policy if exists "Allow public insert daily scores" on public.daily_scores;
+create policy "Allow public insert daily scores"
+  on public.daily_scores for insert
+  to anon with check (char_length(nickname) <= 40 and total_km >= 0);
+
+drop policy if exists "Allow public insert fact submissions" on public.fact_submissions;
+create policy "Allow public insert fact submissions"
+  on public.fact_submissions for insert
+  to anon with check (char_length(true_country) <= 80 and char_length(twist_fact) <= 400);
+
+grant execute on function public.record_clue_vote(text, text, boolean) to anon;
