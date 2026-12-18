@@ -5,26 +5,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NoWayWhere? — 5-Round Global Plot-Twist Map Game</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/favicon.png" />
   <meta name="description" content="5 rounds. 233 countries. Everything you think comes from Country A actually comes from Country B. Can you dodge the plot-twist trap?" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="NoWayWhere?" />
   <meta property="og:title" content="NoWayWhere? — 5-Round Global Plot-Twist Map Game" />
   <meta property="og:description" content="Everything you think comes from Country A actually comes from Country B. Play today's 5-round Daily set!" />
-  <meta property="og:image" content="https://nowaywhere.com/og-card.png" />
+  <meta property="og:url" content="https://nowaywhere.vercel.app/" />
+  <meta property="og:image" content="https://nowaywhere.vercel.app/og-card.png?v=2" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@playnowaywhere" />
   <meta name="twitter:title" content="NoWayWhere? — 5-Round Global Plot-Twist Map Game" />
   <meta name="twitter:description" content="5 rounds. 1 world map. Dodge the origin traps that fool 8 in 10 players." />
-  <meta name="twitter:image" content="https://nowaywhere.com/og-card.png" />
+  <meta name="twitter:image" content="https://nowaywhere.vercel.app/og-card.png?v=2" />
   <script>
     // =========================================================================
     // NoWayWhere? Zero-Cost Production Config (Vercel + Clarity + Supabase)
     // Paste your free IDs here after deploying; works 100% standalone if blank!
     // =========================================================================
     window.NOWAYWHERE_CONFIG = Object.assign({
-      brandDomain: "nowaywhere.com",
+      brandDomain: "nowaywhere.vercel.app",
       fallbackVercelDomain: "nowaywhere.vercel.app",
       socialHandle: "@playnowaywhere",
       launchEpochUtc: "2026-12-18",
@@ -1614,7 +1617,7 @@
           return h;
         }
       } catch (e) {}
-      return (window.NOWAYWHERE_CONFIG && window.NOWAYWHERE_CONFIG.brandDomain) || "nowaywhere.com";
+      return (window.NOWAYWHERE_CONFIG && window.NOWAYWHERE_CONFIG.brandDomain) || "nowaywhere.vercel.app";
     }
 
     function getPublicShareBaseUrl() {
@@ -1625,7 +1628,7 @@
           return window.location.origin + "/duel";
         }
       } catch (e) {}
-      const dom = (window.NOWAYWHERE_CONFIG && window.NOWAYWHERE_CONFIG.brandDomain) || "nowaywhere.com";
+      const dom = (window.NOWAYWHERE_CONFIG && window.NOWAYWHERE_CONFIG.brandDomain) || "nowaywhere.vercel.app";
       return "https://" + dom;
     }
 

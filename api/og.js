@@ -78,7 +78,7 @@ export default function handler(req) {
                   props: {
                     style: { display: "flex", fontSize: "92px", fontWeight: 900, letterSpacing: "-2px" },
                     children: [
-                      { type: "span", props: { style: { color: "#ffffff" }, children: "Wait" } },
+                      { type: "span", props: { style: { color: "#ffffff" }, children: "NoWay" } },
                       { type: "span", props: { style: { color: "#c4f82a" }, children: "Where?" } }
                     ]
                   }
@@ -106,7 +106,7 @@ export default function handler(req) {
               },
               children: [
                 "233 Countries · Zero App Install · Free",
-                "nowaywhere.com · @nowaywhere"
+                "nowaywhere.vercel.app · @playnowaywhere"
               ]
             }
           }
