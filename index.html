@@ -1685,7 +1685,7 @@
         nick = localStorage.getItem("ww_player_nick_v1") || ("Player_" + Math.floor(100 + Math.random() * 899));
         localStorage.setItem("ww_player_nick_v1", nick);
       } catch (e) {}
-      supaFetch("/rest/v1/daily_scores", {
+      window.__lastScoreSubmitPromise = supaFetch("/rest/v1/daily_scores", {
         method: "POST",
         body: JSON.stringify({
           daily_date: dateKey,
@@ -3908,50 +3908,43 @@
       else if (myPts >= 360) topPct = 64;
       else if (myPts >= 220) topPct = 82;
       else topPct = 94;
-      return { avgPts, avgKm, topPct, liveToday: null, liveTotal: null };
+      return { avgPts, avgKm, topPct, rankPos: null, liveToday: null, liveTotal: null };
     }
 
     async function fetchLiveCrowdMetrics(dateKey, myPts, myKm) {
       const base = getBaselineCrowdMetrics(dateKey, myPts, myKm);
       if (typeof hasSupabase !== "function" || !hasSupabase()) return base;
+      if (window.__lastScoreSubmitPromise) {
+        try { await window.__lastScoreSubmitPromise; } catch (e) {}
+      }
       try {
-        // Try RPC first if user installed updated supabase_schema.sql
-        const rpc = await supaFetch("/rest/v1/rpc/get_daily_crowd_stats", {
-          method: "POST",
-          body: JSON.stringify({ p_date: dateKey, p_my_km: Math.round(myKm) })
-        });
-        if (rpc && typeof rpc === "object" && Number(rpc.today_players) > 0) {
-          const avgKm = Math.round(Number(rpc.avg_km) || base.avgKm);
-          const avgPts = Math.max(180, Math.min(860, Math.round(1000 * Math.exp(-avgKm / 13000))));
-          let topPct = Math.max(1, Math.min(99, Math.round(Number(rpc.top_pct) || base.topPct)));
-          if (myKm <= 0 || myPts >= 1000) topPct = 1;
-          return {
-            avgPts,
-            avgKm,
-            topPct,
-            liveToday: Number(rpc.today_players),
-            liveTotal: Number(rpc.total_players)
-          };
-        }
-      } catch (e) {}
-      try {
-        // Fallback standard REST query on daily_scores
-        const todayRows = await supaFetch("/rest/v1/daily_scores?daily_date=eq." + encodeURIComponent(dateKey) + "&select=total_km", { method: "GET" });
-        const allRows = await supaFetch("/rest/v1/daily_scores?select=id", { method: "GET" });
+        // Direct REST query on daily_scores gives exact real-time #Rank / TodayPlayers + Avg + Top% without login!
+        const [todayRows, allRows] = await Promise.all([
+          supaFetch("/rest/v1/daily_scores?daily_date=eq." + encodeURIComponent(dateKey) + "&select=total_km", { method: "GET" }),
+          supaFetch("/rest/v1/daily_scores?select=id", { method: "GET" }).catch(() => null)
+        ]);
         if (Array.isArray(todayRows) && todayRows.length > 0) {
           const kms = todayRows.map(r => Number(r.total_km) || 0);
+          const roundedMyKm = Math.round(Number(myKm) || 0);
+          if (!kms.some(k => Math.abs(k - roundedMyKm) <= 1)) {
+            kms.push(roundedMyKm);
+          }
           const avgKm = Math.round(kms.reduce((a, b) => a + b, 0) / kms.length);
           const avgPts = Math.max(180, Math.min(860, Math.round(1000 * Math.exp(-avgKm / 13000))));
-          const strictlyBetter = kms.filter(k => k < myKm).length;
-          const topPct = (myKm <= 0 || myPts >= 1000 || strictlyBetter === 0)
+          const strictlyBetter = kms.filter(k => k < roundedMyKm).length;
+          const rankPos = strictlyBetter + 1;
+          const todayCount = Math.max(kms.length, rankPos);
+          const topPct = (roundedMyKm <= 0 || myPts >= 1000 || strictlyBetter === 0)
             ? 1
-            : Math.max(1, Math.min(99, Math.round((strictlyBetter / kms.length) * 100)));
+            : Math.max(1, Math.min(99, Math.round((strictlyBetter / todayCount) * 100)));
+          const totalCount = Array.isArray(allRows) ? Math.max(allRows.length, todayCount) : todayCount;
           return {
             avgPts,
             avgKm,
             topPct,
-            liveToday: kms.length,
-            liveTotal: Array.isArray(allRows) ? allRows.length : kms.length
+            rankPos,
+            liveToday: todayCount,
+            liveTotal: totalCount
           };
         }
       } catch (e) {}
@@ -4471,7 +4464,12 @@
         ctx.stroke();
 
         const l = state.lang || "en";
-        const topTxt = l === "ko" ? ("전체 상위 " + displayTopPct + "%") : ("TOP " + displayTopPct + "%");
+        const hasLiveRank = cr && cr.rankPos && cr.liveToday;
+        const topTxt = hasLiveRank
+          ? (l === "ko"
+              ? ("상위 " + displayTopPct + "%  ·  " + cr.liveToday.toLocaleString("en-US") + "명 중 " + cr.rankPos.toLocaleString("en-US") + "위")
+              : ("TOP " + displayTopPct + "%  ·  #" + cr.rankPos.toLocaleString("en-US") + " / " + cr.liveToday.toLocaleString("en-US")))
+          : (l === "ko" ? ("전체 상위 " + displayTopPct + "%") : ("TOP " + displayTopPct + "%"));
         const socialHandle = (window.NOWAYWHERE_CONFIG && window.NOWAYWHERE_CONFIG.socialHandle) || "@playnowaywhere";
 
         // Header
@@ -4483,7 +4481,7 @@
 
         // Top % pill (auto-sized to text)
         ctx.font = "900 28px 'Space Grotesk', sans-serif";
-        const topW = Math.max(210, Math.min(360, ctx.measureText(topTxt).width + 52));
+        const topW = Math.max(210, Math.min(560, ctx.measureText(topTxt).width + 52));
         ctx.fillStyle = "#c4f82a";
         drawRoundRect(ctx, 88, 154, topW, 54, 12);
         ctx.fill();
@@ -4796,9 +4794,14 @@
           v9LastCrowd = cr;
           const myStats = recordMyDailyCompletionV9(spec.dateKey, myPts, summary.totalKm, cr.topPct);
 
+          const hasLiveRank = Boolean(cr.rankPos && cr.liveToday);
           const topPill = document.getElementById("v9TopPctPill");
           if (topPill) {
-            topPill.textContent = l === "ko" ? ("전체 상위 " + cr.topPct + "%") : ("TOP " + cr.topPct + "%");
+            topPill.textContent = hasLiveRank
+              ? (l === "ko"
+                  ? ("상위 " + cr.topPct + "% · " + cr.liveToday.toLocaleString("en-US") + "명 중 " + cr.rankPos.toLocaleString("en-US") + "위")
+                  : ("TOP " + cr.topPct + "% · #" + cr.rankPos.toLocaleString("en-US") + " / " + cr.liveToday.toLocaleString("en-US")))
+              : (l === "ko" ? ("전체 상위 " + cr.topPct + "%") : ("TOP " + cr.topPct + "%"));
           }
           const avgPtsEl = document.getElementById("v9AvgPoints");
           if (avgPtsEl) avgPtsEl.textContent = cr.avgPts.toLocaleString("en-US");
@@ -4824,7 +4827,11 @@
           }
           const rankLine = document.getElementById("v9RankLine");
           if (rankLine) {
-            rankLine.textContent = l === "ko" ? ("내 랭킹: 상위 " + cr.topPct + "%") : ("Rank: Top " + cr.topPct + "%");
+            rankLine.textContent = hasLiveRank
+              ? (l === "ko"
+                  ? ("오늘 " + cr.liveToday.toLocaleString("en-US") + "명 중 " + cr.rankPos.toLocaleString("en-US") + "위 (상위 " + cr.topPct + "%)")
+                  : ("Rank #" + cr.rankPos.toLocaleString("en-US") + " of " + cr.liveToday.toLocaleString("en-US") + " (Top " + cr.topPct + "%)"))
+              : (l === "ko" ? ("내 랭킹: 상위 " + cr.topPct + "%") : ("Rank: Top " + cr.topPct + "%"));
           }
           const avgMarker = document.getElementById("v9AvgMarker");
           if (avgMarker) avgMarker.style.left = Math.max(5, Math.min(95, Math.round(cr.avgPts / 10))) + "%";
@@ -4871,8 +4878,13 @@
             const myPts = calcDeckPoints();
             const l = state.lang || "en";
             const dots = state.roundOutcomes.map(o => o === "bullseye" ? "🟢" : (o === "close" ? "🟡" : "🔴")).join(" ");
+            const rkStr = (v9LastCrowd && v9LastCrowd.rankPos && v9LastCrowd.liveToday)
+              ? (l === "ko"
+                  ? (v9LastCrowd.liveToday + "명 중 " + v9LastCrowd.rankPos + "위 · 상위 " + v9LastCrowd.topPct + "%")
+                  : ("#" + v9LastCrowd.rankPos + "/" + v9LastCrowd.liveToday + " · Top " + v9LastCrowd.topPct + "%"))
+              : (l === "ko" ? ("상위 " + v9LastCrowd.topPct + "%") : ("Top " + v9LastCrowd.topPct + "%"));
             const msg = "NoWayWhere? · " + state.setLabel + "\n" +
-              summary.persona.name + " (" + (l === "ko" ? ("상위 " + v9LastCrowd.topPct + "%") : ("Top " + v9LastCrowd.topPct + "%")) + ")\n" +
+              summary.persona.name + " (" + rkStr + ")\n" +
               dots + " · " + myPts + "/1,000 pts (" + summary.totalKm.toLocaleString("en-US") + " km)\n" +
               summary.url;
             if (navigator.share) {
