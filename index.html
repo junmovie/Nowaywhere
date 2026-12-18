@@ -84,6 +84,9 @@
     .tactile-btn:active {
       transform: scale(0.97);
     }
+    @media (max-width: 639px) {
+      #countrySearchInput { font-size: 16px !important; }
+    }
     #mapSvg {
       touch-action: none;
       user-select: none;
@@ -1916,6 +1919,35 @@
 
     const SVG_W = 960;
     const SVG_H = 500;
+
+    function getMapCssPerSvg() {
+      try {
+        const node = (svg && typeof svg.node === "function") ? svg.node() : document.getElementById("mapSvg");
+        if (!node) return 1;
+        const r = node.getBoundingClientRect();
+        if (!r || !r.width || !r.height) return 1;
+        return Math.max(0.22, Math.min(r.width / SVG_W, r.height / SVG_H));
+      } catch (e) {
+        return 1;
+      }
+    }
+
+    function getMapVisibleSvgBounds() {
+      try {
+        const node = (svg && typeof svg.node === "function") ? svg.node() : document.getElementById("mapSvg");
+        if (!node) return { minX: 0, maxX: SVG_W, minY: 0, maxY: SVG_H, cssPerSvg: 1 };
+        const r = node.getBoundingClientRect();
+        if (!r || !r.width || !r.height) return { minX: 0, maxX: SVG_W, minY: 0, maxY: SVG_H, cssPerSvg: 1 };
+        const cssPerSvg = Math.max(0.22, Math.min(r.width / SVG_W, r.height / SVG_H));
+        const visSvgW = r.width / cssPerSvg;
+        const visSvgH = r.height / cssPerSvg;
+        const padX = Math.max(0, (visSvgW - SVG_W) / 2);
+        const padY = Math.max(0, (visSvgH - SVG_H) / 2);
+        return { minX: -padX, maxX: SVG_W + padX, minY: -padY, maxY: SVG_H + padY, cssPerSvg };
+      } catch (e) {
+        return { minX: 0, maxX: SVG_W, minY: 0, maxY: SVG_H, cssPerSvg: 1 };
+      }
+    }
     let svg = null;
     let zoomLayer = null;
     let fxGroup = null;
@@ -2087,10 +2119,11 @@
             if (!downPt || state.roundLocked) return;
             const dist = Math.hypot(event.clientX - downPt[0], event.clientY - downPt[1]);
             downPt = null;
-            if (dist > 7) return;
+            if (dist > 14) return;
             setSelectedCountry(c, false);
             playTone("select");
-            centerOnMapXY(c.projCenter[0], c.projCenter[1], Math.max(currentZoomK, 2.3), 240);
+            const mBoost = getMapCssPerSvg() < 0.68 ? 1.55 : 1.0;
+            centerOnMapXY(c.projCenter[0], c.projCenter[1], Math.max(currentZoomK, 2.4 * mBoost), 240);
           });
         c.el = pathEl;
       });
@@ -2107,11 +2140,12 @@
           if (!downPt || state.roundLocked) return;
           const dist = Math.hypot(event.clientX - downPt[0], event.clientY - downPt[1]);
           downPt = null;
-          if (dist > 8) return;
+          if (dist > 15) return;
           event.stopPropagation();
           setSelectedCountry(c, false);
           playTone("select");
-          centerOnMapXY(c.projCenter[0], c.projCenter[1], Math.max(currentZoomK, 6.8), 280);
+          const mBoost = getMapCssPerSvg() < 0.68 ? 1.6 : 1.0;
+          centerOnMapXY(c.projCenter[0], c.projCenter[1], Math.max(currentZoomK, 6.8 * mBoost), 280);
         };
 
         // Wide invisible finger-friendly hit target so Singapore beats huge Indonesia/Malaysia!
@@ -2163,36 +2197,21 @@
       fxGroup = zoomLayer.append("g").attr("id", "fxGroup").style("pointer-events", "none");
 
       zoomBehavior = d3.zoom()
-        .scaleExtent([1, 28])
-        .translateExtent([[-SVG_W * 0.65, -SVG_H * 0.65], [SVG_W * 1.65, SVG_H * 1.65]])
+        .scaleExtent([1, 80])
+        .translateExtent([[-SVG_W * 0.85, -SVG_H * 0.95], [SVG_W * 1.85, SVG_H * 1.95]])
         .on("zoom", (event) => {
           currentZoomK = event.transform.k;
           zoomLayer.attr("transform", event.transform);
-          const scalePow = Math.pow(Math.max(1, currentZoomK), 0.72);
-          const dotR = 3.4 / scalePow;
-          const dotSW = 0.9 / scalePow;
-          const hitR = 12.5 / Math.max(1, currentZoomK);
+          const cssPerSvg = getMapCssPerSvg();
+          const uiComp = 1 / Math.max(0.40, Math.min(1.0, cssPerSvg));
+          const scalePow = Math.pow(Math.max(1, currentZoomK), 0.78);
+          const dotR = (3.4 * uiComp) / scalePow;
+          const dotSW = (0.9 * uiComp) / scalePow;
+          const hitR = (14.0 * uiComp) / Math.max(1, currentZoomK);
           zoomLayer.select("#microGroup").selectAll("circle.micro-dot").attr("r", dotR).attr("stroke-width", dotSW);
           zoomLayer.select("#microGroup").selectAll("circle.micro-hit").attr("r", hitR);
-          const showLbl = currentZoomK >= 1.95 ? 1 : 0;
-          const lblFS = (10.5 / Math.max(1.8, currentZoomK)) + "px";
-          const lblSW = (2.8 / Math.max(1.8, currentZoomK)) + "px";
-          const lblDX = 5.5 / scalePow;
-          zoomLayer.select("#microLabelGroup").selectAll("text")
-            .style("opacity", showLbl)
-            .attr("font-size", lblFS)
-            .attr("stroke-width", lblSW)
-            .each(function() {
-              // keep crisp offset next to dot
-            });
-          state.countries.forEach(c => {
-            if (c.microLblEl) {
-              c.microLblEl.attr("x", c.projCenter[0] + lblDX).attr("y", c.projCenter[1] + (1.6 / scalePow));
-            }
-          });
           if (state.roundLocked) {
             renderRevealPins();
-            return;
           }
           if (typeof window.updateProgressiveMapLabels === "function") {
             window.updateProgressiveMapLabels(event.transform);
@@ -2204,7 +2223,7 @@
 
     function centerOnMapXY(mx, my, targetK, durationMs) {
       if (!svg || !zoomBehavior) return;
-      const k = Math.min(28, Math.max(1, targetK));
+      const k = Math.min(80, Math.max(1, targetK));
       const tx = SVG_W / 2 - mx * k;
       const ty = SVG_H / 2 - my * k;
       svg.transition().duration(durationMs || 320).call(zoomBehavior.transform, d3.zoomIdentity.translate(tx, ty).scale(k));
@@ -2230,11 +2249,9 @@
       }
       const pt = projection([lon, lat]);
       if (!pt) return;
-      centerOnMapXY(pt[0], pt[1], scale, 350);
-      if (!state.roundLocked) {
-        const hit = detectCountryAtMapXY(pt[0], pt[1]);
-        if (hit) setSelectedCountry(hit, false);
-      }
+      // Only zoom camera to the continent (NEVER auto-select Germany/China/etc.), with mobile scale boost so country names immediately appear!
+      const mBoost = getMapCssPerSvg() < 0.68 ? 1.55 : 1.0;
+      centerOnMapXY(pt[0], pt[1], scale * mBoost, 350);
     }
 
     function renderRevealPins() {
@@ -2245,7 +2262,8 @@
       const { chosen, target, trap, ghost, distKm, clue } = state.revealPins;
       const ct = clueText(clue);
       const trapLabel = ct.trapLbl || (trap ? cName(trap) : "");
-      const invK = 1 / Math.pow(Math.max(1, currentZoomK), 0.78);
+      const uiComp = 1 / Math.max(0.42, Math.min(1.0, getMapCssPerSvg()));
+      const invK = uiComp / Math.pow(Math.max(1, currentZoomK), 0.82);
 
       if (trap && trap.cid !== target.cid && trap.cid !== chosen.cid && trap.dStr) {
         fxGroup.append("path").attr("d", trap.dStr).attr("fill", "rgba(251, 146, 60, 0.34)").attr("stroke", "#fb923c").attr("stroke-width", 1.4 * invK);
@@ -2505,7 +2523,8 @@
       if (!c || state.roundLocked) return;
       setSelectedCountry(c, false);
       playTone("select");
-      const targetZoom = c.isMicro ? 9.5 : 4.2;
+      const mBoost = getMapCssPerSvg() < 0.68 ? 1.65 : 1.0;
+      const targetZoom = (c.isMicro ? 11.0 : 4.5) * mBoost;
       centerOnMapXY(c.projCenter[0], c.projCenter[1], Math.max(currentZoomK, targetZoom), 340);
     }
 
@@ -3304,8 +3323,8 @@
       document.getElementById("btnRegionAmericas").addEventListener("click", () => jumpToRegionPreset(-88, 22, 2.1, "btnRegionAmericas"));
       document.getElementById("btnRegionAfricaME").addEventListener("click", () => jumpToRegionPreset(26, 15, 2.2, "btnRegionAfricaME"));
 
-      document.getElementById("btnZoomIn").addEventListener("click", () => svg.transition().duration(220).call(zoomBehavior.scaleBy, 1.5));
-      document.getElementById("btnZoomOut").addEventListener("click", () => svg.transition().duration(220).call(zoomBehavior.scaleBy, 0.68));
+      document.getElementById("btnZoomIn").addEventListener("click", () => svg.transition().duration(220).call(zoomBehavior.scaleBy, 1.75));
+      document.getElementById("btnZoomOut").addEventListener("click", () => svg.transition().duration(220).call(zoomBehavior.scaleBy, 0.58));
       document.getElementById("btnZoomReset").addEventListener("click", () => jumpToRegionPreset(0, 20, 1.0, "btnRegionWorld"));
 
       document.getElementById("btnSound").addEventListener("click", () => {
@@ -3998,13 +4017,11 @@
       if (!zoomLayer || !projection || !state.countries || !state.countries.length) return;
       zoomLayer.select("#v9CountryLabelGroup").remove();
       zoomLayer.select("#v9ContinentGroup").remove();
-      // Hide old micro-only labels so we don't double-render
       zoomLayer.select("#microLabelGroup").style("display", "none");
 
       v9CountryLabelGroup = zoomLayer.insert("g", "#fxGroup").attr("id", "v9CountryLabelGroup");
       v9ContinentGroup = zoomLayer.insert("g", "#fxGroup").attr("id", "v9ContinentGroup");
 
-      // Compute pixel footprint for every country and sort largest -> smallest
       state.countries.forEach(c => {
         const b = pathGen.bounds(c.feature);
         const bw = (b && isFinite(b[1][0])) ? Math.max(1, b[1][0] - b[0][0]) : 1;
@@ -4022,7 +4039,7 @@
           .attr("y", c.projCenter[1])
           .attr("text-anchor", "middle")
           .attr("dominant-baseline", "central")
-          .attr("fill", c.isMicro ? "#e9ff9c" : "#f1f5f9")
+          .attr("fill", c.isMicro ? "#e9ff9c" : "#f8fafc")
           .attr("stroke", "#050811")
           .attr("paint-order", "stroke")
           .attr("font-weight", "800")
@@ -4035,45 +4052,61 @@
             if (!downPt || state.roundLocked) return;
             const d = Math.hypot(ev.clientX - downPt[0], ev.clientY - downPt[1]);
             downPt = null;
-            if (d > 8) return;
+            if (d > 15) return;
             ev.stopPropagation();
             setSelectedCountry(c, false);
             playTone("select");
-            centerOnMapXY(c.projCenter[0], c.projCenter[1], Math.max(currentZoomK, c.isMicro ? 6.5 : 2.6), 240);
+            const mBoost = getMapCssPerSvg() < 0.68 ? 1.55 : 1.0;
+            centerOnMapXY(c.projCenter[0], c.projCenter[1], Math.max(currentZoomK, (c.isMicro ? 7.5 : 2.8) * mBoost), 240);
           });
         c.v9LblEl = txt;
       });
 
-      // Create 6 tappable Continent pills at world view
+      // Create 6 tappable Continent pills at world view (pointerdown/pointerup works reliably on iOS Safari d3.zoom!)
       CONTINENT_HUBS.forEach(h => {
         const xy = projection([h.lon, h.lat]);
         if (!xy) return;
         h.xy = xy;
+        let downPt = null;
         const g = v9ContinentGroup.append("g")
           .attr("transform", `translate(${xy[0].toFixed(1)}, ${xy[1].toFixed(1)})`)
           .attr("class", "continent-pill-lbl")
-          .on("click", (ev) => {
+          .style("cursor", "pointer")
+          .on("pointerdown", (ev) => { downPt = [ev.clientX, ev.clientY]; })
+          .on("pointerup", (ev) => {
+            if (!downPt) return;
+            const d = Math.hypot(ev.clientX - downPt[0], ev.clientY - downPt[1]);
+            downPt = null;
+            if (d > 16) return;
             ev.stopPropagation();
-            centerOnMapXY(xy[0], xy[1], h.k, 380);
+            const mBoost = getMapCssPerSvg() < 0.68 ? 1.55 : 1.0;
+            centerOnMapXY(xy[0], xy[1], h.k * mBoost, 380);
           });
-        g.append("rect")
+        h.rectEl = g.append("rect")
           .attr("x", -54).attr("y", -11).attr("width", 108).attr("height", 22).attr("rx", 11)
-          .attr("fill", "rgba(9, 13, 24, 0.82)")
-          .attr("stroke", "rgba(196, 248, 42, 0.55)")
-          .attr("stroke-width", 1.1);
+          .attr("fill", "rgba(9, 13, 24, 0.88)")
+          .attr("stroke", "rgba(196, 248, 42, 0.65)")
+          .attr("stroke-width", 1.2);
         h.txtEl = g.append("text")
-          .attr("x", 0).attr("y", 1)
+          .attr("x", 0).attr("y", 0.5)
           .attr("text-anchor", "middle")
           .attr("dominant-baseline", "central")
           .attr("fill", "#e9ff9c")
           .attr("font-size", "9.5px")
           .attr("font-weight", "900")
           .text(h.i18n[state.lang] || h.i18n.en);
-        h.rectEl = g.select("rect");
         h.gEl = g;
       });
 
-      window.updateProgressiveMapLabels(d3.zoomTransform(svg.node()));
+      refreshAllV9LabelStrings();
+      if (!window.__v9ResizeWired) {
+        window.__v9ResizeWired = true;
+        window.addEventListener("resize", () => {
+          if (svg && typeof window.updateProgressiveMapLabels === "function") {
+            refreshAllV9LabelStrings();
+          }
+        });
+      }
     }
 
     function refreshAllV9LabelStrings() {
@@ -4081,13 +4114,19 @@
       v9SortedCountries.forEach(c => {
         if (c.v9LblEl) c.v9LblEl.text(cName(c));
       });
+      const cssPerSvg = getMapCssPerSvg();
+      // Scale continent pills up on mobile screens so they are crisp 11px-12px buttons instead of 3.5px specks!
+      const pillScale = 1 / Math.max(0.46, Math.min(1.0, cssPerSvg));
       CONTINENT_HUBS.forEach(h => {
-        if (!h.txtEl) return;
+        if (!h.txtEl || !h.gEl) return;
         const s = h.i18n[l] || h.i18n.en;
         h.txtEl.text(s);
-        const charW = /[^\u0001-\u00ff]/.test(s) ? 11.5 : 7.0;
+        const charW = /[^-ÿ]/.test(s) ? 11.5 : 7.0;
         const w = Math.max(76, s.length * charW + 22);
         h.rectEl.attr("x", -w / 2).attr("width", w);
+        if (h.xy) {
+          h.gEl.attr("transform", `translate(${h.xy[0].toFixed(1)}, ${h.xy[1].toFixed(1)}) scale(${pillScale.toFixed(3)})`);
+        }
       });
       if (svg && typeof window.updateProgressiveMapLabels === "function") {
         window.updateProgressiveMapLabels(d3.zoomTransform(svg.node()));
@@ -4097,57 +4136,99 @@
     window.updateProgressiveMapLabels = function(transform) {
       if (!v9SortedCountries.length) return;
       const k = (transform && transform.k) ? transform.k : (currentZoomK || 1);
+      const tx = (transform && typeof transform.x === "number") ? transform.x : 0;
+      const ty = (transform && typeof transform.y === "number") ? transform.y : 0;
 
-      // 1. Continent pills visible at world view (1.0x .. 1.85x), fade out smoothly when zoomed in
+      const vb = getMapVisibleSvgBounds();
+      const cssPerSvg = vb.cssPerSvg; // ~1.0 on desktop, ~0.37 on 360px mobile!
+      const isMobileMap = cssPerSvg < 0.72;
+      const effK = k * cssPerSvg; // TRUE visual zoom factor in real CSS pixels!
+
+      // 1. Continent pills visible at world view, fade out smoothly once zoomed in
+      const contFadeStart = isMobileMap ? 1.45 : 1.35;
+      const contFadeEnd = isMobileMap ? 2.25 : 1.85;
       if (v9ContinentGroup) {
-        const showCont = k < 1.85 && !state.roundLocked;
+        const pillScale = 1 / Math.max(0.46, Math.min(1.0, cssPerSvg)) / Math.pow(Math.max(1, k), 0.65);
+        CONTINENT_HUBS.forEach(h => {
+          if (h.gEl && h.xy) {
+            h.gEl.attr("transform", `translate(${h.xy[0].toFixed(1)}, ${h.xy[1].toFixed(1)}) scale(${pillScale.toFixed(3)})`);
+          }
+        });
+        const showCont = k < contFadeEnd && !state.roundLocked;
         v9ContinentGroup.style("display", showCont ? "inline" : "none")
-          .style("opacity", k <= 1.35 ? 1 : Math.max(0, (1.85 - k) / 0.5));
+          .style("opacity", k <= contFadeStart ? 1 : Math.max(0, (contFadeEnd - k) / (contFadeEnd - contFadeStart)));
       }
 
-      // 2. Progressive collision-free country names across ALL 233 countries
-      const screenFontPx = k < 2.0 ? 10.0 : (k < 4.5 ? 11.0 : 11.8);
-      const svgFontSize = (screenFontPx / k).toFixed(3) + "px";
-      const svgStrokeW = (2.8 / k).toFixed(3) + "px";
+      // 2. TRUE CSS-PIXEL country labels across ALL 233 countries (always 12px-13.5px readable on mobile & desktop!)
+      const targetCssPx = isMobileMap
+        ? (k < 2.2 ? 11.5 : (k < 5.5 ? 12.5 : 13.2))
+        : (k < 2.0 ? 10.8 : (k < 4.5 ? 11.6 : 12.4));
+      const svgFontSize = (targetCssPx / effK).toFixed(3) + "px";
+      const svgStrokeW = ((isMobileMap ? 3.2 : 2.8) / effK).toFixed(3) + "px";
+
+      const minCssX = vb.minX * cssPerSvg - 60;
+      const maxCssX = vb.maxX * cssPerSvg + 60;
+      const minCssY = vb.minY * cssPerSvg - 30;
+      const maxCssY = vb.maxY * cssPerSvg + 30;
 
       const placed = [];
-      for (let i = 0; i < v9SortedCountries.length; i++) {
-        const c = v9SortedCountries[i];
+      // Always guarantee the currently selected country's label is placed first so the user sees what they tapped!
+      const ordered = state.selectedCid
+        ? [state.countryById[state.selectedCid], ...v9SortedCountries.filter(x => x && x.cid !== state.selectedCid)].filter(Boolean)
+        : v9SortedCountries;
+
+      for (let i = 0; i < ordered.length; i++) {
+        const c = ordered[i];
         const el = c.v9LblEl;
         if (!el) continue;
 
-        const apparentSpan = c.v9Span * k;
-        // Progressive threshold: big countries appear from 1.25x, medium from ~2.0x, small from ~3.2x, micro-states from ~4.2x
-        const eligible = (k >= 1.25 && apparentSpan >= 24) || (k >= 3.4 && apparentSpan >= 10) || (k >= 4.6);
+        const isSelected = state.selectedCid === c.cid;
+        const realCssSpan = c.v9Span * effK; // Country's real pixel width/height on the user's phone/PC screen!
+
+        // Progressive appearance in real screen pixels:
+        // - Major countries appear as soon as >= 20px wide on screen
+        // - Medium countries appear once zoomed to continent level (realCssSpan >= 10px)
+        // - Small & micro-states appear once zoomed further in (effK >= 2.1 or k >= 5.8)
+        const eligible = isSelected
+          || (k >= 1.18 && realCssSpan >= 20)
+          || (k >= 2.2 && realCssSpan >= 10)
+          || (effK >= 2.1)
+          || (k >= 5.8);
+
         if (!eligible) {
           el.style("display", "none").style("opacity", 0);
           continue;
         }
 
-        const sx = transform ? (c.projCenter[0] * k + transform.x) : c.projCenter[0];
-        const sy = transform ? (c.projCenter[1] * k + transform.y) : c.projCenter[1];
-        // Skip off-screen labels cleanly
-        if (sx < -40 || sx > SVG_W + 40 || sy < -20 || sy > SVG_H + 20) {
+        // Convert to real CSS pixels for accurate collision detection on any screen width!
+        const vx = c.projCenter[0] * k + tx;
+        const vy = c.projCenter[1] * k + ty;
+        const px = vx * cssPerSvg;
+        const py = vy * cssPerSvg;
+
+        if (px < minCssX || px > maxCssX || py < minCssY || py > maxCssY) {
           el.style("display", "none").style("opacity", 0);
           continue;
         }
 
         const labelStr = cName(c);
-        const cw = /[^\u0001-\u00ff]/.test(labelStr) ? (screenFontPx * 0.98) : (screenFontPx * 0.6);
-        const boxW = labelStr.length * cw + 10;
-        const boxH = screenFontPx + 6;
-        const x0 = sx - boxW / 2, x1 = sx + boxW / 2;
-        const y0 = sy - boxH / 2, y1 = sy + boxH / 2;
+        const cw = /[^-ÿ]/.test(labelStr) ? (targetCssPx * 0.96) : (targetCssPx * 0.58);
+        const boxW = labelStr.length * cw + 8;
+        const boxH = targetCssPx + 5;
+        const x0 = px - boxW / 2, x1 = px + boxW / 2;
+        const y0 = py - boxH / 2, y1 = py + boxH / 2;
 
         let collides = false;
-        for (let j = 0; j < placed.length; j++) {
-          const b = placed[j];
-          if (x0 < b.x1 && x1 > b.x0 && y0 < b.y1 && y1 > b.y0) {
-            collides = true;
-            break;
+        if (!isSelected) {
+          for (let j = 0; j < placed.length; j++) {
+            const b = placed[j];
+            if (x0 < b.x1 && x1 > b.x0 && y0 < b.y1 && y1 > b.y0) {
+              collides = true;
+              break;
+            }
           }
         }
-        if (collides && state.selectedCid !== c.cid) {
+        if (collides) {
           el.style("display", "none").style("opacity", 0);
           continue;
         }
@@ -4155,8 +4236,9 @@
         placed.push({ x0, x1, y0, y1 });
         el.attr("font-size", svgFontSize)
           .attr("stroke-width", svgStrokeW)
+          .attr("fill", isSelected ? "#c4f82a" : (c.isMicro ? "#e9ff9c" : "#f8fafc"))
           .style("display", "inline")
-          .style("opacity", 0.95);
+          .style("opacity", isSelected ? 1 : 0.96);
       }
     };
 
