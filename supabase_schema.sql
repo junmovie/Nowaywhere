@@ -87,6 +87,9 @@ create policy "Allow public insert fact submissions"
   on public.fact_submissions for insert
   to anon with check (char_length(true_country) <= 80 and char_length(twist_fact) <= 400);
 
+grant select, insert on public.daily_scores to anon;
+grant select, insert on public.fact_submissions to anon;
+grant select on public.clue_country_votes to anon;
 grant execute on function public.record_clue_vote(text, text, boolean) to anon;
 
 
