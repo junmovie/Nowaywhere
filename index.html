@@ -376,6 +376,9 @@
 
         <!-- Sub-drawer 1: Share -->
         <div id="shareDrawer" class="hidden rounded-2xl p-2 bg-white/[0.04] border border-[#c4f82a]/35 grid grid-cols-2 gap-1.5 anim-up">
+          <button id="btnCopyCardImage" type="button" class="tactile-btn col-span-2 py-2.5 px-2.5 rounded-xl text-xs font-extrabold bg-[#c4f82a] hover:bg-[#d5ff4a] text-slate-950">
+            📋 Copy Card Image
+          </button>
           <button id="btnSaveStoryCard" type="button" class="tactile-btn py-2.5 px-2.5 rounded-xl text-xs font-extrabold bg-[#c4f82a]/20 hover:bg-[#c4f82a]/30 text-[#c4f82a] border border-[#c4f82a]/40">
             Save 9:16 Story ↓
           </button>
@@ -2503,6 +2506,9 @@
       document.getElementById("btnSaveStoryCard").textContent = t.saveStory;
       document.getElementById("btnCopyResult").textContent = t.copyText;
       document.getElementById("btnNativeShare").textContent = t.phoneShare;
+      const copyImgLbl = { en: "📋 Copy Card Image", ko: "📋 카드 이미지 복사", ja: "📋 カード画像をコピー", zh: "📋 复制卡片图片", es: "📋 Copiar imagen" };
+      const cImgBtn = document.getElementById("btnCopyCardImage");
+      if (cImgBtn) cImgBtn.textContent = copyImgLbl[state.lang] || copyImgLbl.en;
       document.getElementById("btnCopyChallenge").textContent = t.copyFriendLink;
       document.getElementById("btnPreviewDuel").textContent = t.practiceAi;
       const sfBtnLbl = document.getElementById("lblSubmitFactBtn");
@@ -2881,7 +2887,7 @@
     }
 
     // Export Collectible 9:16 Instagram Story Trading Card PNG with Character Mascot SVG!
-    function downloadStoryCardPng() {
+    function renderStoryCardCanvas(onReady) {
       const summary = buildShareSummary();
       const svgRaw = PERSONA_AVATARS[summary.pKey] || PERSONA_AVATARS.mythbuster;
       const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgRaw);
@@ -2989,14 +2995,64 @@
         ctx.font = "800 32px 'Space Grotesk', sans-serif";
         ctx.fillText("Play free → " + hostLbl + "   " + handleLbl, 96, H - 102);
 
+        onReady(cvs, summary);
+      };
+      avatarImg.src = svgUrl;
+    }
+
+    function downloadStoryCardPng() {
+      renderStoryCardCanvas((cvs, summary) => {
         const a = document.createElement("a");
         a.download = "nowaywhere_story_card.png";
         a.href = cvs.toDataURL("image/png");
         a.click();
         trackEvent("story_card_saved", { set: state.setLabel, km: summary.totalKm });
         showToastMsg("📸 Saved 9:16 Story Card!");
+      });
+    }
+
+    function openCardPreviewModal(dataUrl) {
+      const i18nHint = {
+        en: "Press & hold the image to copy or save!",
+        ko: "이미지를 길게 눌러 복사하거나 저장하세요!",
+        ja: "画像を長押ししてコピーまたは保存してください！",
+        zh: "长按图片即可复制或保存！",
+        es: "Mantén pulsada la imagen para copiar o guardar."
       };
-      avatarImg.src = svgUrl;
+      const i18nClose = { en: "Close", ko: "닫기", ja: "閉じる", zh: "关闭", es: "Cerrar" };
+      document.getElementById("cardPreviewHint").textContent = i18nHint[state.lang] || i18nHint.en;
+      document.getElementById("btnCloseCardPreview").textContent = i18nClose[state.lang] || i18nClose.en;
+      document.getElementById("cardPreviewImg").src = dataUrl;
+      document.getElementById("cardPreviewModal").classList.remove("hidden");
+    }
+
+    function copyStoryCardImage() {
+      const copiedMsg = {
+        en: "📋 Card image copied! Paste anywhere (Ctrl+V).",
+        ko: "📋 카드 이미지 복사 완료! 원하는 곳에 붙여넣기(Ctrl+V)하세요.",
+        ja: "📋 カード画像をコピーしました！",
+        zh: "📋 卡片图片已复制！可直接粘贴。",
+        es: "📋 ¡Imagen copiada! Pégala donde quieras."
+      };
+      renderStoryCardCanvas((cvs, summary) => {
+        const dataUrl = cvs.toDataURL("image/png");
+        if (typeof ClipboardItem !== "undefined" && navigator.clipboard && navigator.clipboard.write) {
+          cvs.toBlob((blob) => {
+            if (!blob) {
+              openCardPreviewModal(dataUrl);
+              return;
+            }
+            navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
+              .then(() => {
+                trackEvent("story_card_copied", { set: state.setLabel, km: summary.totalKm });
+                showToastMsg(copiedMsg[state.lang] || copiedMsg.en);
+              })
+              .catch(() => openCardPreviewModal(dataUrl));
+          }, "image/png");
+        } else {
+          openCardPreviewModal(dataUrl);
+        }
+      });
     }
 
     function showToastMsg(msg) {
@@ -3040,7 +3096,31 @@
           };
           startDeck("1v1 DUEL", deck, true, false);
           trackEvent("duel_started", { challenger: state.duel.name });
-          showToastMsg("⚔️ 1v1 Duel vs " + state.duel.name + "!");
+          const dBadge = { en: "1v1 DUEL CHALLENGE", ko: "1:1 도전장이 도착했어요!", ja: "1対1の挑戦状！", zh: "1v1 挑战书！", es: "RETO 1v1" };
+          const dTitle = {
+            en: state.duel.name + " challenged you!",
+            ko: state.duel.name + "님의 1:1 도전!",
+            ja: state.duel.name + "さんからの挑戦！",
+            zh: state.duel.name + " 向你发起挑战！",
+            es: "¡" + state.duel.name + " te reta!"
+          };
+          const dSub = {
+            en: "Same 5 plot-twist clues on a 233-country world map. Can you beat this?",
+            ko: "똑같은 반전 5문제로 승부하세요. 이 기록보다 더 가깝게 맞힐 수 있을까요?",
+            ja: "同じ5問のどんでん返しクイズ。この記録を超えられますか？",
+            zh: "同样的5道反转题。你能比这个记录更接近吗？",
+            es: "Las mismas 5 pistas con giro. ¿Puedes superar esta marca?"
+          };
+          const dMetric = { en: "TARGET SCORE TO BEAT", ko: "깨야 할 기록 (오차 합계)", ja: "目標スコア（合計誤差）", zh: "目标成绩（总误差）", es: "MARCA A SUPERAR" };
+          const dBtn = { en: "Accept Challenge →", ko: "도전장 받아서 시작 →", ja: "挑戦を受ける →", zh: "接受挑战 →", es: "Aceptar reto →" };
+          const dl = state.lang || "en";
+          document.getElementById("duelIntroBadge").textContent = dBadge[dl] || dBadge.en;
+          document.getElementById("duelIntroTitle").textContent = dTitle[dl] || dTitle.en;
+          document.getElementById("duelIntroSub").textContent = dSub[dl] || dSub.en;
+          document.getElementById("duelIntroMetricLbl").textContent = dMetric[dl] || dMetric.en;
+          document.getElementById("duelIntroKm").textContent = state.duel.km.toLocaleString("en-US") + " km";
+          document.getElementById("btnStartDuelIntro").textContent = dBtn[dl] || dBtn.en;
+          document.getElementById("duelIntroModal").classList.remove("hidden");
         }
       }
 
@@ -3196,6 +3276,13 @@
       });
 
       document.getElementById("btnSaveStoryCard").addEventListener("click", downloadStoryCardPng);
+      document.getElementById("btnCopyCardImage").addEventListener("click", copyStoryCardImage);
+      document.getElementById("btnCloseCardPreview").addEventListener("click", () => {
+        document.getElementById("cardPreviewModal").classList.add("hidden");
+      });
+      document.getElementById("btnStartDuelIntro").addEventListener("click", () => {
+        document.getElementById("duelIntroModal").classList.add("hidden");
+      });
       document.getElementById("btnCopyResult").addEventListener("click", () => {
         trackEvent("score_text_copied", { set: state.setLabel });
         copyTextWithToast(buildShareSummary().text, "📋 Copied score text!");
@@ -3319,5 +3406,44 @@
       });
     });
   </script>
+
+  <!-- 1v1 Duel Challenge Intro Overlay -->
+  <div id="duelIntroModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="w-full max-w-sm rounded-3xl p-6 bg-[#101624] border border-violet-400/50 shadow-2xl text-center anim-up">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/40 text-violet-200 text-[11px] font-extrabold tracking-wide mb-3">
+        ⚔️ <span id="duelIntroBadge">1v1 DUEL CHALLENGE</span>
+      </div>
+      <h2 id="duelIntroTitle" class="font-display text-2xl font-black text-white leading-tight mb-2">
+        Friend challenged you!
+      </h2>
+      <p id="duelIntroSub" class="text-xs text-slate-300 leading-relaxed mb-4">
+        Same 5 plot-twist clues on a 233-country world map. Can you beat this score?
+      </p>
+      <div class="rounded-2xl p-4 bg-white/[0.04] border border-white/10 mb-5">
+        <div id="duelIntroMetricLbl" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+          TARGET SCORE TO BEAT
+        </div>
+        <div id="duelIntroKm" class="font-display text-4xl font-black text-[#c4f82a]">
+          0 km
+        </div>
+      </div>
+      <button id="btnStartDuelIntro" type="button" class="tactile-btn w-full py-3.5 rounded-2xl text-sm font-black bg-[#c4f82a] hover:bg-[#d5ff4a] text-slate-950 shadow-lg">
+        Accept Challenge →
+      </button>
+    </div>
+  </div>
+
+  <!-- Card Image Fallback Preview Modal (for in-app browsers without ClipboardItem) -->
+  <div id="cardPreviewModal" class="hidden fixed inset-0 z-[95] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="w-full max-w-xs rounded-3xl p-4 bg-[#101624] border border-white/15 shadow-2xl text-center">
+      <div id="cardPreviewHint" class="text-xs font-bold text-[#c4f82a] mb-3">
+        Press & hold the card image to copy or save!
+      </div>
+      <img id="cardPreviewImg" src="" alt="NoWayWhere? Result Card" class="w-full rounded-2xl border border-white/10 mb-3" />
+      <button id="btnCloseCardPreview" type="button" class="tactile-btn w-full py-2.5 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 text-white">
+        Close
+      </button>
+    </div>
+  </div>
 </body>
 </html>
