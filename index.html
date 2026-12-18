@@ -416,7 +416,7 @@
         </div>
 
         <!-- Button 3: Next 5 New Clues -->
-        <button id="btnPlayNextUnplayed" type="button" class="tactile-btn w-full py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white border border-white/15 flex items-center justify-between">
+        <button id="btnPlayNextUnplayed" type="button" class="tactile-btn w-full py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white border border-white/15 flex items-center justify-between hidden">
           <span id="nextUnplayedTitle" class="text-xs sm:text-sm font-extrabold">🎲 Next 5 New Clues</span>
           <span id="nextUnplayedSub" class="font-display text-xs font-bold text-[#c4f82a]">10 left →</span>
         </button>
@@ -843,39 +843,39 @@
 
     const PERSONA_I18N = {
       navigator: {
-        en: { pct: "TOP 2% WORLDWIDE", name: "Human Street-View", desc: "Zero hesitation. National myths and fake origin traps bounce right off you." },
-        ko: { pct: "상위 2% 인간 구글맵", name: "걸어 다니는 스트리트뷰", desc: "함정 문제도 안 통하는 국경 판독기! 친구들 단톡방 생태계 교란종입니다." },
-        ja: { pct: "上位 2% 神レベル", name: "歩くストリートビュー", desc: "引っかけ問題すら通用しない驚異の地理センス！" },
-        zh: { pct: "全球前 2%", name: "人形街景导航仪", desc: "任何反常识陷阱都骗不到你，精准得像开了卫星。" },
-        es: { pct: "TOP 2% MUNDIAL", name: "Street-View Humano", desc: "Precisión quirúrgica: ningún mito gastronómico logra engañarte." }
+        en: { pct: "TOP 2% INSTINCT", name: "Plot-Twist Oracle", desc: "Zero hesitation. Not a single fake-origin myth or trap could touch you." },
+        ko: { pct: "상위 2% 직감", name: "반전 판독 마스터", desc: "어지간한 상식 함정은 통하지 않는 최상위 눈썰미! 단톡방 출제위원급입니다." },
+        ja: { pct: "上位 2% 直感", name: "どんでん返しマスター", desc: "どんな引っかけ罠も通用しない驚異の見抜き力！" },
+        zh: { pct: "前 2% 直觉", name: "反转预言大师", desc: "所有反常识陷阱都骗不到你，堪称出题官级别！" },
+        es: { pct: "TOP 2% INSTINTO", name: "Oráculo de Giros", desc: "Ni una sola trampa o mito pudo engañarte hoy." }
       },
       mythbuster: {
-        en: { pct: "TOP 9% INSTINCT", name: "Plot-Twist Mythbuster", desc: "You saw straight through the Round 5 final boss that traps 8 in 10 players." },
-        ko: { pct: "상위 9% 눈썰미", name: "반전 함정 브레이커", desc: "10명 중 8명이 낚이는 마지막 보스 함정을 가볍게 피한 날카로운 직감!" },
-        ja: { pct: "上位 9% の直感", name: "どんでん返しハンター", desc: "8割が引っかかる最終問題の罠を見事に見破りました！" },
-        zh: { pct: "前 9% 敏锐直觉", name: "反常识破壁人", desc: "80%玩家踩坑的终极反转题，被你一眼看穿！" },
-        es: { pct: "TOP 9% INSTINTO", name: "Cazador de Mitos", desc: "Esquivaste la trampa final donde cae casi todo el mundo." }
+        en: { pct: "TOP 12% SHARP", name: "Trap-Proof Brain", desc: "You dodged the biggest crowd traps with icy skepticism." },
+        ko: { pct: "상위 12% 눈썰미", name: "함정 면역자", desc: "다들 당연하게 찍는 오답 함정을 가볍게 비켜 간 날카로운 촉!" },
+        ja: { pct: "上位 12% センス", name: "罠耐性マックス", desc: "みんなが引っかかる定番の罠を冷静に見破りました！" },
+        zh: { pct: "前 12% 敏锐", name: "陷阱免疫体质", desc: "别人都踩的大坑，被你冷静地一一避开！" },
+        es: { pct: "TOP 12% AGUDO", name: "Mente Anti-Trampas", desc: "Esquivaste los mitos más clásicos con puro escepticismo." }
       },
       scout: {
-        en: { pct: "TOP 24% RADAR", name: "Alleyway Vibe Reader", desc: "Sharp regional radar — even when a decoy got close, your pins stayed tight." },
-        ko: { pct: "상위 24% 감각파", name: "골목길 바이브 판독가", desc: "헷갈리는 함정 속에서도 대륙과 동네 결은 기가 막히게 짚어내는 감각파!" },
-        ja: { pct: "上位 24% センス派", name: "路地裏バイブス探偵", desc: "迷った問題でも周辺エリアを的確に捉える鋭い感覚！" },
-        zh: { pct: "前 24% 街区雷达", name: "街头氛围感侦探", desc: "就算遇到冷门陷阱，你的大方向依然稳得惊人。" },
-        es: { pct: "TOP 24% RADAR", name: "Detective Callejero", desc: "Gran radar regional: incluso en las trampas estuviste muy cerca." }
+        en: { pct: "TOP 35% RADAR", name: "Suspicious Genius", desc: "Healthy distrust of 'obvious' answers — you smelled the twist coming." },
+        ko: { pct: "상위 35% 촉", name: "촉 좋은 의심러", desc: "'어? 이건 좀 수상한데?' 하고 의심해서 함정을 꽤 잘 피해 냈습니다!" },
+        ja: { pct: "上位 35% 勘", name: "勘の鋭い疑い派", desc: "「なんか怪しい…」と疑う勘が冴えわたりました！" },
+        zh: { pct: "前 35% 嗅觉", name: "直觉敏锐怀疑派", desc: "懂得怀疑“理所当然”的答案，成功避开不少反转！" },
+        es: { pct: "TOP 35% RADAR", name: "Genio Desconfiado", desc: "Buen olfato para sospechar de la respuesta 'obvia'." }
       },
       gambler: {
-        en: { pct: "BOLD EXPLORER", name: "Chaotic Passport Gambler", desc: "Wild cross-ocean swings mixed with sudden moments of pure genius." },
-        ko: { pct: "야수의 심장", name: "무계획 여권 도박사", desc: "대륙을 넘나드는 과감한 찍기와 천재적 한 방이 공존하는 자유영혼!" },
-        ja: { pct: "大胆トラベラー", name: "直感パスポート勝負師", desc: "大陸を飛び越える大胆な予想と閃きが光るチャレンジャー！" },
-        zh: { pct: "大胆冒险家", name: "直觉系护照赌徒", desc: "跨越大洋的大胆盲猜与神来之笔并存！" },
-        es: { pct: "EXPLORADOR AUDAZ", name: "Apostador de Pasaporte", desc: "Saltos transoceánicos sin miedo con destellos de pura genialidad." }
+        en: { pct: "PLOT-TWIST FIGHTER", name: "Plot-Twist Victim", desc: "A mix of sharp saves and classic traps — totally ready for a rematch in the group chat." },
+        ko: { pct: "상식 방어 중", name: "고정관념 파이터", desc: "몇 개는 기가 막히게 피해 냈지만, 달콤한 고정관념에도 몇 번 당했습니다!" },
+        ja: { pct: "常識と格闘中", name: "固定観念ファイター", desc: "見抜いた問題もあるけど、絶妙な罠にもしっかりハマりました！" },
+        zh: { pct: "常识保卫战", name: "固定观念斗士", desc: "避开了一些反转，但也结结实实被经典迷思坑了几把！" },
+        es: { pct: "LUCHA CONTRA EL MITO", name: "Víctima del Giro", desc: "Aciertos brillantes mezclados con trampas clásicas." }
       },
       tourist: {
-        en: { pct: "CERTIFIED ROMANTIC", name: "Croissant-Trapped Tourist", desc: "Every classic food myth got you today — send a friend into the exact same trap!" },
-        ko: { pct: "순수 낭만파", name: "프랑스 크루아상에 낚인 여행러", desc: "세상의 모든 달콤한 원산지 고정관념에 정직하게 낚였습니다. 친구도 똑같이 낚아보세요!" },
-        ja: { pct: "純粋ロマン派", name: "クロワッサン罠の旅人", desc: "世界の定番イメージに素直に引っかかりました。友達にも同じ罠を送ろう！" },
-        zh: { pct: "纯真浪漫派", name: "被牛角包骗到的旅行家", desc: "完美踩中所有经典美食迷思——快发给朋友看他踩不踩坑！" },
-        es: { pct: "ROMÁNTICO PURO", name: "Turista Cazado por el Cruasán", desc: "Caíste en todos los mitos clásicos: ¡envía la misma trampa a un amigo!" }
+        en: { pct: "PURE HEART", name: "100% Certified Fooled", desc: "Every single twist got you — send this exact set to a friend to see them fall too!" },
+        ko: { pct: "순수 100%", name: "정직한 낚시 피해자", desc: "세상의 모든 반전 함정에 정직하게 낚였습니다! 친구도 똑같이 낚아 보세요." },
+        ja: { pct: "純粋100%", name: "素直な引っかかり王", desc: "すべての罠に真っ直ぐハマりました！友達にも送って一緒に笑おう！" },
+        zh: { pct: "纯真 100%", name: "老实巴交被坑王", desc: "精准踩中每一道反转陷阱！快发给朋友看他会不会中招！" },
+        es: { pct: "PURO CORAZÓN", name: "100% Engañado", desc: "Caíste en todos los giros: ¡mándaselo a un amigo para que caiga también!" }
       }
     };
 
@@ -1947,6 +1947,20 @@
 
     function setSelectedCountry(country, playTick) {
       if (state.roundLocked) return;
+      if (country && !state.duel && typeof loadAtlasMap === "function") {
+        const am = loadAtlasMap();
+        if (am && am[country.cid]) {
+          const msg = {
+            en: "Already cleared in your Atlas!",
+            ko: "이미 도감에 기록된 나라예요!",
+            ja: "すでにアトラスに記録済みの国です！",
+            zh: "该国家已在图鉴中完成！",
+            es: "¡Este país ya está en tu Atlas!"
+          };
+          showToastMsg("🔒 " + (msg[state.lang] || msg.en));
+          return;
+        }
+      }
       const prevCid = state.selectedCid;
       const nextCid = country ? country.cid : null;
 
@@ -2698,9 +2712,9 @@
     }
 
     function diagnosePersonaKey(totalKm, bullseyes, dodgedFinal) {
-      if (bullseyes >= 4 && totalKm <= 1200) return "navigator";
-      if (dodgedFinal && (bullseyes >= 2 || totalKm <= 7500)) return "mythbuster";
-      if (totalKm <= 9500) return "scout";
+      if (bullseyes >= 5 || (bullseyes >= 4 && totalKm <= 5000)) return "navigator";
+      if (bullseyes >= 4 || (dodgedFinal && bullseyes >= 3)) return "mythbuster";
+      if (bullseyes >= 3 || totalKm <= 15000) return "scout";
       if (bullseyes >= 1) return "gambler";
       return "tourist";
     }
@@ -3562,7 +3576,7 @@
 
       ctx.fillStyle = "#94a3b8";
       ctx.font = "700 30px 'Space Grotesk', sans-serif";
-      ctx.fillText("1 Country = 1 Clue · First-Try Locked Atlas", 88, 256);
+      ctx.fillText("1 Country = 1 Clue · World Map Atlas", 88, 256);
 
       // Draw World Map inside card
       const mapCvs = document.createElement("canvas");
@@ -3585,7 +3599,7 @@
       ctx.fillStyle = "#94a3b8";
       ctx.font = "800 24px 'Space Grotesk', sans-serif";
       ctx.fillText("MAP COMPLETED", 116, 868);
-      ctx.fillText("FIRST-TRY ACCURACY", 592, 868);
+      ctx.fillText("ACCURACY", 592, 868);
 
       ctx.fillStyle = "#c4f82a";
       ctx.font = "900 74px 'Space Grotesk', sans-serif";
@@ -3620,11 +3634,11 @@
       const stats = getAtlasStats();
       const l = state.lang || "en";
       const i18n = {
-        en: { k: "WORLD ATLAS · STAGE 1 / 6", t: "Your Plot-Twist World Map", p: "MAP COMPLETED", a: "FIRST-TRY ACCURACY", lim: "Bullseye", amb: "Close", ros: "Fooled", dp: "STAGE 1 · 7 DAILY SETS (35 UNIQUE COUNTRIES)", cp: "📋 Copy Certificate", sv: "Save Certificate ↓", soon: "Soon" },
-        ko: { k: "세계지도 도감 · STAGE 1 / 6", t: "나만의 반전 세계지도 & 상장", p: "전체 지도 완성률", a: "첫 시도 적중률", lim: "정답", amb: "근접", ros: "낚임", dp: "STAGE 1 · 7일치 세트 (35개 서로 다른 나라)", cp: "📋 상장 이미지 복사", sv: "상장 이미지 저장 ↓", soon: "예정" },
-        ja: { k: "世界地図アトラス · STAGE 1 / 6", t: "あなただけの世界地図＆認定証", p: "地図完成率", a: "初回正解率", lim: "正解", amb: "惜しい", ros: "引っ掛かり", dp: "STAGE 1 · 全7セット（35か国・重複なし）", cp: "📋 認定証をコピー", sv: "認定証を保存 ↓", soon: "準備中" },
-        zh: { k: "世界地图图鉴 · STAGE 1 / 6", t: "你的反转世界地图与证书", p: "地图完成率", a: "首试命中率", lim: "命中", amb: "接近", ros: "被坑", dp: "STAGE 1 · 7日关卡（35个不同国家）", cp: "📋 复制证书图片", sv: "保存证书 ↓", soon: "敬请期待" },
-        es: { k: "ATLAS MUNDIAL · ETAPA 1 / 6", t: "Tu Mapa Mundial y Certificado", p: "MAPA COMPLETADO", a: "PRECISIÓN AL 1ER INTENTO", lim: "Exacto", amb: "Cerca", ros: "Caíste", dp: "ETAPA 1 · 7 RETO DIARIOS (35 PAÍSES ÚNICOS)", cp: "📋 Copiar certificado", sv: "Guardar certificado ↓", soon: "Pronto" }
+        en: { k: "WORLD ATLAS · STAGE 1 / 6", t: "Your Plot-Twist World Map", p: "MAP COMPLETED", a: "ACCURACY", lim: "Bullseye", amb: "Close", ros: "Fooled", dp: "STAGE 1 · 7 DAILY SETS (35 UNIQUE COUNTRIES)", cp: "📋 Copy Certificate", sv: "Save Certificate ↓", soon: "Soon" },
+        ko: { k: "세계지도 도감 · STAGE 1 / 6", t: "나만의 반전 세계지도 & 상장", p: "전체 지도 완성률", a: "적중률", lim: "정답", amb: "근접", ros: "낚임", dp: "STAGE 1 · 7일치 세트 (35개 서로 다른 나라)", cp: "📋 상장 이미지 복사", sv: "상장 이미지 저장 ↓", soon: "예정" },
+        ja: { k: "世界地図アトラス · STAGE 1 / 6", t: "あなただけの世界地図＆認定証", p: "地図完成率", a: "正解率", lim: "正解", amb: "惜しい", ros: "引っ掛かり", dp: "STAGE 1 · 全7セット（35か国・重複なし）", cp: "📋 認定証をコピー", sv: "認定証を保存 ↓", soon: "準備中" },
+        zh: { k: "世界地图图鉴 · STAGE 1 / 6", t: "你的反转世界地图与证书", p: "地图完成率", a: "命中率", lim: "命中", amb: "接近", ros: "被坑", dp: "STAGE 1 · 7日关卡（35个不同国家）", cp: "📋 复制证书图片", sv: "保存证书 ↓", soon: "敬请期待" },
+        es: { k: "ATLAS MUNDIAL · ETAPA 1 / 6", t: "Tu Mapa Mundial y Certificado", p: "MAPA COMPLETADO", a: "PRECISIÓN", lim: "Exacto", amb: "Cerca", ros: "Caíste", dp: "ETAPA 1 · 7 RETO DIARIOS (35 PAÍSES ÚNICOS)", cp: "📋 Copiar certificado", sv: "Guardar certificado ↓", soon: "Pronto" }
       };
       const tx = i18n[l] || i18n.en;
       document.getElementById("atlasKicker").textContent = tx.k;
@@ -3671,9 +3685,12 @@
         }).length;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "tactile-btn rounded-xl py-2 text-[10px] font-extrabold border " + (doneCount === 5
-          ? "bg-[#c4f82a]/20 border-[#c4f82a]/50 text-[#c4f82a]"
-          : "bg-white/5 hover:bg-white/15 border-white/15 text-white");
+        const isCurrent = state.setLabel === ("STAGE 1 · D" + (idx + 1));
+        btn.className = "tactile-btn rounded-xl py-2 text-[10px] font-extrabold border " + (isCurrent
+          ? "bg-sky-400/25 border-sky-300 text-sky-100 ring-2 ring-sky-400/60"
+          : (doneCount === 5
+            ? "bg-[#c4f82a]/20 border-[#c4f82a]/50 text-[#c4f82a]"
+            : "bg-white/5 hover:bg-white/15 border-white/15 text-white"));
         btn.innerHTML = "D" + (idx + 1) + "<div class='text-[9px] font-semibold opacity-75'>" + doneCount + "/5</div>";
         btn.addEventListener("click", () => {
           const deck = ids.map(id => CLUE_BY_ID[id]).filter(Boolean);
@@ -3738,6 +3755,7 @@
           const a1 = document.getElementById("lblResAtlas"); if (a1) a1.textContent = lblMap[l] || lblMap.en;
           const a2 = document.getElementById("lblResNextDaily"); if (a2) a2.textContent = lblNext[l] || lblNext.en;
           const a3 = document.getElementById("lblOpenAtlasFromResult"); if (a3) a3.textContent = lblBtn[l] || lblBtn.en;
+          const oldB = document.getElementById("btnPlayNextUnplayed"); if (oldB) oldB.classList.add("hidden");
         };
         openResultModal = patchedOpenResult;
       }
@@ -3851,7 +3869,7 @@
           <div id="atlasProgressSub" class="text-[11px] text-slate-300 font-semibold">0 / 210 countries</div>
         </div>
         <div class="rounded-2xl p-3 bg-white/[0.04] border border-white/10">
-          <div id="lblAtlasAcc" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">FIRST-TRY ACCURACY</div>
+          <div id="lblAtlasAcc" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ACCURACY</div>
           <div id="atlasAccuracyPct" class="font-display text-2xl font-black text-white leading-tight">—</div>
           <div id="atlasBreakdownSub" class="text-[11px] text-slate-300 font-semibold">🟢 0 · 🟡 0 · 🔴 0</div>
         </div>
