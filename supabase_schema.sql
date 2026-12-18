@@ -88,3 +88,46 @@ create policy "Allow public insert fact submissions"
   to anon with check (char_length(true_country) <= 80 and char_length(twist_fact) <= 400);
 
 grant execute on function public.record_clue_vote(text, text, boolean) to anon;
+
+
+-- 6. 실시간 누적 참여자 · 금일 참여자 · 평균 오차 · 내 상위 % 조회 RPC (v9)
+create or replace function public.get_daily_crowd_stats(
+  p_date date,
+  p_my_km integer default 0
+)
+returns json
+language plpgsql
+security definer
+as $$
+declare
+  v_total bigint;
+  v_today bigint;
+  v_avg numeric;
+  v_better bigint;
+  v_pct numeric;
+begin
+  select count(*) into v_total from public.daily_scores;
+  select count(*), coalesce(avg(total_km), 12500)
+    into v_today, v_avg
+    from public.daily_scores
+    where daily_date = p_date;
+
+  if v_today <= 0 then
+    v_pct := 15;
+  else
+    select count(*) into v_better
+      from public.daily_scores
+      where daily_date = p_date and total_km <= p_my_km;
+    v_pct := greatest(1, least(99, round((greatest(1, v_better)::numeric / v_today::numeric) * 100)));
+  end if;
+
+  return json_build_object(
+    'total_players', v_total,
+    'today_players', v_today,
+    'avg_km', round(v_avg),
+    'top_pct', v_pct
+  );
+end;
+$$;
+
+grant execute on function public.get_daily_crowd_stats(date, integer) to anon;

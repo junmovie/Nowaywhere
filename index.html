@@ -121,6 +121,11 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  
+    /* v9 Simple Edition: hide clutter & center crosshair */
+    #btnOpenSubmitFact, #btnOpenPool, #mapCrosshair, #revealTrapPill { display: none !important; }
+    .continent-pill-lbl { cursor: pointer; user-select: none; transition: opacity 0.18s ease; }
+    .country-dyn-lbl { cursor: pointer; user-select: none; pointer-events: auto; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -156,6 +161,7 @@
             <span>🎲</span>
             <span id="headerPoolCount" class="font-display">0/35</span>
           </button>
+          <button id="btnReopenResult" type="button" class="hidden tactile-btn px-3 py-1.5 rounded-xl bg-[#c4f82a] text-slate-950 text-xs font-extrabold">📊 Results</button>
           <button id="btnSound" type="button" title="Toggle sound" class="tactile-btn w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs flex items-center justify-center">
             <span id="soundIcon">🔊</span>
           </button>
@@ -257,7 +263,7 @@
             </div>
 
             <div id="mapHoverPill" class="hidden sm:block px-3 py-1 rounded-full bg-slate-950/85 backdrop-blur-md border border-white/10 text-[11px] sm:text-xs font-bold text-slate-100 shadow-lg">
-              233 Countries · Drag to aim
+              233 Countries · Tap to pick
             </div>
           </div>
         </div>
@@ -308,118 +314,148 @@
   </div>
 
   <!-- Result Modal: Spotify-Wrapped-Style Character Trading Card + Ultra-Easy 3 Choices -->
-  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
-    <div class="max-w-md w-full glass-card rounded-3xl border border-white/15 p-4 sm:p-5 shadow-2xl anim-up my-auto">
+  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+    <div class="max-w-lg w-full glass-card rounded-3xl border border-white/15 p-4 sm:p-5 shadow-2xl anim-up my-auto max-h-[94vh] overflow-y-auto">
+      <!-- Top Row -->
       <div class="flex items-center justify-between mb-2.5">
-        <div id="resultKicker" class="font-display text-[11px] font-bold text-[#c4f82a] tracking-widest uppercase">YOUR ORIGIN PERSONA</div>
+        <div class="flex items-center gap-2">
+          <span id="resultKicker" class="font-display text-[11px] font-extrabold text-[#c4f82a] tracking-widest uppercase">TODAY'S RESULT</span>
+          <span id="resCountdownBadge" class="text-[11px] font-bold text-slate-400">Next <strong id="resNextCountdown" class="text-slate-200 font-display">--:--:--</strong></span>
+        </div>
         <button id="btnCloseResult" type="button" class="tactile-btn w-7 h-7 rounded-full bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-300 flex items-center justify-center">✕</button>
       </div>
 
-      <!-- Collectible Character Persona Card -->
-      <div id="personaHeroCard" class="relative rounded-3xl p-4 overflow-hidden border border-white/15 shadow-2xl mb-3" style="background: linear-gradient(145deg, #1b2548 0%, #10162b 58%, #090c18 100%);">
-        <div class="absolute inset-0 dot-matrix opacity-40 pointer-events-none"></div>
-        <div class="relative z-10 flex items-center gap-3.5 pb-3.5 border-b border-white/10">
-          <!-- Custom Character Avatar SVG -->
+      <!-- 1. Fun Single Result Card (Persona + Top % Ranking + Score vs Average) -->
+      <div id="personaHeroCard" class="relative rounded-3xl p-4 overflow-hidden border border-[#c4f82a]/35 shadow-2xl mb-3" style="background: linear-gradient(145deg, #1b2548 0%, #10162b 58%, #090c18 100%);">
+        <div class="absolute inset-0 dot-matrix opacity-35 pointer-events-none"></div>
+
+        <!-- Avatar + Fun Title + Top % Badge -->
+        <div class="relative z-10 flex items-center gap-3.5 pb-3 border-b border-white/10">
           <div id="personaAvatarBox" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0 p-1.5 shadow-lg"></div>
           <div class="min-w-0 flex-1">
-            <span id="resultPercentileBadge" class="font-display inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#c4f82a] text-slate-950 mb-1">TOP 8%</span>
-            <h3 id="resultArchetype" class="font-display text-lg sm:text-xl font-bold text-white leading-tight">Plot-Twist Mythbuster</h3>
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span id="v9TopPctPill" class="font-display inline-block px-2.5 py-0.5 rounded-full text-[11px] font-black bg-[#c4f82a] text-slate-950">TOP 15%</span>
+              <span id="resultPercentileBadge" class="hidden"></span>
+              <span id="v9RoundDots" class="text-xs tracking-widest"></span>
+            </div>
+            <h3 id="resultArchetype" class="font-display text-lg sm:text-xl font-black text-white leading-tight">Plot-Twist Oracle</h3>
             <p id="resultArchetypeDesc" class="text-[11px] sm:text-xs text-slate-300 mt-0.5 leading-snug"></p>
           </div>
         </div>
 
-        <!-- Big Crisp Score Strip -->
-        <div class="relative z-10 grid grid-cols-2 gap-2 my-3">
-          <div class="rounded-2xl bg-black/35 border border-white/10 px-3 py-2">
-            <div id="lblSumError" class="text-[10px] font-bold text-slate-400 uppercase">5-Round Distance</div>
-            <div id="resultTotalKm" class="font-display text-lg sm:text-xl font-bold text-[#c4f82a]">0 km</div>
+        <!-- My Score vs Participants Average Score -->
+        <div class="relative z-10 grid grid-cols-2 gap-2 mt-3">
+          <div class="rounded-2xl bg-black/40 border border-[#c4f82a]/45 px-3 py-2.5">
+            <div id="lblV9MyScore" class="text-[10px] font-extrabold text-[#c4f82a] uppercase tracking-wider">MY SCORE</div>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <span id="v9MyPoints" class="font-display text-2xl font-black text-white">0</span>
+              <span class="text-[11px] font-bold text-slate-400">/ 1,000</span>
+            </div>
+            <div class="text-[11px] font-bold text-slate-300 mt-0.5">
+              🎯 <span id="resultBullseyeCount">0 / 5</span> · <span id="resultTotalKm" class="text-[#c4f82a]">0 km</span>
+            </div>
           </div>
-          <div class="rounded-2xl bg-black/35 border border-white/10 px-3 py-2">
-            <div id="lblExactHits" class="text-[10px] font-bold text-slate-400 uppercase">Exact Countries</div>
-            <div id="resultBullseyeCount" class="font-display text-lg sm:text-xl font-bold text-white">0 / 5</div>
+
+          <div class="rounded-2xl bg-black/35 border border-white/10 px-3 py-2.5">
+            <div id="lblV9AvgScore" class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">PLAYERS AVG</div>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <span id="v9AvgPoints" class="font-display text-2xl font-black text-slate-200">540</span>
+              <span class="text-[11px] font-bold text-slate-500">/ 1,000</span>
+            </div>
+            <div id="v9AvgKmLine" class="text-[11px] font-semibold text-slate-400 mt-0.5">Avg 12,800 km</div>
           </div>
         </div>
 
-        <!-- v8 Atlas Progress & Next Daily Countdown -->
-        <div class="relative z-10 mb-2.5 grid grid-cols-2 gap-1.5 text-[11px]">
-          <div class="rounded-2xl px-3 py-2 bg-white/[0.04] border border-white/10 flex flex-col">
-            <span id="lblResAtlas" class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">WORLD ATLAS</span>
-            <span id="resAtlasPct" class="font-display font-extrabold text-[#c4f82a]">0 / 210 (0.0%)</span>
+        <!-- Visual Comparison Bar -->
+        <div class="relative z-10 mt-2.5 rounded-xl bg-black/35 border border-white/10 px-3 py-2">
+          <div class="flex items-center justify-between text-[11px] font-extrabold mb-1">
+            <span id="v9VsAvgVerdict" class="text-[#c4f82a]">Above average!</span>
+            <span id="v9RankLine" class="text-slate-300 font-display">Rank Tier</span>
           </div>
-          <div class="rounded-2xl px-3 py-2 bg-white/[0.04] border border-white/10 flex flex-col">
-            <span id="lblResNextDaily" class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">NEXT DAILY IN</span>
-            <span id="resNextCountdown" class="font-display font-extrabold text-white">--:--:--</span>
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden relative">
+            <div id="v9AvgMarker" class="absolute top-0 bottom-0 w-0.5 bg-amber-300 z-10" style="left:54%" title="Players Average"></div>
+            <div id="v9MyScoreBar" class="h-full rounded-full bg-[#c4f82a] transition-all duration-500" style="width:60%"></div>
           </div>
         </div>
-        <button id="btnOpenAtlasFromResult" type="button" class="tactile-btn relative z-10 w-full mb-2.5 py-2.5 px-3 rounded-2xl text-xs font-extrabold bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 flex items-center justify-center gap-1.5">
-          🗺️ <span id="lblOpenAtlasFromResult">View World Atlas & Certificate</span>
-        </button>
-
-        <!-- 1v1 Duel Verdict (only in 1v1 Duel) -->
-        <div id="duelSummaryBox" class="hidden relative z-10 mb-2.5 p-2.5 rounded-2xl bg-violet-500/15 border border-violet-400/35 text-xs">
-          <div class="flex items-center justify-between font-extrabold mb-1.5">
-            <span id="duelVerdict" class="text-[#c4f82a]">🏆 YOU WIN!</span>
-            <span id="duelScoreLine" class="font-display text-white">0 km vs 12,400 km</span>
-          </div>
-          <div id="duelRoundChips" class="flex flex-wrap items-center gap-1"></div>
-        </div>
-
-        <!-- 2-Tab Switcher: My 5 Picks | Set Rankers -->
-        <div class="relative z-10 grid grid-cols-2 gap-1 p-1 rounded-2xl bg-black/40 border border-white/10 mb-2">
-          <button id="btnTabPicks" type="button" class="py-1.5 rounded-xl text-[11px] font-extrabold bg-white/15 text-white transition">
-            My 5 Picks
-          </button>
-          <button id="btnTabRankers" type="button" class="py-1.5 rounded-xl text-[11px] font-bold text-slate-400 hover:text-white transition">
-            Top Rankers
-          </button>
-        </div>
-
-        <div id="resultRoundList" class="relative z-10 space-y-1"></div>
-        <div id="leaderboardList" class="hidden relative z-10 space-y-1 text-xs"></div>
       </div>
 
-      <!-- Easy-Easy 3 Big Buttons -->
-      <div class="flex flex-col gap-2">
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btnToggleShareDrawer" type="button" class="tactile-btn py-3 px-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#c4f82a] hover:bg-[#d2ff4d] text-slate-950 shadow-[0_6px_20px_rgba(196,248,42,0.28)]">
-            📸 Share Card
-          </button>
-          <button id="btnToggleDuelDrawer" type="button" class="tactile-btn py-3 px-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-violet-500/25 hover:bg-violet-500/35 text-violet-100 border border-violet-400/50">
-            ⚔️ 1v1 Battle
-          </button>
+      <!-- 1v1 Duel Verdict (only shown when opened via friend's challenge link) -->
+      <div id="duelSummaryBox" class="hidden mb-3 p-2.5 rounded-2xl bg-violet-500/15 border border-violet-400/35 text-xs">
+        <div class="flex items-center justify-between font-extrabold mb-1.5">
+          <span id="duelVerdict" class="text-[#c4f82a]">🏆 YOU WIN!</span>
+          <span id="duelScoreLine" class="font-display text-white">0 km vs 12,400 km</span>
+        </div>
+        <div id="duelRoundChips" class="flex flex-wrap items-center gap-1"></div>
+      </div>
+
+      <!-- 2. Crowd Counts (Today + Cumulative) & My Personal Stats -->
+      <div class="rounded-2xl p-3 bg-white/[0.04] border border-white/10 mb-3">
+        <div class="grid grid-cols-2 gap-2 pb-2.5 mb-2.5 border-b border-white/10">
+          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-black/30">
+            <span id="lblV9TodayPlayers" class="text-[11px] font-bold text-slate-400">Today's Players</span>
+            <span id="v9TodayPlayersVal" class="font-display text-sm font-black text-white">—</span>
+          </div>
+          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-black/30">
+            <span id="lblV9TotalPlayers" class="text-[11px] font-bold text-slate-400">Total Players</span>
+            <span id="v9TotalPlayersVal" class="font-display text-sm font-black text-[#c4f82a]">—</span>
+          </div>
         </div>
 
-        <!-- Sub-drawer 1: Share -->
-        <div id="shareDrawer" class="hidden rounded-2xl p-2 bg-white/[0.04] border border-[#c4f82a]/35 grid grid-cols-2 gap-1.5 anim-up">
-          <button id="btnCopyCardImage" type="button" class="tactile-btn col-span-2 py-2.5 px-2.5 rounded-xl text-xs font-extrabold bg-[#c4f82a] hover:bg-[#d5ff4a] text-slate-950">
-            📋 Copy Card Image
-          </button>
-          <button id="btnSaveStoryCard" type="button" class="tactile-btn py-2.5 px-2.5 rounded-xl text-xs font-extrabold bg-[#c4f82a]/20 hover:bg-[#c4f82a]/30 text-[#c4f82a] border border-[#c4f82a]/40">
-            Save 9:16 Story ↓
-          </button>
-          <button id="btnCopyResult" type="button" class="tactile-btn py-2.5 px-2.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-white">
-            Copy Score Text
-          </button>
-          <button id="btnNativeShare" type="button" class="hidden tactile-btn col-span-2 py-2 px-2.5 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10">
-            Send via Phone Share ↗
-          </button>
+        <div id="lblV9MyStatsHdr" class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">MY STATS &amp; RANKING</div>
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <div class="rounded-xl bg-black/30 py-2 px-1">
+            <div id="v9StatPlayed" class="font-display text-base font-black text-white">1</div>
+            <div id="lblStatPlayed" class="text-[10px] font-bold text-slate-400">Played</div>
+          </div>
+          <div class="rounded-xl bg-black/30 py-2 px-1">
+            <div id="v9StatMyAvg" class="font-display text-base font-black text-[#c4f82a]">0</div>
+            <div id="lblStatMyAvg" class="text-[10px] font-bold text-slate-400">My Avg</div>
+          </div>
+          <div class="rounded-xl bg-black/30 py-2 px-1">
+            <div id="v9StatBestPct" class="font-display text-base font-black text-sky-300">Top 15%</div>
+            <div id="lblStatBestPct" class="text-[10px] font-bold text-slate-400">Best Rank</div>
+          </div>
+          <div class="rounded-xl bg-black/30 py-2 px-1">
+            <div id="v9StatStreak" class="font-display text-base font-black text-amber-300">1🔥</div>
+            <div id="lblStatStreak" class="text-[10px] font-bold text-slate-400">Streak</div>
+          </div>
         </div>
+      </div>
 
-        <!-- Sub-drawer 2: 1v1 Battle -->
-        <div id="duelDrawer" class="hidden rounded-2xl p-2 bg-white/[0.04] border border-violet-400/40 grid grid-cols-2 gap-1.5 anim-up">
-          <button id="btnCopyChallenge" type="button" class="tactile-btn py-2.5 px-2.5 rounded-xl text-xs font-extrabold bg-violet-500/25 hover:bg-violet-500/35 text-violet-100 border border-violet-400/45">
-            Copy Friend Link 🔗
-          </button>
-          <button id="btnPreviewDuel" type="button" class="tactile-btn py-2.5 px-2.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-slate-100">
-            Practice vs AI 👻
-          </button>
+      <!-- 3. GeoSports-Style 5-Round Detail Review Map (오답노트 디테일 맵) -->
+      <div class="rounded-2xl p-3 bg-white/[0.04] border border-white/10 mb-3">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span id="lblV9ReviewMap" class="text-[11px] font-extrabold text-white uppercase tracking-wider">🗺️ 5-ROUND REVIEW MAP</span>
+          <div id="v9ReviewFilterRow" class="flex items-center gap-1"></div>
         </div>
+        <div class="rounded-2xl overflow-hidden bg-[#070b15] border border-white/15 mb-2.5">
+          <canvas id="v9ReviewMapCanvas" width="840" height="420" class="w-full h-auto block"></canvas>
+        </div>
+        <!-- 5-Question Answer & Distance Breakdown -->
+        <div id="resultRoundList" class="space-y-1.5"></div>
+      </div>
 
-        <!-- Button 3: Next 5 New Clues -->
-        <button id="btnPlayNextUnplayed" type="button" class="tactile-btn w-full py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white border border-white/15 flex items-center justify-between hidden">
-          <span id="nextUnplayedTitle" class="text-xs sm:text-sm font-extrabold">🎲 Next 5 New Clues</span>
-          <span id="nextUnplayedSub" class="font-display text-xs font-bold text-[#c4f82a]">10 left →</span>
+      <!-- 4. Clean 2-Button Share Row (Zero Nested Drawers!) -->
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnCopyCardImage" type="button" class="tactile-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-black bg-[#c4f82a] hover:bg-[#d5ff4a] text-slate-950 shadow-[0_6px_20px_rgba(196,248,42,0.28)]">
+          📋 Copy Result Card
         </button>
+        <button id="btnOneTapShareLink" type="button" class="tactile-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-white/10 hover:bg-white/20 text-white border border-white/15">
+          🔗 Share to Friends
+        </button>
+      </div>
+
+      <!-- Hidden Legacy Stubs so existing bindings never error -->
+      <div class="hidden">
+        <span id="lblSumError"></span><span id="lblExactHits"></span>
+        <span id="lblResAtlas"></span><span id="resAtlasPct"></span><span id="lblResNextDaily"></span>
+        <button id="btnOpenAtlasFromResult" type="button"><span id="lblOpenAtlasFromResult"></span></button>
+        <button id="btnTabPicks" type="button"></button><button id="btnTabRankers" type="button"></button>
+        <div id="leaderboardList"></div>
+        <button id="btnToggleShareDrawer" type="button"></button><button id="btnToggleDuelDrawer" type="button"></button>
+        <div id="shareDrawer"><button id="btnSaveStoryCard" type="button"></button><button id="btnCopyResult" type="button"></button><button id="btnNativeShare" type="button"></button></div>
+        <div id="duelDrawer"><button id="btnCopyChallenge" type="button"></button><button id="btnPreviewDuel" type="button"></button></div>
+        <button id="btnPlayNextUnplayed" type="button"><span id="nextUnplayedTitle"></span><span id="nextUnplayedSub"></span></button>
       </div>
     </div>
   </div>
@@ -551,7 +587,7 @@
         everydayChip: "✦ Everyday Culture",
         plotTwistChip: "⚠️ Plot-Twist Trap",
         guideHtml: `Slide map under <strong class="text-[#c4f82a]">+ Crosshair</strong> (or tap), then press <strong class="text-[#c4f82a]">Lock In</strong>.`,
-        countriesHint: "233 Countries · Drag to aim",
+        countriesHint: "233 Countries · Tap to pick",
         dragToAim: "🎯 Drag map to aim",
         oceanAim: "🌊 Ocean — slide over land",
         targetLocked: "Target Locked",
@@ -601,7 +637,7 @@
         everydayChip: "✦ 일상 문화 기원",
         plotTwistChip: "⚠️ 상식 반전 함정",
         guideHtml: `지도를 밀어 <strong class="text-[#c4f82a]">+ 조준점</strong>에 나라를 맞춘 뒤 <strong class="text-[#c4f82a]">선택 완료</strong>를 누르세요.`,
-        countriesHint: "233개국 · 지도를 밀어 조준",
+        countriesHint: "233개국 · 터치해서 선택",
         dragToAim: "🎯 지도를 밀어 조준",
         oceanAim: "🌊 바다 — 육지 위로 밀어주세요",
         targetLocked: "조준된 국가",
@@ -1238,22 +1274,22 @@
         id: "fishchips", setTag: "SET #02", targetCid: "620", trapCid: "826", isPlotTwist: true,
         bg: "linear-gradient(135deg, #0c2340 0%, #0284c7 55%, #38bdf8 100%)",
         i18n: {
-          en: { cat: "STREET FOOD · 88% MISS", ct: "FISH & CHIPS", cs: "Crispy Battered Fried Fish", trapLbl: "United Kingdom · 75.8%", note: "75.8% guessed UK · 87.6% missed overall (Radical Storage survey)", q: "Round 5 Final Boss: Golden batter-fried fish fillets! Before 'Fish & Chips' became a street-food icon, migrants brought this battered fried-fish recipe from which homeland?", t: "Portugal · 'Peixe Frito' Roots", b: "⚠️ Crowd Trap! 75.8% pick the UK, yet battered fried fish was brought to London by Sephardic immigrants fleeing Portugal." },
-          ko: { cat: "길거리 음식 · 오답률 88%", ct: "피시 앤 칩스", cs: "바삭한 흰살 생선 튀김", trapLbl: "영국 · 75.8%", note: "75.8%가 영국 선택 · 전체 오답률 87.6%", q: "5라운드 최종 보스: 바삭한 튀김옷을 입힌 생선튀김('피시 앤 칩스'의 원조 조리법)! 17세기 이 생선튀김 비법이 전해지기 전, 원래 이 조리법이 시작된 나라는?", t: "포르투갈 · '페이시 프리투' 기원", b: "⚠️ 대표 함정! 75.8%가 영국을 찍고 틀렸지만, 생선 튀김 문화는 포르투갈계 유대인 이민자들이 영국에 전파했습니다." },
-          ja: { cat: "街グルメの罠 · 誤答88%", ct: "フィッシュ＆チップス", cs: "衣付き白身魚フライ", trapLbl: "イギリス · 75.8%", note: "75.8%が英国と誤答（全体誤答率87.6%）", q: "最終ボス：衣をつけてカリッと揚げた白身魚（「フィッシュ＆チップス」の原点）！17世紀にこの魚の衣揚げレシピを伝えた人々の母国はどこ？", t: "ポルトガル · 「ペイシェ・フリート」", b: "⚠️ 75.8%がイギリスを選びますが、揚げ魚のルーツはポルトガルからの移民が伝えた料理にあります。" },
-          zh: { cat: "街头美食陷阱 · 88%答错", ct: "炸鱼薯条", cs: "酥脆挂糊炸白鱼", trapLbl: "英国 · 75.8%", note: "75.8%误选英国 · 总错误率87.6%", q: "第5题终极Boss：裹面糊炸至金黄酥脆的炸鱼排（“炸鱼薯条”的烹调源头）！17世纪这项裹浆炸鱼技艺最早是由哪个国家的移民带出去的？", t: "葡萄牙 · Peixe Frito 起源", b: "⚠️ 75.8%的人误选英国，其实裹面糊炸鱼的传统是由来自葡萄牙的犹太移民带入伦敦的。" },
-          es: { cat: "TRAMPA · 88% FALLA", ct: "FISH & CHIPS", cs: "Pescado blanco rebozado", trapLbl: "Reino Unido · 75,8%", note: "75,8% eligió Reino Unido · 87,6% falló", q: "Ronda Final: ¡Filetes de pescado rebozados y fritos! Antes de popularizarse el 'Fish & Chips', ¿de qué país trajeron originalmente esta receta en el siglo XVII?", t: "Portugal · Raíces del 'Peixe Frito'", b: "⚠️ El 75,8% elige Reino Unido, pero la técnica del pescado frito llegó desde Portugal." }
+          en: { cat: "STREET FOOD · 88% MISS", ct: "FISH & CHIPS", cs: "Crispy Battered Fried Fish", trapLbl: "United Kingdom · 75.8%", note: "75.8% guessed UK · 87.6% missed overall (Radical Storage survey)", q: "Golden batter-fried fish fillets! Before 'Fish & Chips' became a street-food icon, migrants brought this battered fried-fish recipe from which homeland?", t: "Portugal · 'Peixe Frito' Roots", b: "⚠️ Crowd Trap! 75.8% pick the UK, yet battered fried fish was brought to London by Sephardic immigrants fleeing Portugal." },
+          ko: { cat: "길거리 음식 · 오답률 88%", ct: "피시 앤 칩스", cs: "바삭한 흰살 생선 튀김", trapLbl: "영국 · 75.8%", note: "75.8%가 영국 선택 · 전체 오답률 87.6%", q: "바삭한 튀김옷을 입힌 생선튀김('피시 앤 칩스'의 원조 조리법)! 17세기 이 생선튀김 비법이 전해지기 전, 원래 이 조리법이 시작된 나라는?", t: "포르투갈 · '페이시 프리투' 기원", b: "⚠️ 대표 함정! 75.8%가 영국을 찍고 틀렸지만, 생선 튀김 문화는 포르투갈계 유대인 이민자들이 영국에 전파했습니다." },
+          ja: { cat: "街グルメの罠 · 誤答88%", ct: "フィッシュ＆チップス", cs: "衣付き白身魚フライ", trapLbl: "イギリス · 75.8%", note: "75.8%が英国と誤答（全体誤答率87.6%）", q: "衣をつけてカリッと揚げた白身魚（「フィッシュ＆チップス」の原点）！17世紀にこの魚の衣揚げレシピを伝えた人々の母国はどこ？", t: "ポルトガル · 「ペイシェ・フリート」", b: "⚠️ 75.8%がイギリスを選びますが、揚げ魚のルーツはポルトガルからの移民が伝えた料理にあります。" },
+          zh: { cat: "街头美食陷阱 · 88%答错", ct: "炸鱼薯条", cs: "酥脆挂糊炸白鱼", trapLbl: "英国 · 75.8%", note: "75.8%误选英国 · 总错误率87.6%", q: "裹面糊炸至金黄酥脆的炸鱼排（“炸鱼薯条”的烹调源头）！17世纪这项裹浆炸鱼技艺最早是由哪个国家的移民带出去的？", t: "葡萄牙 · Peixe Frito 起源", b: "⚠️ 75.8%的人误选英国，其实裹面糊炸鱼的传统是由来自葡萄牙的犹太移民带入伦敦的。" },
+          es: { cat: "TRAMPA · 88% FALLA", ct: "FISH & CHIPS", cs: "Pescado blanco rebozado", trapLbl: "Reino Unido · 75,8%", note: "75,8% eligió Reino Unido · 87,6% falló", q: "¡Filetes de pescado rebozados y fritos! Antes de popularizarse el 'Fish & Chips', ¿de qué país trajeron originalmente esta receta en el siglo XVII?", t: "Portugal · Raíces del 'Peixe Frito'", b: "⚠️ El 75,8% elige Reino Unido, pero la técnica del pescado frito llegó desde Portugal." }
         }
       },
       {
         id: "hawaiian", setTag: "SET #02", targetCid: "124", trapCid: "840", isPlotTwist: true,
         bg: "linear-gradient(135deg, #713f12 0%, #eab308 50%, #10b981 100%)",
         i18n: {
-          en: { cat: "ROUND 5 BOSS · PIZZA", ct: "HAWAIIAN PIZZA", cs: "Final Boss · Ham & Pineapple", trapLbl: "United States", note: "Created in 1962 in Ontario — named after a canned pineapple brand!", q: "Round 5 Final Boss: Pineapple and ham on pizza sparked the internet's fiercest food debate. In 1962, Sam Panopoulos invented 'Hawaiian Pizza' in which country?", t: "Canada (Ontario, 1962) · Sam Panopoulos", b: "⚠️ Plot Twist! Not Hawaii (USA) and not Italy — Sam Panopoulos invented it in Chatham, Ontario, Canada, naming it after the brand on his pineapple tin!" },
-          ko: { cat: "5라운드 보스 · 피자 논쟁", ct: "하와이안 피자", cs: "파인애플 피자의 진짜 고향", trapLbl: "미국", note: "1962년 온타리오주 식당에서 파인애플 통조림 상표명을 따서 작명!", q: "5라운드 최종 보스: 파인애플 토핑 논쟁의 주인공 '하와이안 피자'! 1962년 식당 주인 샘 파노풀로스가 이 메뉴를 처음 발명한 나라는?", t: "캐나다 (온타리오, 1962)", b: "⚠️ 상식 반전! 미국 하와이도 이탈리아도 아닌 캐나다 온타리오주 식당에서 탄생했으며, 쓰던 파인애플 통조림 브랜드 이름이 'Hawaiian'이었습니다!" },
-          ja: { cat: "最終ボス · ピザ論争", ct: "ハワイアンピザ", cs: "ハム＆パイナップルピザ", trapLbl: "アメリカ", note: "1962年オンタリオ州で誕生（缶詰ブランド名が由来）", q: "最終ボス：パイナップル乗せ論争で有名な「ハワイアンピザ」。1962年にサム・パノプロスが考案した国はどこ？", t: "カナダ（オンタリオ州、1962年）", b: "⚠️ ハワイ（米国）でもイタリアでもなくカナダ発祥！使ったパイン缶の商品名「Hawaiian」が名前の由来です。" },
-          zh: { cat: "终极反转 · 披萨之争", ct: "夏威夷披萨", cs: "火腿菠萝披萨的真正诞生地", trapLbl: "美国", note: "1962年诞生于安大略省，名字取自菠萝罐头商标！", q: "第5题终极Boss：引发全网菠萝披萨大战的“夏威夷披萨”，1962年由餐厅老板 Sam Panopoulos 在哪个国家发明？", t: "加拿大（安大略省，1962）", b: "⚠️ 既不是美国夏威夷也不是意大利！它诞生于加拿大，只是因为当时用的菠萝罐头牌子叫 Hawaiian。" },
-          es: { cat: "JEFE FINAL · PIZZA", ct: "PIZZA HAWAIANA", cs: "Jamón y piña · Debate eterno", trapLbl: "Estados Unidos", note: "Creada en Ontario en 1962 por la marca de la lata de piña", q: "Ronda Final: Piña y jamón sobre pizza. En 1962, Sam Panopoulos inventó la 'Pizza Hawaiana' ¿en qué país?", t: "Canadá (Ontario, 1962)", b: "⚠️ ¡Ni Hawái (EE. UU.) ni Italia! Nació en Canadá y tomó el nombre de la marca de piña enlatada que usaban." }
+          en: { cat: "ROUND 5 BOSS · PIZZA", ct: "HAWAIIAN PIZZA", cs: "Final Boss · Ham & Pineapple", trapLbl: "United States", note: "Created in 1962 in Ontario — named after a canned pineapple brand!", q: "Pineapple and ham on pizza sparked the internet's fiercest food debate. In 1962, Sam Panopoulos invented 'Hawaiian Pizza' in which country?", t: "Canada (Ontario, 1962) · Sam Panopoulos", b: "⚠️ Plot Twist! Not Hawaii (USA) and not Italy — Sam Panopoulos invented it in Chatham, Ontario, Canada, naming it after the brand on his pineapple tin!" },
+          ko: { cat: "5라운드 보스 · 피자 논쟁", ct: "하와이안 피자", cs: "파인애플 피자의 진짜 고향", trapLbl: "미국", note: "1962년 온타리오주 식당에서 파인애플 통조림 상표명을 따서 작명!", q: "파인애플 토핑 논쟁의 주인공 '하와이안 피자'! 1962년 식당 주인 샘 파노풀로스가 이 메뉴를 처음 발명한 나라는?", t: "캐나다 (온타리오, 1962)", b: "⚠️ 상식 반전! 미국 하와이도 이탈리아도 아닌 캐나다 온타리오주 식당에서 탄생했으며, 쓰던 파인애플 통조림 브랜드 이름이 'Hawaiian'이었습니다!" },
+          ja: { cat: "最終ボス · ピザ論争", ct: "ハワイアンピザ", cs: "ハム＆パイナップルピザ", trapLbl: "アメリカ", note: "1962年オンタリオ州で誕生（缶詰ブランド名が由来）", q: "パイナップル乗せ論争で有名な「ハワイアンピザ」。1962年にサム・パノプロスが考案した国はどこ？", t: "カナダ（オンタリオ州、1962年）", b: "⚠️ ハワイ（米国）でもイタリアでもなくカナダ発祥！使ったパイン缶の商品名「Hawaiian」が名前の由来です。" },
+          zh: { cat: "终极反转 · 披萨之争", ct: "夏威夷披萨", cs: "火腿菠萝披萨的真正诞生地", trapLbl: "美国", note: "1962年诞生于安大略省，名字取自菠萝罐头商标！", q: "引发全网菠萝披萨大战的“夏威夷披萨”，1962年由餐厅老板 Sam Panopoulos 在哪个国家发明？", t: "加拿大（安大略省，1962）", b: "⚠️ 既不是美国夏威夷也不是意大利！它诞生于加拿大，只是因为当时用的菠萝罐头牌子叫 Hawaiian。" },
+          es: { cat: "JEFE FINAL · PIZZA", ct: "PIZZA HAWAIANA", cs: "Jamón y piña · Debate eterno", trapLbl: "Estados Unidos", note: "Creada en Ontario en 1962 por la marca de la lata de piña", q: "Piña y jamón sobre pizza. En 1962, Sam Panopoulos inventó la 'Pizza Hawaiana' ¿en qué país?", t: "Canadá (Ontario, 1962)", b: "⚠️ ¡Ni Hawái (EE. UU.) ni Italia! Nació en Canadá y tomó el nombre de la marca de piña enlatada que usaban." }
         }
       },
 
@@ -1273,11 +1309,11 @@
         id: "meatballs", setTag: "SET #03", targetCid: "792", trapCid: "752", isPlotTwist: true,
         bg: "linear-gradient(135deg, #4c0519 0%, #be123c 55%, #fb7185 100%)",
         i18n: {
-          en: { cat: "FOOD TRAP · 79% MISS", ct: "SWEDISH MEATBALLS", cs: "Furniture-Store Icon", trapLbl: "Sweden · 64.9%", note: "64.9% guessed Sweden · 78.6% missed overall (Radical Storage survey)", q: "Round 5 Final Boss: Bite-sized spiced meatballs served as a national comfort dish — in the early 1700s, King Charles XII brought the original recipe back home from which country?", t: "Turkey · Ottoman 'Köfte' Recipe", b: "⚠️ Crowd Trap! 64.9% pick Sweden, yet Swedish meatballs trace back to Turkish 'köfte' recipes brought back by King Charles XII." },
-          ko: { cat: "푸드 함정 · 오답률 79%", ct: "스웨덴 미트볼", cs: "가구점 푸드코트의 전설", trapLbl: "스웨덴 · 64.9%", note: "64.9%가 스웨덴 선택 · 전체 오답률 78.6%", q: "5라운드 최종 보스: 가구 매장에서도 유명한 '스웨덴 미트볼'! 사실 1700년대 초 스웨덴 국왕 카를 12세가 수년간 머물다 귀국하며 원래 레시피를 가져온 나라는 어디일까요?", t: "튀르키예 · 오스만 '쾨프테' 유래", b: "⚠️ 함정 주의! 64.9%가 스웨덴에 낚였지만, 스웨덴 공식 계정도 튀르키예 '쾨프테'가 원조임을 인정해 화제가 됐습니다." },
-          ja: { cat: "グルメの罠 · 誤答79%", ct: "スウェーデンミートボール", cs: "北欧家具店カフェの定番", trapLbl: "スウェーデン · 64.9%", note: "64.9%がスウェーデンと誤答（全体誤答率78.6%）", q: "最終ボス：世界中で有名な「スウェーデン・ミートボール」！実は18世紀初頭、国王カール12世が滞在先からレシピを持ち帰った元の国はどこ？", t: "トルコ · 「キョフテ」がルーツ", b: "⚠️ 64.9%がスウェーデンを選びますが、実はトルコの「キョフテ」が王の帰国とともに伝わった料理です。" },
-          zh: { cat: "美食陷阱 · 79%答错", ct: "瑞典肉丸", cs: "家居卖场餐厅招牌菜", trapLbl: "瑞典 · 64.9%", note: "64.9%误选瑞典 · 总错误率78.6%", q: "第5题终极Boss：风靡全球家居卖场的“瑞典肉丸”！其实18世纪初瑞典国王卡尔十二世是从哪个国家带回了这道肉丸的原始配方？", t: "土耳其 · 奥斯曼肉丸 Köfte", b: "⚠️ 64.9%的人误选瑞典，连瑞典官方账号都曾亲自科普它源自土耳其烤肉丸（Köfte）。" },
-          es: { cat: "TRAMPA · 79% FALLA", ct: "ALBÓNDIGAS SUECAS", cs: "Clásico de tienda de muebles", trapLbl: "Suecia · 64,9%", note: "64,9% eligió Suecia · 78,6% falló", q: "Ronda Final: Las famosas 'albóndigas suecas': a principios del siglo XVIII, ¿de qué país trajo realmente la receta original el rey Carlos XII?", t: "Turquía · Receta de 'Köfte'", b: "⚠️ El 64,9% elige Suecia, pero provienen del 'köfte' turco llevado al norte por el rey Carlos XII." }
+          en: { cat: "FOOD TRAP · 79% MISS", ct: "SWEDISH MEATBALLS", cs: "Furniture-Store Icon", trapLbl: "Sweden · 64.9%", note: "64.9% guessed Sweden · 78.6% missed overall (Radical Storage survey)", q: "Bite-sized spiced meatballs served as a national comfort dish — in the early 1700s, King Charles XII brought the original recipe back home from which country?", t: "Turkey · Ottoman 'Köfte' Recipe", b: "⚠️ Crowd Trap! 64.9% pick Sweden, yet Swedish meatballs trace back to Turkish 'köfte' recipes brought back by King Charles XII." },
+          ko: { cat: "푸드 함정 · 오답률 79%", ct: "스웨덴 미트볼", cs: "가구점 푸드코트의 전설", trapLbl: "스웨덴 · 64.9%", note: "64.9%가 스웨덴 선택 · 전체 오답률 78.6%", q: "가구 매장에서도 유명한 '스웨덴 미트볼'! 사실 1700년대 초 스웨덴 국왕 카를 12세가 수년간 머물다 귀국하며 원래 레시피를 가져온 나라는 어디일까요?", t: "튀르키예 · 오스만 '쾨프테' 유래", b: "⚠️ 함정 주의! 64.9%가 스웨덴에 낚였지만, 스웨덴 공식 계정도 튀르키예 '쾨프테'가 원조임을 인정해 화제가 됐습니다." },
+          ja: { cat: "グルメの罠 · 誤答79%", ct: "スウェーデンミートボール", cs: "北欧家具店カフェの定番", trapLbl: "スウェーデン · 64.9%", note: "64.9%がスウェーデンと誤答（全体誤答率78.6%）", q: "世界中で有名な「スウェーデン・ミートボール」！実は18世紀初頭、国王カール12世が滞在先からレシピを持ち帰った元の国はどこ？", t: "トルコ · 「キョフテ」がルーツ", b: "⚠️ 64.9%がスウェーデンを選びますが、実はトルコの「キョフテ」が王の帰国とともに伝わった料理です。" },
+          zh: { cat: "美食陷阱 · 79%答错", ct: "瑞典肉丸", cs: "家居卖场餐厅招牌菜", trapLbl: "瑞典 · 64.9%", note: "64.9%误选瑞典 · 总错误率78.6%", q: "风靡全球家居卖场的“瑞典肉丸”！其实18世纪初瑞典国王卡尔十二世是从哪个国家带回了这道肉丸的原始配方？", t: "土耳其 · 奥斯曼肉丸 Köfte", b: "⚠️ 64.9%的人误选瑞典，连瑞典官方账号都曾亲自科普它源自土耳其烤肉丸（Köfte）。" },
+          es: { cat: "TRAMPA · 79% FALLA", ct: "ALBÓNDIGAS SUECAS", cs: "Clásico de tienda de muebles", trapLbl: "Suecia · 64,9%", note: "64,9% eligió Suecia · 78,6% falló", q: "Las famosas 'albóndigas suecas': a principios del siglo XVIII, ¿de qué país trajo realmente la receta original el rey Carlos XII?", t: "Turquía · Receta de 'Köfte'", b: "⚠️ El 64,9% elige Suecia, pero provienen del 'köfte' turco llevado al norte por el rey Carlos XII." }
         }
       },
       {
@@ -1421,33 +1457,33 @@
         id: "pyramids", setTag: "DAILY #01", targetCid: "729", trapCid: "818", isPlotTwist: true,
         bg: "linear-gradient(135deg, #451a03 0%, #d97706 52%, #fde047 100%)",
         i18n: {
-          en: { cat: "ROUND 5 MAP ILLUSION", ct: "MOST PYRAMIDS ON EARTH", cs: "Over 200 Ancient Royal Pyramids!", trapLbl: "Egypt", note: "200-255 Nubian Kushite pyramids vs. Egypt's ~118-138", q: "Round 5 Final Boss: With over 200 ancient royal pyramids still standing across its desert sands, which country officially holds the MOST pyramids on Earth?", t: "Sudan · 200+ Nubian Pyramids of Kush", b: "⚠️ Ultimate Geography Trap! Sudan's ancient Kingdom of Kush built 200 to 255 steep-sided pyramids at Meroë, Nuri, and El-Kurru — nearly double Egypt's count." },
-          ko: { cat: "5라운드 지도 반전", ct: "세계 피라미드 최다 보유국", cs: "이집트의 약 2배! 200기 이상의 피라미드", trapLbl: "이집트", note: "누비아 쿠시 왕국 피라미드 200~255기 vs 이집트 약 118~138기", q: "5라운드 최종 보스: 사막 위에 현존하는 고대 왕실 피라미드만 200기 이상! 전 세계에서 고대 피라미드 개수가 '가장 많은' 세계 1위 나라는 어디일까요?", t: "수단 · 메로에 누비아 피라미드군 (200기+)", b: "⚠️ 소름 돋는 상식 반전! 이집트(약 118~138기)보다 남쪽 이웃 나라 수단의 고대 쿠시 왕국이 세운 뾰족한 누비아 피라미드가 200~255기로 세계 1위입니다." },
-          ja: { cat: "最終ボス地理トリック", ct: "世界一ピラミッドが多い国", cs: "エジプトの約2倍・200基以上が現存！", trapLbl: "エジプト", note: "古代クシュ王国のヌビア・ピラミッド200〜255基 vs エジプト約118〜138基", q: "最終ボス：砂漠に現存する古代ピラミッドはなんと200基以上！地球上で最も多くの古代ピラミッドが残っている世界1位の国はどこ？", t: "スーダン · メロエのヌビア・ピラミッド群", b: "⚠️ 地理最大の罠！エジプトの南隣スーダンには古代クシュ王国の急勾配ピラミッドが200基以上あり、数ではエジプトの約2倍です。" },
-          zh: { cat: "第5题地理终极反转", ct: "全球金字塔数量最多的国家", cs: "拥有200多座古金字塔，数量接近埃及两倍", trapLbl: "埃及", note: "古库什王国努比亚金字塔达200-255座，远超埃及的118-138座", q: "第5题终极Boss：沙漠中至今屹立着200多座古代王室金字塔！地球上现存古金字塔数量排名世界第一的是哪个国家？", t: "苏丹 · 麦罗埃努比亚金字塔群（200+座）", b: "⚠️ 颠覆直觉！埃及南边的苏丹（古库什王国）在麦罗埃等地建有200至255座陡峭金字塔，数量几乎是埃及的两倍。" },
-          es: { cat: "JEFE FINAL GEOGRAFÍA", ct: "EL PAÍS CON MÁS PIRÁMIDES", cs: "¡Más de 200 pirámides antiguas!", trapLbl: "Egipto", note: "200-255 pirámides nubias de Kush frente a ~118-138 en Egipto", q: "Ronda Final: Con más de 200 pirámides reales antiguas aún en pie en el desierto, ¿qué país tiene oficialmente MÁS pirámides en toda la Tierra?", t: "Sudán · Más de 200 Pirámides Nubias", b: "⚠️ ¡Trampa épica! El antiguo Reino de Kush en Sudán construyó entre 200 y 255 pirámides en Meroe, casi el doble que Egipto." }
+          en: { cat: "ROUND 5 MAP ILLUSION", ct: "MOST PYRAMIDS ON EARTH", cs: "Over 200 Ancient Royal Pyramids!", trapLbl: "Egypt", note: "200-255 Nubian Kushite pyramids vs. Egypt's ~118-138", q: "With over 200 ancient royal pyramids still standing across its desert sands, which country officially holds the MOST pyramids on Earth?", t: "Sudan · 200+ Nubian Pyramids of Kush", b: "⚠️ Ultimate Geography Trap! Sudan's ancient Kingdom of Kush built 200 to 255 steep-sided pyramids at Meroë, Nuri, and El-Kurru — nearly double Egypt's count." },
+          ko: { cat: "5라운드 지도 반전", ct: "세계 피라미드 최다 보유국", cs: "이집트의 약 2배! 200기 이상의 피라미드", trapLbl: "이집트", note: "누비아 쿠시 왕국 피라미드 200~255기 vs 이집트 약 118~138기", q: "사막 위에 현존하는 고대 왕실 피라미드만 200기 이상! 전 세계에서 고대 피라미드 개수가 '가장 많은' 세계 1위 나라는 어디일까요?", t: "수단 · 메로에 누비아 피라미드군 (200기+)", b: "⚠️ 소름 돋는 상식 반전! 이집트(약 118~138기)보다 남쪽 이웃 나라 수단의 고대 쿠시 왕국이 세운 뾰족한 누비아 피라미드가 200~255기로 세계 1위입니다." },
+          ja: { cat: "最終ボス地理トリック", ct: "世界一ピラミッドが多い国", cs: "エジプトの約2倍・200基以上が現存！", trapLbl: "エジプト", note: "古代クシュ王国のヌビア・ピラミッド200〜255基 vs エジプト約118〜138基", q: "砂漠に現存する古代ピラミッドはなんと200基以上！地球上で最も多くの古代ピラミッドが残っている世界1位の国はどこ？", t: "スーダン · メロエのヌビア・ピラミッド群", b: "⚠️ 地理最大の罠！エジプトの南隣スーダンには古代クシュ王国の急勾配ピラミッドが200基以上あり、数ではエジプトの約2倍です。" },
+          zh: { cat: "第5题地理终极反转", ct: "全球金字塔数量最多的国家", cs: "拥有200多座古金字塔，数量接近埃及两倍", trapLbl: "埃及", note: "古库什王国努比亚金字塔达200-255座，远超埃及的118-138座", q: "沙漠中至今屹立着200多座古代王室金字塔！地球上现存古金字塔数量排名世界第一的是哪个国家？", t: "苏丹 · 麦罗埃努比亚金字塔群（200+座）", b: "⚠️ 颠覆直觉！埃及南边的苏丹（古库什王国）在麦罗埃等地建有200至255座陡峭金字塔，数量几乎是埃及的两倍。" },
+          es: { cat: "JEFE FINAL GEOGRAFÍA", ct: "EL PAÍS CON MÁS PIRÁMIDES", cs: "¡Más de 200 pirámides antiguas!", trapLbl: "Egipto", note: "200-255 pirámides nubias de Kush frente a ~118-138 en Egipto", q: "Con más de 200 pirámides reales antiguas aún en pie en el desierto, ¿qué país tiene oficialmente MÁS pirámides en toda la Tierra?", t: "Sudán · Más de 200 Pirámides Nubias", b: "⚠️ ¡Trampa épica! El antiguo Reino de Kush en Sudán construyó entre 200 y 255 pirámides en Meroe, casi el doble que Egipto." }
         }
       },
       {
         id: "franceborder", setTag: "DAILY #03", targetCid: "076", trapCid: "724", isPlotTwist: true,
         bg: "linear-gradient(135deg, #14532d 0%, #15803d 48%, #1d4ed8 100%)",
         i18n: {
-          en: { cat: "ROUND 5 MAP ILLUSION", ct: "FRANCE'S LONGEST BORDER", cs: "730 km Land Border — Not in Europe!", trapLbl: "Spain", note: "730 km via French Guiana vs. Spain (623 km) & Germany (418 km)", q: "Round 5 Final Boss: Stretching 730 km from end to end, which country officially shares France's LONGEST land border?", t: "Brazil · 730 km Amazon Border (French Guiana)", b: "⚠️ Mind-Bending Map Fact! Because French Guiana is an integral department of France, France's longest land border runs 730 km through the Amazon with Brazil." },
-          ko: { cat: "5라운드 지도 반전", ct: "프랑스와 국경이 가장 긴 나라", cs: "유럽이 아니다?! 730km 육지 국경", trapLbl: "스페인", note: "프랑스령 기아나-브라질 국경 730km > 스페인(623km)·독일(418km)", q: "5라운드 최종 보스: 국경 길이만 730km! 공식 영토 기준으로 프랑스와 맞닿은 육지 국경선이 '가장 긴' 1위 나라는 어디일까요?", t: "브라질 · 아마존 730km 국경 (프랑스령 기아나)", b: "⚠️ 뇌 정지 지도 퀴즈! 남미의 '프랑스령 기아나'가 프랑스 본토와 똑같은 정식 행정구역이라, 프랑스와 국경이 가장 긴 나라는 730km를 맞댄 브라질입니다." },
-          ja: { cat: "最終ボス地図トリック", ct: "フランスと国境が最長の国", cs: "ヨーロッパではない？！730kmの陸地国境", trapLbl: "スペイン", note: "仏領ギアナ経由の730km ＞ スペイン（623km）・ドイツ（418km）", q: "最終ボス：その長さは730km！正式な領土を基準にしたとき、フランスと最も長い「陸上の国境線」を接している世界1位の隣国はどこ？", t: "ブラジル · 仏領ギアナとの730km国境", b: "⚠️ 地図の盲点！南米の仏領ギアナはフランスの正式な海外県であるため、フランス最長の隣国はブラジル（730km）です。" },
-          zh: { cat: "第5题地图脑洞", ct: "与法国陆地边界最长的国家", cs: "不在欧洲！长达 730 公里的陆地国界", trapLbl: "西班牙", note: "法属圭亚那与巴西交界730公里，超过法西边界(623公里)", q: "第5题终极Boss：全长730公里！按正式领土计算，与法国拥有最长陆地边界线的第一邻国是谁？", t: "巴西 · 亚马孙 730 公里边界（法属圭亚那）", b: "⚠️ 地理冷知识天花板！因为南美洲的法属圭亚那是法国正式海外省，法国最长的陆地邻国其实是巴西（730公里）。" },
-          es: { cat: "JEFE FINAL MAPA", ct: "LA FRONTERA MÁS LARGA DE FRANCIA", cs: "¡730 km y NO está en Europa!", trapLbl: "España", note: "730 km vía Guayana Francesa frente a 623 km con España", q: "Ronda Final: Con 730 km de longitud, ¿qué país comparte oficialmente la frontera terrestre MÁS LARGA con Francia?", t: "Brasil · 730 km por la Guayana Francesa", b: "⚠️ ¡Sorpresa geográfica! Como la Guayana Francesa es departamento integral de Francia, su mayor frontera terrestre es con Brasil." }
+          en: { cat: "ROUND 5 MAP ILLUSION", ct: "FRANCE'S LONGEST BORDER", cs: "730 km Land Border — Not in Europe!", trapLbl: "Spain", note: "730 km via French Guiana vs. Spain (623 km) & Germany (418 km)", q: "Stretching 730 km from end to end, which country officially shares France's LONGEST land border?", t: "Brazil · 730 km Amazon Border (French Guiana)", b: "⚠️ Mind-Bending Map Fact! Because French Guiana is an integral department of France, France's longest land border runs 730 km through the Amazon with Brazil." },
+          ko: { cat: "5라운드 지도 반전", ct: "프랑스와 국경이 가장 긴 나라", cs: "유럽이 아니다?! 730km 육지 국경", trapLbl: "스페인", note: "프랑스령 기아나-브라질 국경 730km > 스페인(623km)·독일(418km)", q: "국경 길이만 730km! 공식 영토 기준으로 프랑스와 맞닿은 육지 국경선이 '가장 긴' 1위 나라는 어디일까요?", t: "브라질 · 아마존 730km 국경 (프랑스령 기아나)", b: "⚠️ 뇌 정지 지도 퀴즈! 남미의 '프랑스령 기아나'가 프랑스 본토와 똑같은 정식 행정구역이라, 프랑스와 국경이 가장 긴 나라는 730km를 맞댄 브라질입니다." },
+          ja: { cat: "最終ボス地図トリック", ct: "フランスと国境が最長の国", cs: "ヨーロッパではない？！730kmの陸地国境", trapLbl: "スペイン", note: "仏領ギアナ経由の730km ＞ スペイン（623km）・ドイツ（418km）", q: "その長さは730km！正式な領土を基準にしたとき、フランスと最も長い「陸上の国境線」を接している世界1位の隣国はどこ？", t: "ブラジル · 仏領ギアナとの730km国境", b: "⚠️ 地図の盲点！南米の仏領ギアナはフランスの正式な海外県であるため、フランス最長の隣国はブラジル（730km）です。" },
+          zh: { cat: "第5题地图脑洞", ct: "与法国陆地边界最长的国家", cs: "不在欧洲！长达 730 公里的陆地国界", trapLbl: "西班牙", note: "法属圭亚那与巴西交界730公里，超过法西边界(623公里)", q: "全长730公里！按正式领土计算，与法国拥有最长陆地边界线的第一邻国是谁？", t: "巴西 · 亚马孙 730 公里边界（法属圭亚那）", b: "⚠️ 地理冷知识天花板！因为南美洲的法属圭亚那是法国正式海外省，法国最长的陆地邻国其实是巴西（730公里）。" },
+          es: { cat: "JEFE FINAL MAPA", ct: "LA FRONTERA MÁS LARGA DE FRANCIA", cs: "¡730 km y NO está en Europa!", trapLbl: "España", note: "730 km vía Guayana Francesa frente a 623 km con España", q: "Con 730 km de longitud, ¿qué país comparte oficialmente la frontera terrestre MÁS LARGA con Francia?", t: "Brasil · 730 km por la Guayana Francesa", b: "⚠️ ¡Sorpresa geográfica! Como la Guayana Francesa es departamento integral de Francia, su mayor frontera terrestre es con Brasil." }
         }
       },
       {
         id: "timezones", setTag: "DAILY #04", targetCid: "250", trapCid: "643", isPlotTwist: true,
         bg: "linear-gradient(135deg, #1e1b4b 0%, #3730a3 52%, #ec4899 100%)",
         i18n: {
-          en: { cat: "ROUND 5 MAP ILLUSION", ct: "MOST TIME ZONES (12)", cs: "12 Standard Time Zones Under One Flag", trapLbl: "Russia", note: "12 standard time zones vs. Russia (11) & United States (11)", q: "Round 5 Final Boss: Spanning 12 standard time zones around the globe, which sovereign country officially holds the MOST time zones on Earth?", t: "France · 12 Time Zones Worldwide", b: "⚠️ Map Illusion! Overseas territories stretching from French Polynesia (UTC−10) to Wallis & Futuna (UTC+12) give France 12 time zones." },
-          ko: { cat: "5라운드 지도 반전", ct: "세계 표준시(Time Zone) 최다 국가", cs: "러시아(11개)·미국(11개)을 이긴 12개 시간대!", trapLbl: "러시아", note: "해외 영토 포함 표준시 12개 보유 (러시아 11개, 미국 11개)", q: "5라운드 최종 보스: 공식 영토 기준 전 세계에서 가장 많은 '12개의 표준 시간대(Time Zone)'를 보유한 단독 세계 1위 나라는 어디일까요?", t: "프랑스 · 전 세계 12개 시간대 보유", b: "⚠️ 러시아에 다 낚이는 문제! 태평양 폴리네시아부터 인도양·카리브해 해외 영토까지 합치면 프랑스가 12개 시간대로 세계 1위입니다." },
-          ja: { cat: "最終ボス地図トリック", ct: "タイムゾーン世界最多の国", cs: "ロシア(11)・アメリカ(11)を超える12時間帯！", trapLbl: "ロシア", note: "海外領土を含め12の標準時を保有（世界1位）", q: "最終ボス：正式な領土を含めて地球上で最多となる「12個の標準タイムゾーン（時間帯）」を持つ世界1位の国はどこ？", t: "フランス · 世界12のタイムゾーン", b: "⚠️ ロシアを選びがちですが、太平洋からカリブ海・インド洋まで海外領土を持つフランスが12時間帯で世界1位です。" },
-          zh: { cat: "第5题地图反转", ct: "跨越最多时区的国家（12个）", cs: "力压俄罗斯（11个）与美国（11个）", trapLbl: "俄罗斯", note: "连同全球海外领地共横跨 12 个标准时区", q: "第5题终极Boss：按正式领土计算，全球唯一横跨“12个标准时区（Time Zones）”的世界第一大国是谁？", t: "法国 · 横跨全球 12 个时区", b: "⚠️ 绝大多数人猜俄罗斯！但算上太平洋法属波利尼西亚到印度洋、加勒比海的海外省领地，法国横跨12个时区居首。" },
-          es: { cat: "JEFE FINAL MAPA", ct: "MÁS ZONAS HORARIAS (12)", cs: "Supera las 11 de Rusia y EE. UU.", trapLbl: "Rusia", note: "12 husos horarios estándar gracias a sus territorios de ultramar", q: "Ronda Final: Abarcando 12 husos horarios estándar alrededor del globo, ¿qué país tiene oficialmente MÁS zonas horarias en el mundo?", t: "Francia · 12 Zonas Horarias", b: "⚠️ ¡Ilusión del mapa! Desde la Polinesia Francesa hasta el Índico y el Caribe, Francia suma 12 zonas horarias." }
+          en: { cat: "ROUND 5 MAP ILLUSION", ct: "MOST TIME ZONES (12)", cs: "12 Standard Time Zones Under One Flag", trapLbl: "Russia", note: "12 standard time zones vs. Russia (11) & United States (11)", q: "Spanning 12 standard time zones around the globe, which sovereign country officially holds the MOST time zones on Earth?", t: "France · 12 Time Zones Worldwide", b: "⚠️ Map Illusion! Overseas territories stretching from French Polynesia (UTC−10) to Wallis & Futuna (UTC+12) give France 12 time zones." },
+          ko: { cat: "5라운드 지도 반전", ct: "세계 표준시(Time Zone) 최다 국가", cs: "러시아(11개)·미국(11개)을 이긴 12개 시간대!", trapLbl: "러시아", note: "해외 영토 포함 표준시 12개 보유 (러시아 11개, 미국 11개)", q: "공식 영토 기준 전 세계에서 가장 많은 '12개의 표준 시간대(Time Zone)'를 보유한 단독 세계 1위 나라는 어디일까요?", t: "프랑스 · 전 세계 12개 시간대 보유", b: "⚠️ 러시아에 다 낚이는 문제! 태평양 폴리네시아부터 인도양·카리브해 해외 영토까지 합치면 프랑스가 12개 시간대로 세계 1위입니다." },
+          ja: { cat: "最終ボス地図トリック", ct: "タイムゾーン世界最多の国", cs: "ロシア(11)・アメリカ(11)を超える12時間帯！", trapLbl: "ロシア", note: "海外領土を含め12の標準時を保有（世界1位）", q: "正式な領土を含めて地球上で最多となる「12個の標準タイムゾーン（時間帯）」を持つ世界1位の国はどこ？", t: "フランス · 世界12のタイムゾーン", b: "⚠️ ロシアを選びがちですが、太平洋からカリブ海・インド洋まで海外領土を持つフランスが12時間帯で世界1位です。" },
+          zh: { cat: "第5题地图反转", ct: "跨越最多时区的国家（12个）", cs: "力压俄罗斯（11个）与美国（11个）", trapLbl: "俄罗斯", note: "连同全球海外领地共横跨 12 个标准时区", q: "按正式领土计算，全球唯一横跨“12个标准时区（Time Zones）”的世界第一大国是谁？", t: "法国 · 横跨全球 12 个时区", b: "⚠️ 绝大多数人猜俄罗斯！但算上太平洋法属波利尼西亚到印度洋、加勒比海的海外省领地，法国横跨12个时区居首。" },
+          es: { cat: "JEFE FINAL MAPA", ct: "MÁS ZONAS HORARIAS (12)", cs: "Supera las 11 de Rusia y EE. UU.", trapLbl: "Rusia", note: "12 husos horarios estándar gracias a sus territorios de ultramar", q: "Abarcando 12 husos horarios estándar alrededor del globo, ¿qué país tiene oficialmente MÁS zonas horarias en el mundo?", t: "Francia · 12 Zonas Horarias", b: "⚠️ ¡Ilusión del mapa! Desde la Polinesia Francesa hasta el Índico y el Caribe, Francia suma 12 zonas horarias." }
         }
       },
       {
@@ -1489,11 +1525,11 @@
         id: "ketchup", setTag: "DAILY #07", targetCid: "156", trapCid: "840", isPlotTwist: true,
         bg: "linear-gradient(135deg, #7f1d1d 0%, #dc2626 52%, #fb923c 100%)",
         i18n: {
-          en: { cat: "ROUND 5 FOOD TWIST", ct: "ORIGINAL 'KETCHUP'", cs: "Zero Tomatoes For Its First 150+ Years!", trapLbl: "United States", note: "17th-century Hokkien fermented fish brine 'ke-tsiap'", q: "Round 5 Final Boss: Today it sits beside fries worldwide — yet in the 1600s, where did the original word and fermented sauce 'ketchup' ('kê-tsiap') actually originate?", t: "China (Fujian) · 'Kê-tsiap' Fish Brine", b: "⚠️ Ultimate Diner Plot Twist! Maritime traders carried Hokkien fermented fish sauce 'kê-tsiap' from southern China to Southeast Asia and Britain long before tomato ketchup." },
-          ko: { cat: "5라운드 음식 반전", ct: "케첩(KETCHUP)의 원조", cs: "처음 150년 동안 토마토가 0%였다?!", trapLbl: "미국", note: "17세기 민난어(푸젠성) 생선 발효 액젓 '케치압(kê-tsiap)'에서 유래", q: "5라운드 최종 보스: 오늘날 전 세계 식탁에 오르는 소스 '케첩(Ketchup)'! 17세기에 이 단어의 어원이자 최초의 원조 발효 소스가 처음 탄생한 나라는?", t: "중국 (푸젠성) · 생선 액젓 '케치압(鮭汁)'", b: "⚠️ 버거집 최대 반전! 영어 'ketchup'의 어원은 17세기 중국 남부 민난어 생선 발효 소스 '케치압'이며, 영국 상인들이 가져간 뒤 나중에 미국에서 토마토로 바뀌었습니다." },
-          ja: { cat: "最終ボス食の罠", ct: "ケチャップの語源と原型", cs: "最初の150年間トマトは一切入っていなかった！", trapLbl: "アメリカ", note: "17世紀の福建語の発酵魚醤「ケーチアップ（鮭汁）」が語源", q: "最終ボス：今や世界中の食卓にある「ケチャップ（Ketchup）」！17世紀にこの言葉の語源となった最初の発酵ソースが生まれた国はどこ？", t: "中国（福建省） · 魚醤「kê-tsiap」", b: "⚠️ 驚きの語源！中国南部の発酵魚醤「ケーチアップ」が船乗りを通じて欧州へ伝わり、後に米国でトマトソースへ変化しました。" },
-          zh: { cat: "第5题饮食大反转", ct: "番茄酱 KETCHUP 的词源鼻祖", cs: "诞生后的前一百多年里完全没有番茄！", trapLbl: "美国", note: "源自17世纪闽南语腌制鱼露“鲑汁（kê-tsiap）”", q: "第5题终极Boss：如今风靡全球餐桌的“Ketchup”酱——早在17世纪，这个英文词的词源及其最早的发酵调味汁原型诞生在哪个国家？", t: "中国（闽南） · “鲑汁（kê-tsiap）”鱼露", b: "⚠️ 逆天词源反转！英文 Ketchup 直接音译自17世纪闽南语发酵鱼汁“kê-tsiap”，经海上贸易传至英国与北美后才演变成番茄酱。" },
-          es: { cat: "JEFE FINAL COMIDA", ct: "EL 'KETCHUP' ORIGINAL", cs: "¡Sin un solo tomate durante más de un siglo!", trapLbl: "Estados Unidos", note: "Salmuera fermentada de pescado hokkien 'ke-tsiap' (siglo XVII)", q: "Ronda Final: Hoy acompaña patatas fritas en todo el planeta, pero en el siglo XVII ¿en qué país nacieron realmente la palabra y la salsa fermentada 'ketchup'?", t: "China (Fujian) · Salsa 'Kê-tsiap'", b: "⚠️ ¡Giro culinario! Comerciantes marítimos llevaron la salsa hokkien 'kê-tsiap' desde el sur de China hasta Europa antes de usar tomates." }
+          en: { cat: "ROUND 5 FOOD TWIST", ct: "ORIGINAL 'KETCHUP'", cs: "Zero Tomatoes For Its First 150+ Years!", trapLbl: "United States", note: "17th-century Hokkien fermented fish brine 'ke-tsiap'", q: "Today it sits beside fries worldwide — yet in the 1600s, where did the original word and fermented sauce 'ketchup' ('kê-tsiap') actually originate?", t: "China (Fujian) · 'Kê-tsiap' Fish Brine", b: "⚠️ Ultimate Diner Plot Twist! Maritime traders carried Hokkien fermented fish sauce 'kê-tsiap' from southern China to Southeast Asia and Britain long before tomato ketchup." },
+          ko: { cat: "5라운드 음식 반전", ct: "케첩(KETCHUP)의 원조", cs: "처음 150년 동안 토마토가 0%였다?!", trapLbl: "미국", note: "17세기 민난어(푸젠성) 생선 발효 액젓 '케치압(kê-tsiap)'에서 유래", q: "오늘날 전 세계 식탁에 오르는 소스 '케첩(Ketchup)'! 17세기에 이 단어의 어원이자 최초의 원조 발효 소스가 처음 탄생한 나라는?", t: "중국 (푸젠성) · 생선 액젓 '케치압(鮭汁)'", b: "⚠️ 버거집 최대 반전! 영어 'ketchup'의 어원은 17세기 중국 남부 민난어 생선 발효 소스 '케치압'이며, 영국 상인들이 가져간 뒤 나중에 미국에서 토마토로 바뀌었습니다." },
+          ja: { cat: "最終ボス食の罠", ct: "ケチャップの語源と原型", cs: "最初の150年間トマトは一切入っていなかった！", trapLbl: "アメリカ", note: "17世紀の福建語の発酵魚醤「ケーチアップ（鮭汁）」が語源", q: "今や世界中の食卓にある「ケチャップ（Ketchup）」！17世紀にこの言葉の語源となった最初の発酵ソースが生まれた国はどこ？", t: "中国（福建省） · 魚醤「kê-tsiap」", b: "⚠️ 驚きの語源！中国南部の発酵魚醤「ケーチアップ」が船乗りを通じて欧州へ伝わり、後に米国でトマトソースへ変化しました。" },
+          zh: { cat: "第5题饮食大反转", ct: "番茄酱 KETCHUP 的词源鼻祖", cs: "诞生后的前一百多年里完全没有番茄！", trapLbl: "美国", note: "源自17世纪闽南语腌制鱼露“鲑汁（kê-tsiap）”", q: "如今风靡全球餐桌的“Ketchup”酱——早在17世纪，这个英文词的词源及其最早的发酵调味汁原型诞生在哪个国家？", t: "中国（闽南） · “鲑汁（kê-tsiap）”鱼露", b: "⚠️ 逆天词源反转！英文 Ketchup 直接音译自17世纪闽南语发酵鱼汁“kê-tsiap”，经海上贸易传至英国与北美后才演变成番茄酱。" },
+          es: { cat: "JEFE FINAL COMIDA", ct: "EL 'KETCHUP' ORIGINAL", cs: "¡Sin un solo tomate durante más de un siglo!", trapLbl: "Estados Unidos", note: "Salmuera fermentada de pescado hokkien 'ke-tsiap' (siglo XVII)", q: "Hoy acompaña patatas fritas en todo el planeta, pero en el siglo XVII ¿en qué país nacieron realmente la palabra y la salsa fermentada 'ketchup'?", t: "China (Fujian) · Salsa 'Kê-tsiap'", b: "⚠️ ¡Giro culinario! Comerciantes marítimos llevaron la salsa hokkien 'kê-tsiap' desde el sur de China hasta Europa antes de usar tomates." }
         }
       },
       {
@@ -1547,13 +1583,13 @@
 
     // 7 Curated Balanced 5-Round Daily Decks (mixing Food/Tech + Wild Laws + Movies + Map Illusions + Round 5 Final Boss!)
     const DAILY_DECK_IDS = [
-      ["boba", "gumban", "hobbiton", "croissant", "pyramids"],
-      ["emoji", "guineapig", "tatooine", "hawaiian", "ballpoint"],
-      ["haribo", "kingslanding", "wifi", "caesar", "franceborder"],
-      ["lego", "petra", "bluetooth", "tikka", "timezones"],
-      ["salmonsushi", "halloween", "incastone", "fortune", "fishchips"],
-      ["coffee", "orangecarrot", "snakesladders", "chupachups", "meatballs"],
-      ["sauna", "badgir", "jikji", "rubik", "ketchup"]
+      ["boba", "croissant", "hawaiian", "fortune", "salmonsushi"],
+      ["emoji", "halloween", "lego", "caesar", "tikka"],
+      ["haribo", "wifi", "chupachups", "rubik", "fishchips"],
+      ["coffee", "guineapig", "orangecarrot", "ballpoint", "meatballs"],
+      ["sauna", "gumban", "bluetooth", "snakesladders", "ketchup"],
+      ["hobbiton", "jikji", "kingslanding", "franceborder", "timezones"],
+      ["tatooine", "petra", "incastone", "badgir", "pyramids"]
     ];
 
     function getTodayDailySpec() {
@@ -1947,20 +1983,7 @@
 
     function setSelectedCountry(country, playTick) {
       if (state.roundLocked) return;
-      if (country && !state.duel && typeof loadAtlasMap === "function") {
-        const am = loadAtlasMap();
-        if (am && am[country.cid]) {
-          const msg = {
-            en: "Already cleared in your Atlas!",
-            ko: "이미 도감에 기록된 나라예요!",
-            ja: "すでにアトラスに記録済みの国です！",
-            zh: "该国家已在图鉴中完成！",
-            es: "¡Este país ya está en tu Atlas!"
-          };
-          showToastMsg("🔒 " + (msg[state.lang] || msg.en));
-          return;
-        }
-      }
+      
       const prevCid = state.selectedCid;
       const nextCid = country ? country.cid : null;
 
@@ -2167,10 +2190,8 @@
             renderRevealPins();
             return;
           }
-          if (event.sourceEvent) {
-            const [mx, my] = event.transform.invert([SVG_W / 2, SVG_H / 2]);
-            const hit = detectCountryAtMapXY(mx, my);
-            setSelectedCountry(hit, true);
+          if (typeof window.updateProgressiveMapLabels === "function") {
+            window.updateProgressiveMapLabels(event.transform);
           }
         });
 
@@ -2354,7 +2375,7 @@
       trackEvent("round_locked", { round: state.roundIdx + 1, clue: clue.id, outcome });
       recordClueVoteAsync(clue.id, chosen.cid, isBullseye);
 
-      const trapCountry = (clue.trapCid && (clue.isPlotTwist || chosen.cid === clue.trapCid)) ? state.countryById[clue.trapCid] : null;
+      const trapCountry = null; // v9: no trap country clutter on reveal
       let ghostObj = null;
       if (state.duel && Array.isArray(state.duel.picks) && state.duel.picks[state.roundIdx]) {
         const fc = state.countryById[state.duel.picks[state.roundIdx]];
@@ -2399,7 +2420,7 @@
 
       if (ct.note) {
         trapPill.textContent = "⚠️ " + ct.note;
-        trapPill.classList.remove("hidden");
+        trapPill.classList.add("hidden");
       } else {
         trapPill.classList.add("hidden");
       }
@@ -3807,6 +3828,892 @@
       };
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", _bindV8);
       else _bindV8();
+    })();
+
+  
+    // =========================================================================
+    // NoWayWhere? v9 Simple Edition Engine (Option B Progressive Map + GeoSports Results)
+    // =========================================================================
+    const V9_STATS_KEY = "nowaywhere_my_stats_v9";
+    const V9_DAILY_STATE_PREFIX = "nowaywhere_day_v9_";
+
+    const CONTINENT_HUBS = [
+      { id: "nam", lon: -100, lat: 42, k: 2.7, i18n: { en: "NORTH AMERICA", ko: "북아메리카", ja: "北アメリカ", zh: "北美洲", es: "NORTEAMÉRICA" } },
+      { id: "sam", lon: -60,  lat: -18, k: 2.9, i18n: { en: "SOUTH AMERICA", ko: "남아메리카", ja: "南アメリカ", zh: "南美洲", es: "SUDAMÉRICA" } },
+      { id: "eur", lon: 15,   lat: 50, k: 4.2, i18n: { en: "EUROPE", ko: "유럽", ja: "ヨーロッパ", zh: "欧洲", es: "EUROPA" } },
+      { id: "afm", lon: 22,   lat: 12, k: 2.7, i18n: { en: "AFRICA · ME", ko: "아프리카 · 중동", ja: "アフリカ・中東", zh: "非洲·中东", es: "ÁFRICA · OM" } },
+      { id: "asi", lon: 96,   lat: 30, k: 2.8, i18n: { en: "ASIA", ko: "아시아", ja: "アジア", zh: "亚洲", es: "ASIA" } },
+      { id: "oce", lon: 142,  lat: -26, k: 3.1, i18n: { en: "OCEANIA", ko: "오세아니아", ja: "オセアニア", zh: "大洋洲", es: "OCEANÍA" } }
+    ];
+
+    let v9ContinentGroup = null;
+    let v9CountryLabelGroup = null;
+    let v9SortedCountries = [];
+    let v9ReviewFocusIdx = -1; // -1 = All 5 rounds, 0..4 = specific round
+
+    function calcRoundPoints(distKm, isBullseye) {
+      if (isBullseye || distKm === 0) return 200;
+      return Math.max(5, Math.min(195, Math.round(200 * Math.exp(-Number(distKm || 0) / 2600))));
+    }
+
+    function calcDeckPoints() {
+      let sum = 0;
+      state.activeDeck.forEach((clue, idx) => {
+        const km = Number(state.roundKm[idx]);
+        const out = state.roundOutcomes[idx];
+        if (out === "pending" || isNaN(km)) return;
+        sum += calcRoundPoints(km, out === "bullseye");
+      });
+      return sum; // 0 .. 1000
+    }
+
+    // Deterministic realistic benchmark for today's 5 clues when Supabase isn't connected yet
+    function getBaselineCrowdMetrics(dateKey, myPts, myKm) {
+      let hash = 0;
+      const s = String(dateKey || "2026-12-18");
+      for (let i = 0; i < s.length; i++) hash = ((hash * 31) + s.charCodeAt(i)) % 9973;
+      const avgPts = 515 + (hash % 75); // ~515-589 / 1000 typical crowd avg
+      const avgKm = 11800 + ((hash * 7) % 3600);
+      // Smooth percentile curve from points (0..1000)
+      let topPct;
+      if (myPts >= 960) topPct = 1;
+      else if (myPts >= 880) topPct = 3;
+      else if (myPts >= 780) topPct = 8;
+      else if (myPts >= 680) topPct = 16;
+      else if (myPts >= 580) topPct = 28;
+      else if (myPts >= 480) topPct = 45;
+      else if (myPts >= 360) topPct = 64;
+      else if (myPts >= 220) topPct = 82;
+      else topPct = 94;
+      return { avgPts, avgKm, topPct, liveToday: null, liveTotal: null };
+    }
+
+    async function fetchLiveCrowdMetrics(dateKey, myPts, myKm) {
+      const base = getBaselineCrowdMetrics(dateKey, myPts, myKm);
+      if (typeof hasSupabase !== "function" || !hasSupabase()) return base;
+      try {
+        // Try RPC first if user installed updated supabase_schema.sql
+        const rpc = await supaFetch("/rest/v1/rpc/get_daily_crowd_stats", {
+          method: "POST",
+          body: JSON.stringify({ p_date: dateKey, p_my_km: Math.round(myKm) })
+        });
+        if (rpc && typeof rpc === "object" && Number(rpc.today_players) > 0) {
+          const avgKm = Math.round(Number(rpc.avg_km) || base.avgKm);
+          const avgPts = Math.max(180, Math.min(860, Math.round(1000 * Math.exp(-avgKm / 13000))));
+          const topPct = Math.max(1, Math.min(99, Math.round(Number(rpc.top_pct) || base.topPct)));
+          return {
+            avgPts,
+            avgKm,
+            topPct,
+            liveToday: Number(rpc.today_players),
+            liveTotal: Number(rpc.total_players)
+          };
+        }
+      } catch (e) {}
+      try {
+        // Fallback standard REST query on daily_scores
+        const todayRows = await supaFetch("/rest/v1/daily_scores?daily_date=eq." + encodeURIComponent(dateKey) + "&select=total_km", { method: "GET" });
+        const allRows = await supaFetch("/rest/v1/daily_scores?select=id", { method: "GET" });
+        if (Array.isArray(todayRows) && todayRows.length > 0) {
+          const kms = todayRows.map(r => Number(r.total_km) || 0);
+          const avgKm = Math.round(kms.reduce((a, b) => a + b, 0) / kms.length);
+          const avgPts = Math.max(180, Math.min(860, Math.round(1000 * Math.exp(-avgKm / 13000))));
+          const betterOrEqual = kms.filter(k => k <= myKm).length;
+          const topPct = Math.max(1, Math.min(99, Math.round((betterOrEqual / kms.length) * 100)));
+          return {
+            avgPts,
+            avgKm,
+            topPct,
+            liveToday: kms.length,
+            liveTotal: Array.isArray(allRows) ? allRows.length : kms.length
+          };
+        }
+      } catch (e) {}
+      return base;
+    }
+
+    function loadMyStatsV9() {
+      try {
+        const raw = localStorage.getItem(V9_STATS_KEY);
+        const obj = raw ? JSON.parse(raw) : null;
+        if (obj && typeof obj === "object") return obj;
+      } catch (e) {}
+      return { played: 0, totalPts: 0, bestTopPct: 99, streak: 0, lastDate: "", history: {} };
+    }
+
+    function recordMyDailyCompletionV9(dateKey, myPts, myKm, topPct) {
+      const st = loadMyStatsV9();
+      if (!st.history) st.history = {};
+      if (!st.history[dateKey]) {
+        st.played = (Number(st.played) || 0) + 1;
+        st.totalPts = (Number(st.totalPts) || 0) + myPts;
+        if (st.lastDate) {
+          const prev = new Date(st.lastDate + "T00:00:00Z");
+          const curr = new Date(dateKey + "T00:00:00Z");
+          const diff = Math.round((curr - prev) / 86400000);
+          st.streak = diff === 1 ? ((Number(st.streak) || 0) + 1) : (diff === 0 ? st.streak : 1);
+        } else {
+          st.streak = 1;
+        }
+        st.lastDate = dateKey;
+      }
+      st.bestTopPct = Math.min(Number(st.bestTopPct) || 99, topPct);
+      st.history[dateKey] = { pts: myPts, km: myKm, topPct };
+      try { localStorage.setItem(V9_STATS_KEY, JSON.stringify(st)); } catch (e) {}
+      return st;
+    }
+
+    function saveTodayProgressV9() {
+      if (state.duel) return;
+      const spec = getTodayDailySpec();
+      const payload = {
+        dateKey: spec.dateKey,
+        roundIdx: state.roundIdx,
+        roundPicks: state.roundPicks,
+        roundKm: state.roundKm,
+        roundOutcomes: state.roundOutcomes,
+        completed: state.roundOutcomes.every(o => o && o !== "pending")
+      };
+      try { localStorage.setItem(V9_DAILY_STATE_PREFIX + spec.dateKey, JSON.stringify(payload)); } catch (e) {}
+    }
+
+    function loadTodayProgressV9(dateKey) {
+      try {
+        const raw = localStorage.getItem(V9_DAILY_STATE_PREFIX + dateKey);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    // -------------------------------------------------------------------------
+    // Option B: Google-Maps-Style Progressive Labels for ALL 233 Countries + 6 Continents
+    // -------------------------------------------------------------------------
+    function initProgressiveLabelsLayer() {
+      if (!zoomLayer || !projection || !state.countries || !state.countries.length) return;
+      zoomLayer.select("#v9CountryLabelGroup").remove();
+      zoomLayer.select("#v9ContinentGroup").remove();
+      // Hide old micro-only labels so we don't double-render
+      zoomLayer.select("#microLabelGroup").style("display", "none");
+
+      v9CountryLabelGroup = zoomLayer.insert("g", "#fxGroup").attr("id", "v9CountryLabelGroup");
+      v9ContinentGroup = zoomLayer.insert("g", "#fxGroup").attr("id", "v9ContinentGroup");
+
+      // Compute pixel footprint for every country and sort largest -> smallest
+      state.countries.forEach(c => {
+        const b = pathGen.bounds(c.feature);
+        const bw = (b && isFinite(b[1][0])) ? Math.max(1, b[1][0] - b[0][0]) : 1;
+        const bh = (b && isFinite(b[1][1])) ? Math.max(1, b[1][1] - b[0][1]) : 1;
+        c.v9Span = Math.max(bw, bh);
+        c.v9Area = bw * bh;
+      });
+      v9SortedCountries = state.countries.slice().sort((a, b) => b.v9Area - a.v9Area);
+
+      // Create label element for ALL 233 countries (zero countries omitted!)
+      v9SortedCountries.forEach(c => {
+        let downPt = null;
+        const txt = v9CountryLabelGroup.append("text")
+          .attr("x", c.projCenter[0])
+          .attr("y", c.projCenter[1])
+          .attr("text-anchor", "middle")
+          .attr("dominant-baseline", "central")
+          .attr("fill", c.isMicro ? "#e9ff9c" : "#f1f5f9")
+          .attr("stroke", "#050811")
+          .attr("paint-order", "stroke")
+          .attr("font-weight", "800")
+          .attr("class", "country-dyn-lbl")
+          .style("opacity", 0)
+          .style("display", "none")
+          .text(cName(c))
+          .on("pointerdown", (ev) => { downPt = [ev.clientX, ev.clientY]; })
+          .on("pointerup", (ev) => {
+            if (!downPt || state.roundLocked) return;
+            const d = Math.hypot(ev.clientX - downPt[0], ev.clientY - downPt[1]);
+            downPt = null;
+            if (d > 8) return;
+            ev.stopPropagation();
+            setSelectedCountry(c, false);
+            playTone("select");
+            centerOnMapXY(c.projCenter[0], c.projCenter[1], Math.max(currentZoomK, c.isMicro ? 6.5 : 2.6), 240);
+          });
+        c.v9LblEl = txt;
+      });
+
+      // Create 6 tappable Continent pills at world view
+      CONTINENT_HUBS.forEach(h => {
+        const xy = projection([h.lon, h.lat]);
+        if (!xy) return;
+        h.xy = xy;
+        const g = v9ContinentGroup.append("g")
+          .attr("transform", `translate(${xy[0].toFixed(1)}, ${xy[1].toFixed(1)})`)
+          .attr("class", "continent-pill-lbl")
+          .on("click", (ev) => {
+            ev.stopPropagation();
+            centerOnMapXY(xy[0], xy[1], h.k, 380);
+          });
+        g.append("rect")
+          .attr("x", -54).attr("y", -11).attr("width", 108).attr("height", 22).attr("rx", 11)
+          .attr("fill", "rgba(9, 13, 24, 0.82)")
+          .attr("stroke", "rgba(196, 248, 42, 0.55)")
+          .attr("stroke-width", 1.1);
+        h.txtEl = g.append("text")
+          .attr("x", 0).attr("y", 1)
+          .attr("text-anchor", "middle")
+          .attr("dominant-baseline", "central")
+          .attr("fill", "#e9ff9c")
+          .attr("font-size", "9.5px")
+          .attr("font-weight", "900")
+          .text(h.i18n[state.lang] || h.i18n.en);
+        h.rectEl = g.select("rect");
+        h.gEl = g;
+      });
+
+      window.updateProgressiveMapLabels(d3.zoomTransform(svg.node()));
+    }
+
+    function refreshAllV9LabelStrings() {
+      const l = state.lang || "en";
+      v9SortedCountries.forEach(c => {
+        if (c.v9LblEl) c.v9LblEl.text(cName(c));
+      });
+      CONTINENT_HUBS.forEach(h => {
+        if (!h.txtEl) return;
+        const s = h.i18n[l] || h.i18n.en;
+        h.txtEl.text(s);
+        const charW = /[^\u0001-\u00ff]/.test(s) ? 11.5 : 7.0;
+        const w = Math.max(76, s.length * charW + 22);
+        h.rectEl.attr("x", -w / 2).attr("width", w);
+      });
+      if (svg && typeof window.updateProgressiveMapLabels === "function") {
+        window.updateProgressiveMapLabels(d3.zoomTransform(svg.node()));
+      }
+    }
+
+    window.updateProgressiveMapLabels = function(transform) {
+      if (!v9SortedCountries.length) return;
+      const k = (transform && transform.k) ? transform.k : (currentZoomK || 1);
+
+      // 1. Continent pills visible at world view (1.0x .. 1.85x), fade out smoothly when zoomed in
+      if (v9ContinentGroup) {
+        const showCont = k < 1.85 && !state.roundLocked;
+        v9ContinentGroup.style("display", showCont ? "inline" : "none")
+          .style("opacity", k <= 1.35 ? 1 : Math.max(0, (1.85 - k) / 0.5));
+      }
+
+      // 2. Progressive collision-free country names across ALL 233 countries
+      const screenFontPx = k < 2.0 ? 10.0 : (k < 4.5 ? 11.0 : 11.8);
+      const svgFontSize = (screenFontPx / k).toFixed(3) + "px";
+      const svgStrokeW = (2.8 / k).toFixed(3) + "px";
+
+      const placed = [];
+      for (let i = 0; i < v9SortedCountries.length; i++) {
+        const c = v9SortedCountries[i];
+        const el = c.v9LblEl;
+        if (!el) continue;
+
+        const apparentSpan = c.v9Span * k;
+        // Progressive threshold: big countries appear from 1.25x, medium from ~2.0x, small from ~3.2x, micro-states from ~4.2x
+        const eligible = (k >= 1.25 && apparentSpan >= 24) || (k >= 3.4 && apparentSpan >= 10) || (k >= 4.6);
+        if (!eligible) {
+          el.style("display", "none").style("opacity", 0);
+          continue;
+        }
+
+        const sx = transform ? (c.projCenter[0] * k + transform.x) : c.projCenter[0];
+        const sy = transform ? (c.projCenter[1] * k + transform.y) : c.projCenter[1];
+        // Skip off-screen labels cleanly
+        if (sx < -40 || sx > SVG_W + 40 || sy < -20 || sy > SVG_H + 20) {
+          el.style("display", "none").style("opacity", 0);
+          continue;
+        }
+
+        const labelStr = cName(c);
+        const cw = /[^\u0001-\u00ff]/.test(labelStr) ? (screenFontPx * 0.98) : (screenFontPx * 0.6);
+        const boxW = labelStr.length * cw + 10;
+        const boxH = screenFontPx + 6;
+        const x0 = sx - boxW / 2, x1 = sx + boxW / 2;
+        const y0 = sy - boxH / 2, y1 = sy + boxH / 2;
+
+        let collides = false;
+        for (let j = 0; j < placed.length; j++) {
+          const b = placed[j];
+          if (x0 < b.x1 && x1 > b.x0 && y0 < b.y1 && y1 > b.y0) {
+            collides = true;
+            break;
+          }
+        }
+        if (collides && state.selectedCid !== c.cid) {
+          el.style("display", "none").style("opacity", 0);
+          continue;
+        }
+
+        placed.push({ x0, x1, y0, y1 });
+        el.attr("font-size", svgFontSize)
+          .attr("stroke-width", svgStrokeW)
+          .style("display", "inline")
+          .style("opacity", 0.95);
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // GeoSports-Style 5-Round Detail Review Map (오답노트 디테일 맵)
+    // -------------------------------------------------------------------------
+    function drawReviewDetailMap(cvs, focusIdx, showLabels) {
+      if (!cvs || !state.countries || !state.countries.length) return;
+      const W = cvs.width, H = cvs.height;
+      const ctx = cvs.getContext("2d");
+      ctx.clearRect(0, 0, W, H);
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#080d1a");
+      bg.addColorStop(1, "#0d172e");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Determine rounds to draw
+      const indices = (typeof focusIdx === "number" && focusIdx >= 0 && focusIdx < state.activeDeck.length)
+        ? [focusIdx]
+        : state.activeDeck.map((_, idx) => idx);
+
+      // Fit projection: full world for "All 5", zoomed bounding box for single round Q1..Q5!
+      const proj = d3.geoNaturalEarth1();
+      if (indices.length === 1) {
+        const idx = indices[0];
+        const clue = state.activeDeck[idx];
+        const pick = state.countryById[state.roundPicks[idx]];
+        const targ = clue ? state.countryById[clue.targetCid] : null;
+        const feats = [];
+        if (pick) feats.push(pick.feature);
+        if (targ && (!pick || targ.cid !== pick.cid)) feats.push(targ.feature);
+        if (feats.length > 0) {
+          // Pad single/pair countries with surrounding margin points so context is super clear
+          const pts = [];
+          if (pick) pts.push(pick.center);
+          if (targ) pts.push(targ.center);
+          const lons = pts.map(p => p[0]), lats = pts.map(p => p[1]);
+          const padLon = Math.max(18, (Math.max(...lons) - Math.min(...lons)) * 0.45);
+          const padLat = Math.max(12, (Math.max(...lats) - Math.min(...lats)) * 0.45);
+          const bboxFeat = {
+            type: "MultiPoint",
+            coordinates: [
+              [Math.max(-179, Math.min(...lons) - padLon), Math.max(-80, Math.min(...lats) - padLat)],
+              [Math.min(179, Math.max(...lons) + padLon), Math.min(82, Math.max(...lats) + padLat)]
+            ]
+          };
+          proj.fitExtent([[36, 36], [W - 36, H - 36]], bboxFeat);
+        } else {
+          proj.fitExtent([[16, 16], [W - 16, H - 16]], { type: "Sphere" });
+        }
+      } else {
+        proj.fitExtent([[16, 16], [W - 16, H - 16]], { type: "Sphere" });
+      }
+
+      const pGen = d3.geoPath(proj, ctx);
+
+      // Draw world base polygons
+      const hiPick = new Set();
+      const hiTarg = new Set();
+      indices.forEach(i => {
+        const cl = state.activeDeck[i];
+        if (cl) hiTarg.add(cl.targetCid);
+        if (state.roundPicks[i]) hiPick.add(state.roundPicks[i]);
+      });
+
+      state.countries.forEach(c => {
+        ctx.beginPath();
+        pGen(c.feature);
+        if (hiTarg.has(c.cid)) {
+          ctx.fillStyle = "rgba(196, 248, 42, 0.34)";
+          ctx.strokeStyle = "#c4f82a";
+          ctx.lineWidth = 1.4;
+        } else if (hiPick.has(c.cid)) {
+          ctx.fillStyle = "rgba(255, 77, 109, 0.34)";
+          ctx.strokeStyle = "#fb7185";
+          ctx.lineWidth = 1.3;
+        } else {
+          ctx.fillStyle = "rgba(148, 163, 184, 0.14)";
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+          ctx.lineWidth = 0.5;
+        }
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Draw arcs & numbered pins
+      indices.forEach(i => {
+        const clue = state.activeDeck[i];
+        if (!clue) return;
+        const targ = state.countryById[clue.targetCid];
+        const pick = state.countryById[state.roundPicks[i]];
+        const km = Number(state.roundKm[i]) || 0;
+        if (!targ) return;
+        const p2 = proj(targ.center);
+        const p1 = pick ? proj(pick.center) : null;
+        if (!p2) return;
+
+        if (p1 && pick && pick.cid !== targ.cid) {
+          const chord = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+          const lift = Math.min(75, Math.max(18, chord * 0.2));
+          const mx = (p1[0] + p2[0]) / 2;
+          const my = (p1[1] + p2[1]) / 2 - lift;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(p1[0], p1[1]);
+          ctx.quadraticCurveTo(mx, my, p2[0], p2[1]);
+          ctx.strokeStyle = km <= 1600 ? "#facc15" : "#fb7185";
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([7, 5]);
+          ctx.stroke();
+          ctx.restore();
+
+          // Your wrong pick pin
+          ctx.beginPath();
+          ctx.arc(p1[0], p1[1], 11, 0, Math.PI * 2);
+          ctx.fillStyle = "#ff4d6d";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 12px 'Space Grotesk', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(i + 1), p1[0], p1[1] + 0.5);
+
+          if (showLabels) {
+            const ax = 0.25 * p1[0] + 0.5 * mx + 0.25 * p2[0];
+            const ay = 0.25 * p1[1] + 0.5 * my + 0.25 * p2[1];
+            const dTxt = "+" + km.toLocaleString("en-US") + " km";
+            ctx.font = "800 13px 'Space Grotesk', sans-serif";
+            const tw = ctx.measureText(dTxt).width + 16;
+            ctx.fillStyle = "rgba(9, 13, 24, 0.92)";
+            ctx.fillRect(ax - tw / 2, ay - 11, tw, 22);
+            ctx.strokeStyle = km <= 1600 ? "#facc15" : "#fb7185";
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(ax - tw / 2, ay - 11, tw, 22);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText(dTxt, ax, ay + 0.5);
+          }
+        }
+
+        // True answer pin
+        ctx.beginPath();
+        ctx.arc(p2[0], p2[1], 12, 0, Math.PI * 2);
+        ctx.fillStyle = "#c4f82a";
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = "#090b10";
+        ctx.stroke();
+        ctx.fillStyle = "#090b10";
+        ctx.font = "900 12px 'Space Grotesk', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(i + 1), p2[0], p2[1] + 0.5);
+
+        if (showLabels && indices.length === 1) {
+          ctx.font = "800 14px 'Space Grotesk', sans-serif";
+          const ansLbl = "★ " + cName(targ);
+          const aw = ctx.measureText(ansLbl).width + 18;
+          ctx.fillStyle = "rgba(12, 20, 12, 0.92)";
+          ctx.fillRect(p2[0] - aw / 2, p2[1] - 36, aw, 22);
+          ctx.strokeStyle = "#c4f82a";
+          ctx.strokeRect(p2[0] - aw / 2, p2[1] - 36, aw, 22);
+          ctx.fillStyle = "#e9ff9c";
+          ctx.fillText(ansLbl, p2[0], p2[1] - 25);
+
+          if (p1 && pick && pick.cid !== targ.cid) {
+            const myLbl = "✕ " + cName(pick);
+            const mw = ctx.measureText(myLbl).width + 18;
+            ctx.fillStyle = "rgba(68, 12, 28, 0.92)";
+            ctx.fillRect(p1[0] - mw / 2, p1[1] + 15, mw, 22);
+            ctx.strokeStyle = "#fb7185";
+            ctx.strokeRect(p1[0] - mw / 2, p1[1] + 15, mw, 22);
+            ctx.fillStyle = "#ffe4e6";
+            ctx.fillText(myLbl, p1[0], p1[1] + 26);
+          }
+        }
+      });
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+    }
+
+    // -------------------------------------------------------------------------
+    // Single Fun Shareable Card PNG (Spoiler-Free Map + Persona + Top % + Score vs Avg)
+    // -------------------------------------------------------------------------
+    let v9LastCrowd = { avgPts: 540, avgKm: 12800, topPct: 15, liveToday: null, liveTotal: null };
+
+    function renderV9FunShareCard(onReady) {
+      const summary = buildShareSummary();
+      const myPts = calcDeckPoints();
+      const cr = v9LastCrowd || getBaselineCrowdMetrics(getTodayDailySpec().dateKey, myPts, summary.totalKm);
+      const svgRaw = PERSONA_AVATARS[summary.pKey] || PERSONA_AVATARS.mythbuster;
+      const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgRaw);
+      const img = new Image();
+      img.onload = () => {
+        const W = 1080, H = 1440;
+        const cvs = document.createElement("canvas");
+        cvs.width = W; cvs.height = H;
+        const ctx = cvs.getContext("2d");
+
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, "#172243");
+        bg.addColorStop(0.55, "#0d1428");
+        bg.addColorStop(1, "#070b15");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = "rgba(196, 248, 42, 0.5)";
+        ctx.lineWidth = 5;
+        ctx.strokeRect(40, 40, W - 80, H - 80);
+
+        const l = state.lang || "en";
+        const topTxt = l === "ko" ? ("전체 상위 " + cr.topPct + "%") : ("TOP " + cr.topPct + "%");
+
+        // Header
+        ctx.fillStyle = "#c4f82a";
+        ctx.font = "900 32px 'Space Grotesk', sans-serif";
+        ctx.fillText("✦ NoWayWhere?  ·  " + state.setLabel, 88, 118);
+
+        // Top % pill
+        ctx.fillStyle = "#c4f82a";
+        ctx.fillRect(88, 156, 250, 54);
+        ctx.fillStyle = "#090b10";
+        ctx.font = "900 28px 'Space Grotesk', sans-serif";
+        ctx.fillText(topTxt, 114, 193);
+
+        // Avatar + Title
+        ctx.drawImage(img, 88, 236, 170, 170);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 60px 'Space Grotesk', sans-serif";
+        ctx.fillText(summary.persona.name, 286, 308);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "700 28px 'Space Grotesk', sans-serif";
+        const dots = state.roundOutcomes.map(o => o === "bullseye" ? "🟢" : (o === "close" ? "🟡" : "🔴")).join("  ");
+        ctx.fillText(dots, 286, 366);
+
+        // Score vs Average Boxes
+        ctx.fillStyle = "rgba(0,0,0,0.42)";
+        ctx.fillRect(88, 446, 436, 200);
+        ctx.fillRect(556, 446, 436, 200);
+        ctx.strokeStyle = "rgba(196,248,42,0.55)";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(88, 446, 436, 200);
+        ctx.strokeStyle = "rgba(255,255,255,0.18)";
+        ctx.strokeRect(556, 446, 436, 200);
+
+        ctx.fillStyle = "#c4f82a";
+        ctx.font = "800 24px 'Space Grotesk', sans-serif";
+        ctx.fillText(l === "ko" ? "내 스코어" : "MY SCORE", 122, 496);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(l === "ko" ? "참여자 평균" : "PLAYERS AVG", 590, 496);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 72px 'Space Grotesk', sans-serif";
+        ctx.fillText(myPts + " / 1000", 122, 576);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillText(cr.avgPts + " / 1000", 590, 576);
+
+        ctx.fillStyle = "#c4f82a";
+        ctx.font = "700 25px 'Space Grotesk', sans-serif";
+        ctx.fillText("🎯 " + summary.bullseyes + "/5  ·  " + summary.totalKm.toLocaleString("en-US") + " km", 122, 622);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText((l === "ko" ? "평균 오차 " : "Avg ") + cr.avgKm.toLocaleString("en-US") + " km", 590, 622);
+
+        // Spoiler-free 5-Round Trajectory World Map!
+        const mapCvs = document.createElement("canvas");
+        mapCvs.width = 904; mapCvs.height = 520;
+        drawReviewDetailMap(mapCvs, -1, false); // spoiler-free glowing arcs!
+        ctx.drawImage(mapCvs, 88, 690, 904, 520);
+        ctx.strokeStyle = "rgba(255,255,255,0.18)";
+        ctx.strokeRect(88, 690, 904, 520);
+
+        // Footer
+        ctx.fillStyle = "#c4f82a";
+        ctx.font = "800 32px 'Space Grotesk', sans-serif";
+        ctx.fillText("Play today's 5 clues → " + getPublicDisplayHost() + "   @nowaywhere", 88, 1322);
+
+        onReady(cvs, summary);
+      };
+      img.src = svgUrl;
+    }
+
+    // Override renderStoryCardCanvas so Copy Card Image uses the new v9 Single Fun Card!
+    renderStoryCardCanvas = renderV9FunShareCard;
+
+    // -------------------------------------------------------------------------
+    // Populate GeoSports-Style Result Screen & Wire Clean Controls
+    // -------------------------------------------------------------------------
+    (function wireV9SimpleEdition() {
+      // 1. Update guide text in UI_I18N to match Option B tap-to-zoom/select
+      if (UI_I18N.en) UI_I18N.en.guideHtml = 'Tap a <strong class="text-[#c4f82a]">Continent</strong> to zoom in &amp; tap any country (or search above).';
+      if (UI_I18N.ko) UI_I18N.ko.guideHtml = '지도 위 <strong class="text-[#c4f82a]">대륙 이름</strong>을 눌러 확대하고 나라를 터치하세요 (또는 위 검색창 입력).';
+      if (UI_I18N.ja) UI_I18N.ja.guideHtml = '地図上の<strong class="text-[#c4f82a]">大陸名</strong>をタップして拡大し、国を選んでください（上の検索も可）。';
+      if (UI_I18N.zh) UI_I18N.zh.guideHtml = '点击地图上的<strong class="text-[#c4f82a]">大洲名称</strong>放大并轻触国家（也可在上方直接搜索）。';
+      if (UI_I18N.es) UI_I18N.es.guideHtml = 'Toca un <strong class="text-[#c4f82a]">continente</strong> para acercar y elige el país (o búscalo arriba).';
+
+      // 2. Hook setupMap & applyLanguageToStaticUI
+      const origSetupMap = setupMap;
+      setupMap = function(countries) {
+        origSetupMap(countries);
+        initProgressiveLabelsLayer();
+      };
+
+      const origApplyLang = applyLanguageToStaticUI;
+      applyLanguageToStaticUI = function() {
+        origApplyLang();
+        refreshAllV9LabelStrings();
+        localizeV9ResultStaticLabels();
+        const rm = document.getElementById("resultModal");
+        if (rm && !rm.classList.contains("hidden")) {
+          openResultModal();
+        }
+      };
+
+      // 3. Save round-by-round progress on confirm
+      const origConfirm = confirmSelectedCountry;
+      confirmSelectedCountry = function() {
+        origConfirm();
+        saveTodayProgressV9();
+      };
+
+      function localizeV9ResultStaticLabels() {
+        const l = state.lang || "en";
+        const L = {
+          en: { k: "TODAY'S RESULT", my: "MY SCORE", avg: "PLAYERS AVG", td: "Today's Players", tot: "Total Players", st: "MY STATS & RANKING", pl: "Played", ma: "My Avg", br: "Best Rank", sk: "Streak", rm: "🗺️ 5-ROUND REVIEW MAP", cp: "📋 Copy Result Card", sh: "🔗 Share to Friends", rb: "📊 Results", all: "All 5" },
+          ko: { k: "오늘의 결과 리포트", my: "내 스코어", avg: "참여자 평균", td: "금일 참여자", tot: "누적 참여자", st: "내 스탯 & 랭킹", pl: "참여일수", ma: "내 평균점수", br: "최고 랭킹", sk: "연속 참여", rm: "🗺️ 5문제 오답노트 맵 (번호 터치)", cp: "📋 결과 카드 복사", sh: "🔗 친구에게 공유", rb: "📊 결과 보기", all: "전체" },
+          ja: { k: "今日の結果レポート", my: "自分のスコア", avg: "参加者平均", td: "本日の参加者", tot: "累計参加者", st: "マイ成績＆ランキング", pl: "プレイ数", ma: "平均スコア", br: "最高ランク", sk: "連続記録", rm: "🗺️ 5問おさらい詳細マップ", cp: "📋 結果カードをコピー", sh: "🔗 友達にシェア", rb: "📊 結果を見る", all: "全5問" },
+          zh: { k: "今日成绩报告", my: "我的得分", avg: "玩家平均分", td: "今日参与", tot: "累计参与", st: "我的数据与排名", pl: "参与次数", ma: "我的均分", br: "最高排名", sk: "连续打卡", rm: "🗺️ 5题复盘详情地图", cp: "📋 复制结果卡片", sh: "🔗 分享给朋友", rb: "📊 查看结果", all: "全部" },
+          es: { k: "RESULTADO DE HOY", my: "MI PUNTUACIÓN", avg: "PROMEDIO", td: "Jugadores hoy", tot: "Total acumulado", st: "MIS ESTADÍSTICAS", pl: "Jugadas", ma: "Mi Prom.", br: "Mejor %", sk: "Racha", rm: "🗺️ MAPA DETALLADO (5 RONDAS)", cp: "📋 Copiar tarjeta", sh: "🔗 Compartir", rb: "📊 Resultado", all: "Todas" }
+        }[l] || {};
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+        setTxt("resultKicker", L.k);
+        setTxt("lblV9MyScore", L.my);
+        setTxt("lblV9AvgScore", L.avg);
+        setTxt("lblV9TodayPlayers", L.td);
+        setTxt("lblV9TotalPlayers", L.tot);
+        setTxt("lblV9MyStatsHdr", L.st);
+        setTxt("lblStatPlayed", L.pl);
+        setTxt("lblStatMyAvg", L.ma);
+        setTxt("lblStatBestPct", L.br);
+        setTxt("lblStatStreak", L.sk);
+        setTxt("lblV9ReviewMap", L.rm);
+        setTxt("btnCopyCardImage", L.cp);
+        setTxt("btnOneTapShareLink", L.sh);
+        setTxt("btnReopenResult", L.rb);
+      }
+
+      function renderReviewTabsAndRows() {
+        const l = state.lang || "en";
+        const allLbl = { en: "All 5", ko: "전체", ja: "全5問", zh: "全部", es: "Todas" }[l] || "All 5";
+        const fRow = document.getElementById("v9ReviewFilterRow");
+        if (fRow) {
+          fRow.innerHTML = "";
+          const opts = [{ idx: -1, lbl: allLbl }].concat(state.activeDeck.map((_, i) => ({ idx: i, lbl: "Q" + (i + 1) })));
+          opts.forEach(o => {
+            const b = document.createElement("button");
+            b.type = "button";
+            const active = v9ReviewFocusIdx === o.idx;
+            b.className = "px-2 py-0.5 rounded-lg text-[10px] font-extrabold transition " + (active
+              ? "bg-[#c4f82a] text-slate-950"
+              : "bg-white/10 hover:bg-white/20 text-slate-300");
+            b.textContent = o.lbl;
+            b.addEventListener("click", () => {
+              v9ReviewFocusIdx = o.idx;
+              renderReviewTabsAndRows();
+              drawReviewDetailMap(document.getElementById("v9ReviewMapCanvas"), v9ReviewFocusIdx, true);
+            });
+            fRow.appendChild(b);
+          });
+        }
+
+        const rList = document.getElementById("resultRoundList");
+        if (!rList) return;
+        rList.innerHTML = "";
+        state.activeDeck.forEach((clue, idx) => {
+          if (!clue) return;
+          const ct = clueText(clue);
+          const pick = state.countryById[state.roundPicks[idx]];
+          const targ = state.countryById[clue.targetCid];
+          const km = Number(state.roundKm[idx]) || 0;
+          const out = state.roundOutcomes[idx];
+          const pts = calcRoundPoints(km, out === "bullseye");
+          const isFocused = v9ReviewFocusIdx === idx;
+
+          const card = document.createElement("div");
+          card.className = "rounded-xl p-2.5 border transition cursor-pointer " + (isFocused
+            ? "bg-[#c4f82a]/12 border-[#c4f82a]/60"
+            : "bg-black/30 hover:bg-black/45 border-white/10");
+
+          const badgeIcon = out === "bullseye" ? "🟢" : (out === "close" ? "🟡" : "🔴");
+          const distStr = out === "bullseye"
+            ? (l === "ko" ? "0 km 정답!" : "0 km Exact!")
+            : ("+" + km.toLocaleString("en-US") + " km");
+          const pickName = pick ? cName(pick) : "—";
+          const targName = targ ? cName(targ) : "—";
+          const routeHtml = out === "bullseye"
+            ? `<span class="text-[#c4f82a] font-extrabold">★ ${targName}</span>`
+            : `<span class="text-rose-300 font-bold">✕ ${pickName}</span> <span class="text-slate-500">→</span> <span class="text-[#c4f82a] font-extrabold">★ ${targName}</span>`;
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="font-extrabold text-white truncate">${badgeIcon} Q${idx + 1}. ${ct.ct}</div>
+              <div class="font-display font-black shrink-0 ${out === "bullseye" ? "text-[#c4f82a]" : "text-rose-300"}">${distStr} <span class="text-slate-400 font-bold text-[10px]">(${pts}pt)</span></div>
+            </div>
+            <div class="text-[11px] mt-1">${routeHtml}</div>
+            <div class="text-[11px] text-slate-300 mt-1 leading-snug">${ct.b || ""}</div>
+          `;
+          card.addEventListener("click", () => {
+            v9ReviewFocusIdx = (v9ReviewFocusIdx === idx) ? -1 : idx;
+            renderReviewTabsAndRows();
+            drawReviewDetailMap(document.getElementById("v9ReviewMapCanvas"), v9ReviewFocusIdx, true);
+          });
+          rList.appendChild(card);
+        });
+      }
+
+      // 4. Override openResultModal with complete GeoSports-style view
+      const baseOpenResult = openResultModal;
+      openResultModal = function() {
+        baseOpenResult();
+        saveTodayProgressV9();
+        const reopenBtn = document.getElementById("btnReopenResult");
+        if (reopenBtn) reopenBtn.classList.remove("hidden");
+
+        localizeV9ResultStaticLabels();
+        const spec = getTodayDailySpec();
+        const summary = buildShareSummary();
+        const myPts = calcDeckPoints();
+        const l = state.lang || "en";
+
+        // Dots
+        const dotsEl = document.getElementById("v9RoundDots");
+        if (dotsEl) {
+          dotsEl.textContent = state.roundOutcomes.map(o => o === "bullseye" ? "🟢" : (o === "close" ? "🟡" : "🔴")).join(" ");
+        }
+        const ptsEl = document.getElementById("v9MyPoints");
+        if (ptsEl) ptsEl.textContent = myPts.toLocaleString("en-US");
+
+        // Immediate baseline crowd stats, then upgrade asynchronously if Supabase is connected
+        const applyCrowdAndStats = (cr) => {
+          v9LastCrowd = cr;
+          const myStats = recordMyDailyCompletionV9(spec.dateKey, myPts, summary.totalKm, cr.topPct);
+
+          const topPill = document.getElementById("v9TopPctPill");
+          if (topPill) {
+            topPill.textContent = l === "ko" ? ("전체 상위 " + cr.topPct + "%") : ("TOP " + cr.topPct + "%");
+          }
+          const avgPtsEl = document.getElementById("v9AvgPoints");
+          if (avgPtsEl) avgPtsEl.textContent = cr.avgPts.toLocaleString("en-US");
+          const avgKmEl = document.getElementById("v9AvgKmLine");
+          if (avgKmEl) {
+            avgKmEl.textContent = (l === "ko" ? "평균 오차 " : "Avg ") + cr.avgKm.toLocaleString("en-US") + " km";
+          }
+
+          const diff = myPts - cr.avgPts;
+          const verdEl = document.getElementById("v9VsAvgVerdict");
+          if (verdEl) {
+            if (diff >= 0) {
+              verdEl.className = "text-[#c4f82a]";
+              verdEl.textContent = l === "ko"
+                ? ("참여자 평균보다 +" + diff + "점 높아요! 🔥")
+                : ("+" + diff + " pts above player average! 🔥");
+            } else {
+              verdEl.className = "text-amber-300";
+              verdEl.textContent = l === "ko"
+                ? ("참여자 평균까지 " + Math.abs(diff) + "점 차이!")
+                : (Math.abs(diff) + " pts shy of player average");
+            }
+          }
+          const rankLine = document.getElementById("v9RankLine");
+          if (rankLine) {
+            rankLine.textContent = l === "ko" ? ("내 랭킹: 상위 " + cr.topPct + "%") : ("Rank: Top " + cr.topPct + "%");
+          }
+          const avgMarker = document.getElementById("v9AvgMarker");
+          if (avgMarker) avgMarker.style.left = Math.max(5, Math.min(95, Math.round(cr.avgPts / 10))) + "%";
+          const myBar = document.getElementById("v9MyScoreBar");
+          if (myBar) myBar.style.width = Math.max(4, Math.min(100, Math.round(myPts / 10))) + "%";
+
+          // Today & Cumulative Players
+          const tdEl = document.getElementById("v9TodayPlayersVal");
+          const totEl = document.getElementById("v9TotalPlayersVal");
+          const unit = l === "ko" ? "명" : "";
+          if (tdEl) tdEl.textContent = cr.liveToday !== null ? (cr.liveToday.toLocaleString("en-US") + unit) : ((1).toLocaleString("en-US") + unit + " (Local)");
+          if (totEl) totEl.textContent = cr.liveTotal !== null ? (cr.liveTotal.toLocaleString("en-US") + unit) : (myStats.played.toLocaleString("en-US") + unit + " (Local)");
+
+          // My Personal Stats 4 boxes
+          const avgMyScore = myStats.played > 0 ? Math.round(myStats.totalPts / myStats.played) : myPts;
+          document.getElementById("v9StatPlayed").textContent = String(myStats.played);
+          document.getElementById("v9StatMyAvg").textContent = avgMyScore + "pt";
+          document.getElementById("v9StatBestPct").textContent = (l === "ko" ? "상위 " : "Top ") + myStats.bestTopPct + "%";
+          document.getElementById("v9StatStreak").textContent = myStats.streak + "🔥";
+        };
+
+        const baseCr = getBaselineCrowdMetrics(spec.dateKey, myPts, summary.totalKm);
+        applyCrowdAndStats(baseCr);
+        fetchLiveCrowdMetrics(spec.dateKey, myPts, summary.totalKm).then(liveCr => {
+          if (liveCr && (liveCr.liveToday !== null || liveCr.liveTotal !== null)) {
+            applyCrowdAndStats(liveCr);
+          }
+        });
+
+        // Render interactive 5-Round Detail Review Map & breakdown rows
+        v9ReviewFocusIdx = -1;
+        renderReviewTabsAndRows();
+        setTimeout(() => {
+          drawReviewDetailMap(document.getElementById("v9ReviewMapCanvas"), v9ReviewFocusIdx, true);
+        }, 30);
+      };
+
+      // 5. Wire 1-tap share button, header Results reopen, and auto-restore today's progress on load
+      window.addEventListener("load", () => {
+        const shareBtn = document.getElementById("btnOneTapShareLink");
+        if (shareBtn) {
+          shareBtn.addEventListener("click", () => {
+            const summary = buildShareSummary();
+            const myPts = calcDeckPoints();
+            const l = state.lang || "en";
+            const dots = state.roundOutcomes.map(o => o === "bullseye" ? "🟢" : (o === "close" ? "🟡" : "🔴")).join(" ");
+            const msg = "NoWayWhere? · " + state.setLabel + "\n" +
+              summary.persona.name + " (" + (l === "ko" ? ("상위 " + v9LastCrowd.topPct + "%") : ("Top " + v9LastCrowd.topPct + "%")) + ")\n" +
+              dots + " · " + myPts + "/1,000 pts (" + summary.totalKm.toLocaleString("en-US") + " km)\n" +
+              summary.url;
+            if (navigator.share) {
+              navigator.share({ title: "NoWayWhere?", text: msg }).catch(() => copyTextWithToast(msg, "🔗 Link copied!"));
+            } else {
+              copyTextWithToast(msg, l === "ko" ? "🔗 결과 & 도전 링크가 복사됐어요!" : "🔗 Score & challenge link copied!");
+            }
+          });
+        }
+
+        const reopenBtn = document.getElementById("btnReopenResult");
+        if (reopenBtn) reopenBtn.addEventListener("click", () => openResultModal());
+
+        // Restore today's completed or in-progress game automatically (unless in 1v1 Duel)
+        setTimeout(() => {
+          if (state.duel) return;
+          const spec = getTodayDailySpec();
+          const saved = loadTodayProgressV9(spec.dateKey);
+          if (saved && Array.isArray(saved.roundOutcomes) && saved.roundOutcomes.length === state.activeDeck.length) {
+            state.roundPicks = saved.roundPicks;
+            state.roundKm = saved.roundKm;
+            state.roundOutcomes = saved.roundOutcomes;
+            if (saved.completed) {
+              state.roundIdx = state.activeDeck.length - 1;
+              state.roundLocked = true;
+              renderTopBar();
+              openResultModal();
+            } else {
+              const nextIdx = saved.roundOutcomes.findIndex(o => !o || o === "pending");
+              if (nextIdx >= 0) {
+                state.roundIdx = nextIdx;
+                resetRoundBoard();
+                loadCurrentClueToDOM();
+                renderTopBar();
+              }
+            }
+          }
+        }, 60);
+      });
     })();
 
   </script>
