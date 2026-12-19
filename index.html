@@ -4262,50 +4262,113 @@
       return true;
     }
 
-    function syncAtlasFromSavedDays() {
+    function buildOfficialAtlasMap() {
+      const cleanMap = {};
+      const normalizeOut = (o) => (o === "bullseye" ? "bullseye" : (o === "close" ? "close" : "missed"));
       try {
-        const m = loadAtlasMap();
-        let changed = false;
+        const dayKeys = [];
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
-          if (!k || k.indexOf("nowaywhere_day_v9_") !== 0) continue;
+          if (k && k.indexOf("nowaywhere_day_v9_") === 0) {
+            dayKeys.push(k);
+          }
+        }
+        dayKeys.sort();
+
+        let hasDec18V9 = false;
+        dayKeys.forEach((k) => {
           const dateStr = k.slice("nowaywhere_day_v9_".length);
+          if (dateStr < "2026-12-18") return;
+          if (dateStr === "2026-12-18") hasDec18V9 = true;
           const raw = localStorage.getItem(k);
-          if (!raw) continue;
+          if (!raw) return;
           const p = JSON.parse(raw);
-          if (!p || !Array.isArray(p.roundOutcomes)) continue;
+          if (!p || !Array.isArray(p.roundOutcomes)) return;
+
           let dIdx = typeof p.deckIndex === "number" ? p.deckIndex : (dateStr === "2026-12-18" ? 0 : null);
           if (dIdx === null) {
-            const parts = dateStr.split("-").map(Number);
-            if (parts.length === 3) {
-              const diff = Math.max(0, Math.floor((Date.UTC(parts[0], parts[1] - 1, parts[2]) - Date.UTC(2026, 11, 18)) / 86400000));
-              dIdx = diff % 7;
+            const prog = typeof loadPersonalStageProg === "function" ? loadPersonalStageProg() : { byDate: {} };
+            if (prog.byDate && prog.byDate[dateStr] !== undefined) {
+              dIdx = Number(prog.byDate[dateStr]);
+            } else {
+              const parts = dateStr.split("-").map(Number);
+              if (parts.length === 3) {
+                const diff = Math.max(0, Math.floor((Date.UTC(parts[0], parts[1] - 1, parts[2]) - Date.UTC(2026, 11, 18)) / 86400000));
+                dIdx = diff % 7;
+              }
             }
           }
+
           const ids = DAILY_DECK_IDS[dIdx];
-          if (!Array.isArray(ids)) continue;
+          if (!Array.isArray(ids)) return;
+
+          if (p.completed && typeof recordPersonalStageCompletion === "function") {
+            recordPersonalStageCompletion(dateStr, dIdx);
+          }
+
           ids.forEach((cidStr, rIdx) => {
             const out = p.roundOutcomes[rIdx];
             if (!out || out === "pending") return;
             const clue = CLUE_BY_ID[cidStr];
-            if (!clue || !clue.targetCid || m[clue.targetCid]) return;
+            if (!clue || !clue.targetCid) return;
             const km = Array.isArray(p.roundKm) ? Math.round(Number(p.roundKm[rIdx]) || 0) : 0;
-            m[clue.targetCid] = { outcome: out, km, clueId: clue.id, ts: Date.now() };
-            changed = true;
+            cleanMap[clue.targetCid] = { outcome: normalizeOut(out), km, clueId: clue.id, dateKey: dateStr };
+          });
+        });
+
+        // Fallback ONLY for Launch Day 2026-12-18 (Deck 0 = 5 clues) if played before v9 daily key existed
+        if (!hasDec18V9) {
+          let statsHistory18 = null;
+          try {
+            const stRaw = localStorage.getItem("nowaywhere_my_stats_v9");
+            const stObj = stRaw ? JSON.parse(stRaw) : null;
+            if (stObj && stObj.history && stObj.history["2026-12-18"]) statsHistory18 = stObj.history["2026-12-18"];
+          } catch (e) {}
+          const legacy18Raw = localStorage.getItem("ww_official_daily_2026-12-18");
+          if (statsHistory18 || legacy18Raw) {
+            if (typeof recordPersonalStageCompletion === "function") {
+              recordPersonalStageCompletion("2026-12-18", 0);
+            }
+            const legacyAtlas = loadAtlasMap();
+            const isPerfect18 = (statsHistory18 && (Number(statsHistory18.km) === 0 || Number(statsHistory18.pts) >= 1000));
+            (DAILY_DECK_IDS[0] || []).forEach((cidStr) => {
+              const clue = CLUE_BY_ID[cidStr];
+              if (!clue || !clue.targetCid || cleanMap[clue.targetCid]) return;
+              if (isPerfect18) {
+                cleanMap[clue.targetCid] = { outcome: "bullseye", km: 0, clueId: clue.id, dateKey: "2026-12-18" };
+              } else if (legacyAtlas && legacyAtlas[clue.targetCid]) {
+                const rec = legacyAtlas[clue.targetCid];
+                cleanMap[clue.targetCid] = {
+                  outcome: normalizeOut(rec.outcome),
+                  km: Math.round(Number(rec.km) || 0),
+                  clueId: clue.id,
+                  dateKey: "2026-12-18"
+                };
+              }
+            });
+          }
+        }
+
+        // Also overlay any currently locked rounds in the active live official daily session
+        if (state && state.isOfficialDaily && !state.duel && Array.isArray(state.activeDeck) && Array.isArray(state.roundOutcomes)) {
+          state.activeDeck.forEach((clue, rIdx) => {
+            const out = state.roundOutcomes[rIdx];
+            if (!clue || !clue.targetCid || !out || out === "pending") return;
+            const km = Array.isArray(state.roundKm) ? Math.round(Number(state.roundKm[rIdx]) || 0) : 0;
+            cleanMap[clue.targetCid] = { outcome: normalizeOut(out), km, clueId: clue.id, dateKey: state.dailyDateKey || "" };
           });
         }
-        if (changed) saveAtlasMap(m);
       } catch (e) {}
+      return cleanMap;
     }
 
     function getAtlasStats() {
-      syncAtlasFromSavedDays();
-      const m = loadAtlasMap();
+      const m = buildOfficialAtlasMap();
       const entries = Object.values(m);
       const played = entries.length;
       const lime = entries.filter(e => e.outcome === "bullseye").length;
       const amber = entries.filter(e => e.outcome === "close").length;
-      const rose = entries.filter(e => e.outcome === "miss").length;
+      const rose = entries.filter(e => e.outcome === "missed" || e.outcome === "miss").length;
       const mapPct = ((played / TOTAL_ATLAS_TARGET) * 100).toFixed(1);
       const accPct = played > 0 ? ((lime / played) * 100).toFixed(1) : null;
       const stage1Done = DAILY_DECK_IDS.slice(0, 7).flat().filter(id => {
@@ -4339,7 +4402,7 @@
         features: state.countries.map(c => c.feature)
       });
       const pathGen = d3.geoPath(proj, ctx);
-      const atlasMap = loadAtlasMap();
+      const atlasMap = typeof buildOfficialAtlasMap === 'function' ? buildOfficialAtlasMap() : loadAtlasMap();
 
       state.countries.forEach(c => {
         const rec = atlasMap[c.cid];
@@ -4453,7 +4516,7 @@
       ctx.fillStyle = "#c4f82a";
       ctx.font = "800 32px 'Space Grotesk', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("RANK: " + grade + "  ·  STAGE 1: " + stats.stage1Done + "/" + STAGE1_TOTAL, W / 2, 1122);
+      ctx.fillText("RANK: " + grade + "  ·  STAGE " + stats.curStage + ": " + stats.curStageDone + "/" + STAGE1_TOTAL, W / 2, 1122);
       ctx.textAlign = "left";
 
       ctx.fillStyle = "#94a3b8";
