@@ -130,7 +130,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   
     /* v9 Simple Edition: hide clutter & center crosshair */
-    #btnOpenSubmitFact, #mapCrosshair, #revealTrapPill { display: none !important; }
+    #btnOpenSubmitFact, #btnSuggestedLang, #btnLangMenu, #langDropdown, #mapCrosshair, #revealTrapPill { display: none !important; }
     .continent-pill-lbl { cursor: pointer; user-select: none; transition: opacity 0.18s ease; }
     .country-dyn-lbl { cursor: pointer; user-select: none; pointer-events: auto; }
   </style>
@@ -141,13 +141,13 @@
     <!-- Sleek Global Header with Unmissable 1-Tap Language Pill Bar (EN Strict Safe Default) -->
     <header class="glass-card rounded-3xl border border-white/10 px-3 sm:px-4 py-2.5 flex flex-col gap-2 shadow-xl">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-2xl bg-[#c4f82a] text-slate-950 font-black text-sm flex items-center justify-center shadow-[0_0_18px_rgba(196,248,42,0.35)] shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl sm:rounded-2xl bg-[#c4f82a] text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shadow-[0_0_18px_rgba(196,248,42,0.35)] shrink-0">
             ✦
           </div>
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="font-display font-bold tracking-tight text-base sm:text-lg text-white truncate">NoWay<span class="text-[#c4f82a]">Where?</span></span>
-            <span id="setBadge" class="font-display px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#c4f82a]/15 text-[#c4f82a] border border-[#c4f82a]/35 shrink-0">DAILY #01</span>
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <span class="font-display font-bold tracking-tight text-[15px] sm:text-lg text-white whitespace-nowrap shrink-0">NoWay<span class="text-[#c4f82a]">Where?</span></span>
+            <span id="setBadge" class="font-display px-1.5 sm:px-2 py-0.5 rounded-full text-[9.5px] sm:text-[10px] font-bold bg-[#c4f82a]/15 text-[#c4f82a] border border-[#c4f82a]/35 whitespace-nowrap shrink-0">DAILY #01</span>
           </div>
         </div>
 
@@ -164,12 +164,12 @@
             <span>💡</span>
             <span id="lblSubmitFactBtn">+Fact</span>
           </button>
-          <button id="btnOpenPool" type="button" title="World Map Collection & Stages" class="tactile-btn px-2 sm:px-2.5 py-1.5 rounded-xl bg-[#c4f82a]/15 hover:bg-[#c4f82a]/25 border border-[#c4f82a]/45 text-[11px] sm:text-xs font-extrabold text-[#c4f82a] flex items-center gap-1 shadow-[0_0_12px_rgba(196,248,42,0.16)]">
+          <button id="btnOpenPool" type="button" title="World Map Collection & Stages" class="tactile-btn px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-[#c4f82a]/15 hover:bg-[#c4f82a]/25 border border-[#c4f82a]/45 text-[10.5px] sm:text-xs font-extrabold text-[#c4f82a] flex items-center gap-1 shadow-[0_0_12px_rgba(196,248,42,0.16)] shrink-0">
             <span>🗺️</span>
             <span id="headerPoolCount" class="font-display">0/35</span>
           </button>
-          <button id="btnReopenResult" type="button" class="hidden tactile-btn px-2 sm:px-3 py-1.5 rounded-xl bg-[#c4f82a] text-slate-950 text-[11px] sm:text-xs font-extrabold">📊 Results</button>
-          <button id="btnSound" type="button" title="Toggle sound" class="tactile-btn w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs flex items-center justify-center">
+          <button id="btnReopenResult" type="button" title="View Results" class="hidden tactile-btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-[#c4f82a] text-slate-950 text-[10.5px] sm:text-xs font-extrabold shrink-0">📊<span id="lblReopenResultTxt" class="hidden sm:inline ml-1">Results</span></button>
+          <button id="btnSound" type="button" title="Toggle sound" class="tactile-btn w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs flex items-center justify-center shrink-0">
             <span id="soundIcon">🔊</span>
           </button>
         </div>
@@ -188,18 +188,19 @@
       </div>
     </header>
 
-    <!-- Cumulative World Map Progress Strip (Makes Daily Map Collection Obvious on First Visit!) -->
-    <button id="liveAtlasBanner" type="button" class="w-full glass-card rounded-2xl border border-[#c4f82a]/30 hover:border-[#c4f82a]/65 px-3 py-2 flex flex-col gap-1.5 text-left transition shadow-lg group">
+    <!-- Cumulative World Map Progress Strip (Zero text cutoff on 360px mobile & desktop!) -->
+    <button id="liveAtlasBanner" type="button" class="w-full glass-card rounded-2xl border border-[#c4f82a]/30 hover:border-[#c4f82a]/65 px-3 py-2 flex flex-col gap-1 text-left transition shadow-lg group">
       <div class="flex items-center justify-between gap-2 w-full">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="text-sm shrink-0">🌍</span>
-          <span id="liveAtlasStageTag" class="font-display text-[10px] sm:text-[11px] font-black text-[#c4f82a] uppercase tracking-wider shrink-0">STAGE 1 · 0/35</span>
-          <span class="text-slate-500 text-xs shrink-0">·</span>
-          <span id="liveAtlasDesc" class="text-[11px] sm:text-xs font-semibold text-slate-200 truncate">Light 5 countries daily to fill your World Map &amp; unlock Stage 2!</span>
+          <span id="liveAtlasStageTag" class="font-display text-[10.5px] sm:text-[11px] font-black text-[#c4f82a] uppercase tracking-wider shrink-0">STAGE 1 · 0/35</span>
+          <span class="hidden sm:inline text-slate-500 text-xs shrink-0">·</span>
+          <span id="liveAtlasDescDesktop" class="hidden sm:inline text-xs font-semibold text-slate-200 truncate">Light 5 countries daily to fill your World Map &amp; unlock Stage 2!</span>
         </div>
         <span id="liveAtlasCta" class="font-display px-2 py-0.5 rounded-lg bg-[#c4f82a]/15 group-hover:bg-[#c4f82a]/25 border border-[#c4f82a]/40 text-[10px] font-extrabold text-[#c4f82a] shrink-0">🗺️ Atlas ›</span>
       </div>
-      <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+      <div id="liveAtlasDesc" class="sm:hidden text-[11px] font-semibold text-slate-200 leading-snug">Light 5 countries daily to fill your World Map &amp; unlock Stage 2!</div>
+      <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-0.5">
         <div id="liveAtlasBarFill" class="h-full rounded-full bg-gradient-to-r from-[#c4f82a] to-emerald-400 transition-all duration-500" style="width: 3%"></div>
       </div>
     </button>
@@ -5648,6 +5649,8 @@
               : (st.played + " países en tu mapa · ¡Faltan " + rem + " para Etapa " + (sNum + 1) + "!")
           };
           descEl.textContent = msgMap[l] || msgMap.en;
+          const descDesk = document.getElementById('liveAtlasDescDesktop');
+          if (descDesk) descDesk.textContent = msgMap[l] || msgMap.en;
         }
 
         const ctaEl = document.getElementById("liveAtlasCta");
@@ -5793,7 +5796,7 @@
         setTxt("lblV9ReviewMap", L.rm);
         setTxt("btnCopyCardImage", L.cp);
         setTxt("btnOneTapShareLink", L.sh);
-        setTxt("btnReopenResult", L.rb);
+        setTxt("lblReopenResultTxt", (L.rb || "Results").replace(/^📊\s*/, ""));
       }
 
       function renderReviewTabsAndRows() {
