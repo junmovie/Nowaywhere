@@ -130,7 +130,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   
     /* v9 Simple Edition: hide clutter & center crosshair */
-    #btnOpenSubmitFact, #btnOpenPool, #mapCrosshair, #revealTrapPill { display: none !important; }
+    #btnOpenSubmitFact, #mapCrosshair, #revealTrapPill { display: none !important; }
     .continent-pill-lbl { cursor: pointer; user-select: none; transition: opacity 0.18s ease; }
     .country-dyn-lbl { cursor: pointer; user-select: none; pointer-events: auto; }
   </style>
@@ -164,11 +164,11 @@
             <span>💡</span>
             <span id="lblSubmitFactBtn">+Fact</span>
           </button>
-          <button id="btnOpenPool" type="button" title="World Atlas & Stages (Stage 1/6)" class="tactile-btn px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 flex items-center gap-1">
-            <span>🎲</span>
+          <button id="btnOpenPool" type="button" title="World Map Collection & Stages" class="tactile-btn px-2 sm:px-2.5 py-1.5 rounded-xl bg-[#c4f82a]/15 hover:bg-[#c4f82a]/25 border border-[#c4f82a]/45 text-[11px] sm:text-xs font-extrabold text-[#c4f82a] flex items-center gap-1 shadow-[0_0_12px_rgba(196,248,42,0.16)]">
+            <span>🗺️</span>
             <span id="headerPoolCount" class="font-display">0/35</span>
           </button>
-          <button id="btnReopenResult" type="button" class="hidden tactile-btn px-3 py-1.5 rounded-xl bg-[#c4f82a] text-slate-950 text-xs font-extrabold">📊 Results</button>
+          <button id="btnReopenResult" type="button" class="hidden tactile-btn px-2 sm:px-3 py-1.5 rounded-xl bg-[#c4f82a] text-slate-950 text-[11px] sm:text-xs font-extrabold">📊 Results</button>
           <button id="btnSound" type="button" title="Toggle sound" class="tactile-btn w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs flex items-center justify-center">
             <span id="soundIcon">🔊</span>
           </button>
@@ -187,6 +187,22 @@
         </div>
       </div>
     </header>
+
+    <!-- Cumulative World Map Progress Strip (Makes Daily Map Collection Obvious on First Visit!) -->
+    <button id="liveAtlasBanner" type="button" class="w-full glass-card rounded-2xl border border-[#c4f82a]/30 hover:border-[#c4f82a]/65 px-3 py-2 flex flex-col gap-1.5 text-left transition shadow-lg group">
+      <div class="flex items-center justify-between gap-2 w-full">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-sm shrink-0">🌍</span>
+          <span id="liveAtlasStageTag" class="font-display text-[10px] sm:text-[11px] font-black text-[#c4f82a] uppercase tracking-wider shrink-0">STAGE 1 · 0/35</span>
+          <span class="text-slate-500 text-xs shrink-0">·</span>
+          <span id="liveAtlasDesc" class="text-[11px] sm:text-xs font-semibold text-slate-200 truncate">Light 5 countries daily to fill your World Map &amp; unlock Stage 2!</span>
+        </div>
+        <span id="liveAtlasCta" class="font-display px-2 py-0.5 rounded-lg bg-[#c4f82a]/15 group-hover:bg-[#c4f82a]/25 border border-[#c4f82a]/40 text-[10px] font-extrabold text-[#c4f82a] shrink-0">🗺️ Atlas ›</span>
+      </div>
+      <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+        <div id="liveAtlasBarFill" class="h-full rounded-full bg-gradient-to-r from-[#c4f82a] to-emerald-400 transition-all duration-500" style="width: 3%"></div>
+      </div>
+    </button>
 
     <!-- Mobile Round Pips Strip -->
     <div class="flex md:hidden items-center justify-between px-1">
@@ -433,6 +449,27 @@
           <div id="lblV9TopRankersHdr" class="text-[10px] font-extrabold text-[#c4f82a] uppercase tracking-wider mb-1.5">🏆 TODAY'S LIVE TOP 5</div>
           <div id="v9TopRankersList" class="space-y-1 text-xs"></div>
         </div>
+      </div>
+
+      <!-- 2.5 Cumulative World Map Collection Progress Card (누적 세계지도 도감 & 스테이지 진급 현황) -->
+      <div id="v9CumulativeAtlasCard" class="rounded-2xl p-3 bg-gradient-to-br from-[#c4f82a]/[0.08] via-white/[0.04] to-emerald-400/[0.06] border border-[#c4f82a]/35 mb-3">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span id="lblV9CumAtlasHdr" class="text-[11px] font-extrabold text-[#c4f82a] uppercase tracking-wider">🌍 MY WORLD MAP ATLAS · STAGE 1</span>
+          <span id="v9CumAtlasCount" class="font-display px-2 py-0.5 rounded-full text-[10px] font-black bg-[#c4f82a] text-slate-950">0 / 35</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-black/45 border border-white/10 overflow-hidden mb-2">
+          <div id="v9CumAtlasBar" class="h-full rounded-full bg-gradient-to-r from-[#c4f82a] to-emerald-400 transition-all duration-500" style="width: 4%"></div>
+        </div>
+        <div class="rounded-xl overflow-hidden bg-[#070b15] border border-white/15 mb-2 cursor-pointer" id="v9ResAtlasMiniWrap">
+          <canvas id="v9ResAtlasMiniCanvas" width="840" height="360" class="w-full h-auto block"></canvas>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] mb-2.5">
+          <span id="v9CumAtlasColors" class="font-bold text-slate-200">🟢 0 · 🟡 0 · 🔴 0</span>
+          <span id="v9CumAtlasNextHint" class="font-semibold text-emerald-300">Come back tomorrow to light +5 more countries!</span>
+        </div>
+        <button id="btnV9OpenFullAtlas" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#c4f82a]/18 hover:bg-[#c4f82a]/28 text-[#c4f82a] border border-[#c4f82a]/45 flex items-center justify-center gap-1.5">
+          <span id="lblV9OpenFullAtlas">🗺️ View Full World Atlas &amp; Certificate</span>
+        </button>
       </div>
 
       <!-- 3. GeoSports-Style 5-Round Detail Review Map (오답노트 디테일 맵) -->
@@ -3391,7 +3428,7 @@
       document.getElementById("setBadge").textContent = state.duel ? ("⚔️ VS " + (state.duel.name || "ALEX").toUpperCase()) : state.setLabel;
       const sumKm = state.roundKm.reduce((a, b) => a + (Number(b) || 0), 0);
       document.getElementById("mobileTotalKm").textContent = sumKm.toLocaleString("en-US") + " km";
-      document.getElementById("headerPoolCount").textContent = state.playedIds.length + "/" + ALL_CLUES.length;
+      if (typeof refreshLiveAtlasUI === "function") { refreshLiveAtlasUI(); } else { document.getElementById("headerPoolCount").textContent = "0/35"; }
       renderPipsInto("roundPips");
       renderPipsInto("roundPipsMobile");
     }
@@ -4225,7 +4262,44 @@
       return true;
     }
 
+    function syncAtlasFromSavedDays() {
+      try {
+        const m = loadAtlasMap();
+        let changed = false;
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || k.indexOf("nowaywhere_day_v9_") !== 0) continue;
+          const dateStr = k.slice("nowaywhere_day_v9_".length);
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const p = JSON.parse(raw);
+          if (!p || !Array.isArray(p.roundOutcomes)) continue;
+          let dIdx = typeof p.deckIndex === "number" ? p.deckIndex : (dateStr === "2026-12-18" ? 0 : null);
+          if (dIdx === null) {
+            const parts = dateStr.split("-").map(Number);
+            if (parts.length === 3) {
+              const diff = Math.max(0, Math.floor((Date.UTC(parts[0], parts[1] - 1, parts[2]) - Date.UTC(2026, 11, 18)) / 86400000));
+              dIdx = diff % 7;
+            }
+          }
+          const ids = DAILY_DECK_IDS[dIdx];
+          if (!Array.isArray(ids)) continue;
+          ids.forEach((cidStr, rIdx) => {
+            const out = p.roundOutcomes[rIdx];
+            if (!out || out === "pending") return;
+            const clue = CLUE_BY_ID[cidStr];
+            if (!clue || !clue.targetCid || m[clue.targetCid]) return;
+            const km = Array.isArray(p.roundKm) ? Math.round(Number(p.roundKm[rIdx]) || 0) : 0;
+            m[clue.targetCid] = { outcome: out, km, clueId: clue.id, ts: Date.now() };
+            changed = true;
+          });
+        }
+        if (changed) saveAtlasMap(m);
+      } catch (e) {}
+    }
+
     function getAtlasStats() {
+      syncAtlasFromSavedDays();
       const m = loadAtlasMap();
       const entries = Object.values(m);
       const played = entries.length;
@@ -4234,11 +4308,17 @@
       const rose = entries.filter(e => e.outcome === "miss").length;
       const mapPct = ((played / TOTAL_ATLAS_TARGET) * 100).toFixed(1);
       const accPct = played > 0 ? ((lime / played) * 100).toFixed(1) : null;
-      const stage1Done = DAILY_DECK_IDS.flat().filter(id => {
+      const stage1Done = DAILY_DECK_IDS.slice(0, 7).flat().filter(id => {
         const c = CLUE_BY_ID[id];
         return c && m[c.targetCid];
       }).length;
-      return { map: m, played, lime, amber, rose, mapPct, accPct, stage1Done };
+      const stage2Done = DAILY_DECK_IDS.slice(7, 14).flat().filter(id => {
+        const c = CLUE_BY_ID[id];
+        return c && m[c.targetCid];
+      }).length;
+      const curStage = stage1Done >= STAGE1_TOTAL ? 2 : 1;
+      const curStageDone = curStage === 1 ? stage1Done : stage2Done;
+      return { map: m, played, lime, amber, rose, mapPct, accPct, stage1Done, stage2Done, curStage, curStageDone };
     }
 
     function renderAtlasCanvasTo(cvs, opts) {
@@ -4386,12 +4466,58 @@
     function openAtlasModal() {
       const stats = getAtlasStats();
       const l = state.lang || "en";
+      const sNum = stats.curStage;
       const i18n = {
-        en: { k: "WORLD ATLAS · STAGE 1 / 6", t: "Your Plot-Twist World Map", p: "MAP COMPLETED", a: "ACCURACY", lim: "Bullseye", amb: "Close", ros: "Fooled", dp: "STAGE 1 · 7 DAILY SETS (35 UNIQUE COUNTRIES)", cp: "📋 Copy Certificate", sv: "Save Certificate ↓", soon: "Soon" },
-        ko: { k: "세계지도 도감 · STAGE 1 / 6", t: "나만의 반전 세계지도 & 상장", p: "전체 지도 완성률", a: "적중률", lim: "정답", amb: "근접", ros: "낚임", dp: "STAGE 1 · 7일치 세트 (35개 서로 다른 나라)", cp: "📋 상장 이미지 복사", sv: "상장 이미지 저장 ↓", soon: "예정" },
-        ja: { k: "世界地図アトラス · STAGE 1 / 6", t: "あなただけの世界地図＆認定証", p: "地図完成率", a: "正解率", lim: "正解", amb: "惜しい", ros: "引っ掛かり", dp: "STAGE 1 · 全7セット（35か国・重複なし）", cp: "📋 認定証をコピー", sv: "認定証を保存 ↓", soon: "準備中" },
-        zh: { k: "世界地图图鉴 · STAGE 1 / 6", t: "你的反转世界地图与证书", p: "地图完成率", a: "命中率", lim: "命中", amb: "接近", ros: "被坑", dp: "STAGE 1 · 7日关卡（35个不同国家）", cp: "📋 复制证书图片", sv: "保存证书 ↓", soon: "敬请期待" },
-        es: { k: "ATLAS MUNDIAL · ETAPA 1 / 6", t: "Tu Mapa Mundial y Certificado", p: "MAPA COMPLETADO", a: "PRECISIÓN", lim: "Exacto", amb: "Cerca", ros: "Caíste", dp: "ETAPA 1 · 7 RETO DIARIOS (35 PAÍSES ÚNICOS)", cp: "📋 Copiar certificado", sv: "Guardar certificado ↓", soon: "Pronto" }
+        en: {
+          k: "WORLD ATLAS · STAGE " + sNum + " / 6",
+          t: "Your Cumulative World Map",
+          p: "WORLD MAP LIT",
+          a: "BULLSEYE RATE",
+          lim: "Bullseye", amb: "Close", ros: "Fooled",
+          dp: "STAGE " + sNum + " · 7-DAY STAMP TRACKER (5 COUNTRIES / DAY)",
+          cp: "📋 Copy Atlas Card", sv: "Save Atlas Card ↓",
+          lockToast: "🔒 5 new countries unlock daily! Come back tomorrow to fill your map 🌍"
+        },
+        ko: {
+          k: "누적 세계지도 도감 · STAGE " + sNum + " / 6",
+          t: "나만의 반전 세계지도 컬렉션",
+          p: "누적 색칠 국가",
+          a: "정답 적중률",
+          lim: "정답", amb: "근접", ros: "낚임",
+          dp: "STAGE " + sNum + " · 7일 출석 스탬프 (하루 5개국씩 누적 · 7일 완주 시 다음 스테이지!)",
+          cp: "📋 내 세계지도 도감 복사", sv: "도감 이미지 저장 ↓",
+          lockToast: "🔒 매일 새 5개국이 열립니다! 내일 다시 접속해 지도를 채워보세요 🌍"
+        },
+        ja: {
+          k: "累積世界地図アトラス · STAGE " + sNum + " / 6",
+          t: "あなただけの世界地図コレクション",
+          p: "累積達成国",
+          a: "正解率",
+          lim: "正解", amb: "惜しい", ros: "罠",
+          dp: "STAGE " + sNum + " · 7日間スタンプ（毎日5か国ずつ地図に蓄積！）",
+          cp: "📋 世界地図カードをコピー", sv: "画像を保存 ↓",
+          lockToast: "🔒 毎日5か国ずつ解放されます！また明日挑戦して地図を埋めよう 🌍"
+        },
+        zh: {
+          k: "累积世界地图图鉴 · STAGE " + sNum + " / 6",
+          t: "你的专属反转世界地图",
+          p: "已点亮国家",
+          a: "命中率",
+          lim: "命中", amb: "接近", ros: "被坑",
+          dp: "STAGE " + sNum + " · 7日打卡印章（每天点亮5国，满7天升入下一阶段！）",
+          cp: "📋 复制世界地图卡", sv: "保存图鉴图片 ↓",
+          lockToast: "🔒 每天解锁5个新国家！明天再来继续点亮世界地图吧 🌍"
+        },
+        es: {
+          k: "ATLAS MUNDIAL · ETAPA " + sNum + " / 6",
+          t: "Tu Mapa Mundial Acumulativo",
+          p: "MAPA ILUMINADO",
+          a: "PRECISIÓN",
+          lim: "Exacto", amb: "Cerca", ros: "Trampa",
+          dp: "ETAPA " + sNum + " · SELLOS DE 7 DÍAS (5 PAÍSES POR DÍA)",
+          cp: "📋 Copiar Mapa", sv: "Guardar Mapa ↓",
+          lockToast: "🔒 ¡5 nuevos países cada día! Vuelve mañana para completar tu mapa 🌍"
+        }
       };
       const tx = i18n[l] || i18n.en;
       document.getElementById("atlasKicker").textContent = tx.k;
@@ -4405,22 +4531,31 @@
       document.getElementById("btnCopyAtlasCert").textContent = tx.cp;
       document.getElementById("btnSaveAtlasCert").textContent = tx.sv;
 
-      document.getElementById("atlasProgressPct").textContent = stats.mapPct + "%";
-      document.getElementById("atlasProgressSub").textContent = stats.played + " / " + TOTAL_ATLAS_TARGET + (l === "ko" ? "개국" : " countries");
+      document.getElementById("atlasProgressPct").textContent = stats.played + (l === "ko" ? "개국" : "");
+      document.getElementById("atlasProgressSub").textContent = stats.played + " / " + TOTAL_ATLAS_TARGET + (l === "ko" ? "개국 (" + stats.mapPct + "%)" : " countries (" + stats.mapPct + "%)");
       document.getElementById("atlasAccuracyPct").textContent = stats.accPct !== null ? (stats.accPct + "%") : "—";
       document.getElementById("atlasBreakdownSub").textContent = "🟢 " + stats.lime + " · 🟡 " + stats.amber + " · 🔴 " + stats.rose;
-      document.getElementById("atlasStageStatus").textContent = "Stage 1: " + stats.stage1Done + " / " + STAGE1_TOTAL;
+      document.getElementById("atlasStageStatus").textContent = "Stage " + sNum + ": " + stats.curStageDone + " / 35";
 
       renderAtlasCanvasTo(document.getElementById("atlasMapCanvas"));
 
-      // 6-stage pills
+      // 6-stage roadmap pills (Stage 1 & Stage 2 live!)
       const row = document.getElementById("stageRoadmapRow");
       row.innerHTML = "";
       for (let s = 1; s <= 6; s++) {
         const pill = document.createElement("div");
         if (s === 1) {
-          pill.className = "rounded-xl py-1.5 text-[10px] font-extrabold bg-[#c4f82a]/20 border border-[#c4f82a]/60 text-[#c4f82a]";
-          pill.textContent = "S1 · " + stats.stage1Done + "/35";
+          const done1 = stats.stage1Done >= 35;
+          pill.className = "rounded-xl py-1.5 text-[10px] font-extrabold " + (done1
+            ? "bg-emerald-400/20 border border-emerald-400/60 text-emerald-300"
+            : "bg-[#c4f82a]/20 border border-[#c4f82a]/60 text-[#c4f82a]");
+          pill.textContent = (done1 ? "✓ S1" : ("S1·" + stats.stage1Done + "/35"));
+        } else if (s === 2) {
+          const unlocked2 = stats.stage1Done >= 35 || stats.stage2Done > 0;
+          pill.className = "rounded-xl py-1.5 text-[10px] font-extrabold " + (unlocked2
+            ? "bg-[#c4f82a]/20 border border-[#c4f82a]/60 text-[#c4f82a]"
+            : "bg-white/[0.06] border border-white/15 text-slate-300");
+          pill.textContent = unlocked2 ? ("S2·" + stats.stage2Done + "/35") : "🔒 S2";
         } else {
           pill.className = "rounded-xl py-1.5 text-[10px] font-bold bg-white/[0.03] border border-white/10 text-slate-500";
           pill.textContent = "🔒 S" + s;
@@ -4428,31 +4563,54 @@
         row.appendChild(pill);
       }
 
-      // Day 1-7 selector buttons inside Stage 1
+      // Spoiler-Safe Personal 7-Day Stamp Cards (no skipping ahead to spoil future decks!)
       const dRow = document.getElementById("stageDayButtons");
       dRow.innerHTML = "";
-      DAILY_DECK_IDS.forEach((ids, idx) => {
-        const doneCount = ids.filter(id => {
-          const c = CLUE_BY_ID[id];
-          return c && stats.map[c.targetCid];
-        }).length;
+      const prog = typeof loadPersonalStageProg === "function" ? loadPersonalStageProg() : { byDate: {} };
+      const spec = typeof getTodayDailySpec === "function" ? getTodayDailySpec() : { dateKey: "", deckIndex: 0 };
+      const stageOffset = sNum === 1 ? 0 : 7;
+      const stageDates = Object.keys(prog.byDate).filter(d => {
+        const di = Number(prog.byDate[d]);
+        return di >= stageOffset && di < stageOffset + 7;
+      }).sort();
+
+      // Count how many rounds locked today if today belongs to current stage and isn't in stageDates yet
+      const todayInThisStage = (spec.deckIndex >= stageOffset && spec.deckIndex < stageOffset + 7);
+      const todayAlreadyCompleted = stageDates.includes(spec.dateKey);
+      const todayLockedCount = state.roundOutcomes ? state.roundOutcomes.filter(o => o && o !== "pending").length : 0;
+
+      for (let slot = 0; slot < 7; slot++) {
+        const dayNumLabel = stageOffset + slot + 1;
         const btn = document.createElement("button");
         btn.type = "button";
-        const isCurrent = state.setLabel === ("STAGE 1 · D" + (idx + 1));
-        btn.className = "tactile-btn rounded-xl py-2 text-[10px] font-extrabold border " + (isCurrent
-          ? "bg-sky-400/25 border-sky-300 text-sky-100 ring-2 ring-sky-400/60"
-          : (doneCount === 5
-            ? "bg-[#c4f82a]/20 border-[#c4f82a]/50 text-[#c4f82a]"
-            : "bg-white/5 hover:bg-white/15 border-white/15 text-white"));
-        btn.innerHTML = "D" + (idx + 1) + "<div class='text-[9px] font-semibold opacity-75'>" + doneCount + "/5</div>";
-        btn.addEventListener("click", () => {
-          const deck = ids.map(id => CLUE_BY_ID[id]).filter(Boolean);
-          document.getElementById("atlasModal").classList.add("hidden");
-          document.getElementById("resultModal").classList.add("hidden");
-          startDeck("STAGE 1 · D" + (idx + 1), deck, false, true);
-        });
+        if (slot < stageDates.length) {
+          const dKey = stageDates[slot];
+          const isTodayDone = (dKey === spec.dateKey);
+          btn.className = "rounded-xl py-2 text-[10px] font-extrabold border " + (isTodayDone
+            ? "bg-[#c4f82a]/25 border-[#c4f82a] text-[#c4f82a] ring-1 ring-[#c4f82a]/50"
+            : "bg-[#c4f82a]/15 border-[#c4f82a]/45 text-[#c4f82a]");
+          btn.innerHTML = "DAY " + dayNumLabel + "<div class='text-[9px] font-bold'>✓ 5/5</div>";
+          btn.addEventListener("click", () => {
+            if (isTodayDone) {
+              document.getElementById("atlasModal").classList.add("hidden");
+              openResultModal();
+            }
+          });
+        } else if (slot === stageDates.length && todayInThisStage && !todayAlreadyCompleted) {
+          btn.className = "rounded-xl py-2 text-[10px] font-extrabold border bg-sky-400/20 border-sky-300/70 text-sky-100 ring-1 ring-sky-400/50";
+          btn.innerHTML = "DAY " + dayNumLabel + "<div class='text-[9px] font-bold'>" + todayLockedCount + "/5</div>";
+          btn.addEventListener("click", () => {
+            document.getElementById("atlasModal").classList.add("hidden");
+          });
+        } else {
+          btn.className = "tactile-btn rounded-xl py-2 text-[10px] font-bold border bg-white/[0.03] border-white/10 text-slate-500";
+          btn.innerHTML = "DAY " + dayNumLabel + "<div class='text-[9px]'>🔒</div>";
+          btn.addEventListener("click", () => {
+            showToastMsg(tx.lockToast);
+          });
+        }
         dRow.appendChild(btn);
-      });
+      }
 
       document.getElementById("atlasModal").classList.remove("hidden");
     }
@@ -5384,11 +5542,149 @@
       if (UI_I18N.zh) UI_I18N.zh.guideHtml = '点击地图上的<strong class="text-[#c4f82a]">大洲名称</strong>放大并轻触国家（也可在上方直接搜索）。';
       if (UI_I18N.es) UI_I18N.es.guideHtml = 'Toca un <strong class="text-[#c4f82a]">continente</strong> para acercar y elige el país (o búscalo arriba).';
 
+      window.refreshLiveAtlasUI = function() {
+        if (typeof getAtlasStats !== "function") return;
+        const st = getAtlasStats();
+        const l = state.lang || "en";
+        const sNum = st.curStage || 1;
+        const sDone = st.curStageDone || 0;
+        const rem = Math.max(0, 35 - sDone);
+        const remDays = Math.max(1, Math.ceil(rem / 5));
+
+        const hCnt = document.getElementById("headerPoolCount");
+        if (hCnt) {
+          hCnt.textContent = (sNum > 1 ? ("S" + sNum + "·") : "") + sDone + "/35";
+        }
+
+        const tagEl = document.getElementById("liveAtlasStageTag");
+        if (tagEl) {
+          tagEl.textContent = "STAGE " + sNum + " · " + sDone + "/35";
+        }
+
+        const descEl = document.getElementById("liveAtlasDesc");
+        if (descEl) {
+          const msgMap = {
+            en: sDone === 0
+              ? ("Light 5 countries daily to build your World Map & unlock Stage " + (sNum + 1) + "!")
+              : (rem > 0
+                  ? (st.played + " countries lit on your map · " + rem + " left to unlock Stage " + (sNum + 1) + "!")
+                  : ("Stage " + sNum + " complete! Your World Map has " + st.played + " countries lit!")),
+            ko: sDone === 0
+              ? ("매일 5개국씩 색칠 누적! 35개국 모으면 STAGE " + (sNum + 1) + " 잠금 해제")
+              : (rem > 0
+                  ? ("내 세계지도 " + st.played + "개국 색칠됨 · STAGE " + (sNum + 1) + " 오픈까지 " + rem + "개국 남음!")
+                  : ("STAGE " + sNum + " 정복 완료! 총 " + st.played + "개국이 내 지도에 색칠됐어요")),
+            ja: sDone === 0
+              ? ("毎日5か国ずつ世界地図に蓄積！35か国達成でSTAGE " + (sNum + 1) + "解放")
+              : ("世界地図に" + st.played + "か国記録済み · STAGE " + (sNum + 1) + "まで残り" + rem + "か国！"),
+            zh: sDone === 0
+              ? ("每天点亮5国累积世界地图！满35国解锁STAGE " + (sNum + 1))
+              : ("已点亮世界地图 " + st.played + " 国 · 距STAGE " + (sNum + 1) + "还差 " + rem + " 国！"),
+            es: sDone === 0
+              ? ("¡Ilumina 5 países al día en tu Mapa Mundial para abrir Etapa " + (sNum + 1) + "!")
+              : (st.played + " países en tu mapa · ¡Faltan " + rem + " para Etapa " + (sNum + 1) + "!")
+          };
+          descEl.textContent = msgMap[l] || msgMap.en;
+        }
+
+        const ctaEl = document.getElementById("liveAtlasCta");
+        if (ctaEl) {
+          const ctaMap = { en: "🗺️ Atlas ›", ko: "🗺️ 도감 ›", ja: "🗺️ 図鑑 ›", zh: "🗺️ 图鉴 ›", es: "🗺️ Atlas ›" };
+          ctaEl.textContent = ctaMap[l] || ctaMap.en;
+        }
+
+        const barEl = document.getElementById("liveAtlasBarFill");
+        if (barEl) {
+          barEl.style.width = Math.max(3, Math.min(100, Math.round((sDone / 35) * 100))) + "%";
+        }
+
+        // Also refresh Result Modal Cumulative Atlas Card if present
+        const resHdr = document.getElementById("lblV9CumAtlasHdr");
+        if (resHdr) {
+          const hdrMap = {
+            en: "🌍 MY CUMULATIVE WORLD MAP · STAGE " + sNum,
+            ko: "🌍 내 누적 세계지도 도감 · STAGE " + sNum,
+            ja: "🌍 累積世界地図コレクション · STAGE " + sNum,
+            zh: "🌍 我的累积世界地图 · STAGE " + sNum,
+            es: "🌍 MI MAPA MUNDIAL ACUMULADO · ETAPA " + sNum
+          };
+          resHdr.textContent = hdrMap[l] || hdrMap.en;
+        }
+        const resCnt = document.getElementById("v9CumAtlasCount");
+        if (resCnt) {
+          resCnt.textContent = sDone + " / 35" + (l === "ko" ? "개국" : "");
+        }
+        const resBar = document.getElementById("v9CumAtlasBar");
+        if (resBar) {
+          resBar.style.width = Math.max(4, Math.min(100, Math.round((sDone / 35) * 100))) + "%";
+        }
+        const resCols = document.getElementById("v9CumAtlasColors");
+        if (resCols) {
+          resCols.textContent = "🟢 " + st.lime + " · 🟡 " + st.amber + " · 🔴 " + st.rose + (l === "ko" ? (" (총 " + st.played + "개국)") : (" (" + st.played + " total)"));
+        }
+        const resHint = document.getElementById("v9CumAtlasNextHint");
+        if (resHint) {
+          const hintMap = {
+            en: rem > 0
+              ? ("+" + rem + " countries (" + remDays + "d) to unlock STAGE " + (sNum + 1) + "!")
+              : ("🎉 STAGE " + sNum + " cleared! Next stage unlocked!"),
+            ko: rem > 0
+              ? (rem + "개국(" + remDays + "일) 더 채우면 STAGE " + (sNum + 1) + " 오픈!")
+              : ("🎉 STAGE " + sNum + " 완성! 다음 스테이지가 열립니다!"),
+            ja: rem > 0
+              ? ("あと" + rem + "か国（" + remDays + "日）でSTAGE " + (sNum + 1) + "解放！")
+              : ("🎉 STAGE " + sNum + "コンプリート！"),
+            zh: rem > 0
+              ? ("再点亮 " + rem + " 国（" + remDays + "天）解锁 STAGE " + (sNum + 1) + "！")
+              : ("🎉 STAGE " + sNum + " 已通关！"),
+            es: rem > 0
+              ? ("¡+" + rem + " países (" + remDays + "d) para abrir ETAPA " + (sNum + 1) + "!")
+              : ("🎉 ¡ETAPA " + sNum + " completada!")
+          };
+          resHint.textContent = hintMap[l] || hintMap.en;
+        }
+        const btnOpenLbl = document.getElementById("lblV9OpenFullAtlas");
+        if (btnOpenLbl) {
+          const bMap = {
+            en: "🗺️ Open Full World Atlas & Certificate",
+            ko: "🗺️ 내 누적 세계지도 크게 보기 & 도감 카드 저장",
+            ja: "🗺️ 累積世界地図を大きく見る＆認定証保存",
+            zh: "🗺️ 查看完整世界地图与保存证书",
+            es: "🗺️ Ver Mapa Mundial Completo y Certificado"
+          };
+          btnOpenLbl.textContent = bMap[l] || bMap.en;
+        }
+        const miniCvs = document.getElementById("v9ResAtlasMiniCanvas");
+        if (miniCvs && state.countries && state.countries.length && typeof renderAtlasCanvasTo === "function") {
+          renderAtlasCanvasTo(miniCvs);
+        }
+      };
+
+      const liveBannerBtn = document.getElementById("liveAtlasBanner");
+      if (liveBannerBtn) {
+        liveBannerBtn.addEventListener("click", () => {
+          if (typeof openAtlasModal === "function") openAtlasModal();
+        });
+      }
+      const resFullAtlasBtn = document.getElementById("btnV9OpenFullAtlas");
+      if (resFullAtlasBtn) {
+        resFullAtlasBtn.addEventListener("click", () => {
+          if (typeof openAtlasModal === "function") openAtlasModal();
+        });
+      }
+      const resMiniWrap = document.getElementById("v9ResAtlasMiniWrap");
+      if (resMiniWrap) {
+        resMiniWrap.addEventListener("click", () => {
+          if (typeof openAtlasModal === "function") openAtlasModal();
+        });
+      }
+
       // 2. Hook setupMap & applyLanguageToStaticUI
       const origSetupMap = setupMap;
       setupMap = function(countries) {
         origSetupMap(countries);
         initProgressiveLabelsLayer();
+        if (typeof window.refreshLiveAtlasUI === 'function') window.refreshLiveAtlasUI();
       };
 
       const origApplyLang = applyLanguageToStaticUI;
@@ -5396,6 +5692,7 @@
         origApplyLang();
         refreshAllV9LabelStrings();
         localizeV9ResultStaticLabels();
+        if (typeof window.refreshLiveAtlasUI === 'function') window.refreshLiveAtlasUI();
         const rm = document.getElementById("resultModal");
         if (rm && !rm.classList.contains("hidden")) {
           openResultModal();
@@ -5407,6 +5704,7 @@
       confirmSelectedCountry = function() {
         origConfirm();
         saveTodayProgressV9();
+        if (typeof window.refreshLiveAtlasUI === 'function') window.refreshLiveAtlasUI();
       };
 
       function localizeV9ResultStaticLabels() {
@@ -5513,6 +5811,7 @@
         if (reopenBtn) reopenBtn.classList.remove("hidden");
 
         localizeV9ResultStaticLabels();
+        if (typeof window.refreshLiveAtlasUI === 'function') window.refreshLiveAtlasUI();
         const spec = getTodayDailySpec();
         const summary = buildShareSummary();
         const myPts = calcDeckPoints();
