@@ -496,6 +496,23 @@
         </button>
       </div>
 
+      <!-- 4.5 Zero-Server Daily Reminder (1-tap recurring .ics + Home Screen tip) -->
+      <div id="remindWrap" class="mt-2">
+        <button id="btnToggleRemindDrawer" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-2xl text-xs font-bold bg-white/[0.05] hover:bg-white/[0.10] text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
+          <span id="lblRemindToggle">🔔 Remind Me Tomorrow</span>
+        </button>
+        <div id="remindDrawer" class="hidden mt-2 rounded-2xl p-3 bg-black/35 border border-white/10 space-y-2">
+          <button id="btnDownloadDailyIcs" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white/12 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center gap-1.5">
+            <span id="lblRemindIcsBtn">📅 Add Daily Calendar Alert</span>
+          </button>
+          <p id="remindIcsStatus" class="hidden text-[11px] font-semibold text-[#c4f82a] text-center leading-snug"></p>
+          <p id="lblRemindIcsNote" class="text-[10px] text-slate-400 text-center leading-snug">Triggers daily right after 00:00 UTC in your local time · Zero account needed</p>
+          <div class="pt-2 border-t border-white/10 text-[10px] text-slate-300 text-center leading-snug">
+            <span id="lblRemindHomeTip">📲 Or pin it: Safari Share → Add to Home Screen · Chrome Menu → Install app</span>
+          </div>
+        </div>
+      </div>
+
       <!-- Hidden Legacy Stubs so existing bindings never error -->
       <div class="hidden">
         <span id="lblSumError"></span><span id="lblExactHits"></span>
@@ -9592,6 +9609,171 @@
       </div>
     </div>
   </div>
+  <script>
+    (function () {
+      const REMIND_I18N = {
+        en: {
+          toggle: "🔔 Remind Me Tomorrow",
+          icsBtn: "📅 Add Daily Calendar Alert",
+          note: "Triggers daily at 00:05 UTC in your local time · No signup, no spam",
+          saved: "✓ Saved! Open the calendar file to enable your daily alert.",
+          tip: "📲 Or pin it: Safari Share → Add to Home Screen · Chrome Menu → Install",
+          evTitle: "NoWayWhere? — New Daily 5-Round Map Drop",
+          evDesc: "5 fresh origin plot twists are live! Play in 60 seconds: https://nowaywhere.vercel.app"
+        },
+        ko: {
+          toggle: "🔔 내일 알림 받기",
+          icsBtn: "📅 매일 캘린더 알림 등록",
+          note: "매일 00:05 UTC(한국 오전 9:05)에 울립니다 · 로그인·스팸 없음",
+          saved: "✓ 저장 완료! 내려받은 캘린더 파일을 열어 매일 알림을 추가하세요.",
+          tip: "📲 홈 화면에 추가: Safari 공유 → 홈 화면에 추가 · Chrome 메뉴 → 앱 설치",
+          evTitle: "NoWayWhere? — 오늘의 반전 세계지도 5문제 오픈",
+          evDesc: "새로운 5개의 반전 기원 문제가 열렸어요! 60초 플레이: https://nowaywhere.vercel.app"
+        },
+        ja: {
+          toggle: "🔔 明日もリマインドを受け取る",
+          icsBtn: "📅 毎日のカレンダー通知を追加",
+          note: "毎日 00:05 UTC（日本時間 9:05）に通知 · 登録不要・スパムなし",
+          saved: "✓ 保存しました！ファイルを開いてカレンダーに追加してください。",
+          tip: "📲 ホームに追加: Safari 共有 → ホーム画面に追加 · Chrome メニュー → インストール",
+          evTitle: "NoWayWhere? — 今日のどんでん返し地図5問",
+          evDesc: "新しい5問が公開されました！60秒でプレイ: https://nowaywhere.vercel.app"
+        },
+        zh: {
+          toggle: "🔔 明天提醒我来玩",
+          icsBtn: "📅 添加每日日历提醒",
+          note: "每天 00:05 UTC（按本地时间提醒）· 无需登录",
+          saved: "✓ 已下载！打开日历文件即可开启每日提醒。",
+          tip: "📲 添加到主屏幕：Safari 分享 → 添加到主屏幕 · Chrome 菜单 → 安装应用",
+          evTitle: "NoWayWhere? — 今日5道反转世界地图题已更新",
+          evDesc: "新题目上线啦！60秒挑战：https://nowaywhere.vercel.app"
+        },
+        es: {
+          toggle: "🔔 Recordarme mañana",
+          icsBtn: "📅 Añadir alerta diaria al calendario",
+          note: "A diario a las 00:05 UTC en tu hora local · Sin registro ni spam",
+          saved: "✓ ¡Guardado! Abre el archivo para activar la alerta diaria.",
+          tip: "📲 O fíjalo: Safari Compartir → Añadir a inicio · Chrome Menú → Instalar",
+          evTitle: "NoWayWhere? — 5 nuevos giros diarios en el mapa",
+          evDesc: "¡Ya están listas 5 nuevas pistas! Juega en 60s: https://nowaywhere.vercel.app"
+        }
+      };
+
+      function getLang() {
+        try {
+          if (window.state && window.state.lang && REMIND_I18N[window.state.lang]) return window.state.lang;
+          const attr = (document.documentElement.getAttribute("lang") || "").slice(0, 2).toLowerCase();
+          if (REMIND_I18N[attr]) return attr;
+          const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+          if (REMIND_I18N[nav]) return nav;
+        } catch (e) {}
+        return "en";
+      }
+
+      function syncRemindLabels() {
+        const L = REMIND_I18N[getLang()] || REMIND_I18N.en;
+        const map = {
+          lblRemindToggle: L.toggle,
+          lblRemindIcsBtn: L.icsBtn,
+          lblRemindIcsNote: L.note,
+          lblRemindHomeTip: L.tip
+        };
+        Object.keys(map).forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = map[id];
+        });
+      }
+
+      function pad2(n) { return String(n).padStart(2, "0"); }
+      function fmtUtc(d) {
+        return d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) +
+          "T" + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + "Z";
+      }
+
+      function trackEvent(name) {
+        try {
+          if (typeof window.clarity === "function") window.clarity("event", name);
+        } catch (e) {}
+      }
+
+      function downloadDailyIcs() {
+        const L = REMIND_I18N[getLang()] || REMIND_I18N.en;
+        const now = new Date();
+        // Next 00:05 UTC drop
+        const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 5, 0));
+        if (start <= now) start.setUTCDate(start.getUTCDate() + 1);
+        const end = new Date(start.getTime() + 5 * 60 * 1000);
+        const ics = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//NoWayWhere//Daily Map Drop//EN",
+          "CALSCALE:GREGORIAN",
+          "METHOD:PUBLISH",
+          "BEGIN:VEVENT",
+          "UID:nowaywhere-daily-drop@nowaywhere.vercel.app",
+          "DTSTAMP:" + fmtUtc(now),
+          "DTSTART:" + fmtUtc(start),
+          "DTEND:" + fmtUtc(end),
+          "RRULE:FREQ=DAILY",
+          "SUMMARY:" + L.evTitle,
+          "DESCRIPTION:" + L.evDesc,
+          "URL:https://nowaywhere.vercel.app",
+          "BEGIN:VALARM",
+          "ACTION:DISPLAY",
+          "DESCRIPTION:" + L.evTitle,
+          "TRIGGER:PT0M",
+          "END:VALARM",
+          "END:VEVENT",
+          "END:VCALENDAR"
+        ].join("\r\n");
+
+        const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "nowaywhere-daily-reminder.ics";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 400);
+
+        const st = document.getElementById("remindIcsStatus");
+        if (st) {
+          st.textContent = L.saved;
+          st.classList.remove("hidden");
+        }
+        trackEvent("reminder_ics_download");
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        syncRemindLabels();
+        const toggleBtn = document.getElementById("btnToggleRemindDrawer");
+        const drawer = document.getElementById("remindDrawer");
+        const icsBtn = document.getElementById("btnDownloadDailyIcs");
+
+        if (toggleBtn && drawer) {
+          toggleBtn.addEventListener("click", () => {
+            syncRemindLabels();
+            const isHidden = drawer.classList.toggle("hidden");
+            if (!isHidden) trackEvent("reminder_click");
+          });
+        }
+        if (icsBtn) {
+          icsBtn.addEventListener("click", downloadDailyIcs);
+        }
+
+        // Re-sync labels whenever the result modal opens (after language switch)
+        const rm = document.getElementById("resultModal");
+        if (rm && window.MutationObserver) {
+          new MutationObserver(() => {
+            if (!rm.classList.contains("hidden")) syncRemindLabels();
+          }).observe(rm, { attributes: true, attributeFilter: ["class"] });
+        }
+      });
+    })();
+  </script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
