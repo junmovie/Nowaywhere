@@ -498,11 +498,11 @@
 
       <!-- 4.5 Zero-Server Daily Reminder (1-tap recurring .ics + Home Screen tip) -->
       <div id="remindWrap" class="mt-2">
-        <button id="btnToggleRemindDrawer" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-2xl text-xs font-bold bg-white/[0.05] hover:bg-white/[0.10] text-slate-200 border border-white/10 flex items-center justify-center gap-1.5 transition">
+        <button id="btnToggleRemindDrawer" type="button" aria-expanded="false" class="tactile-btn cursor-pointer w-full py-2.5 px-3 rounded-2xl text-xs font-bold bg-white/[0.06] hover:bg-white/[0.12] active:scale-[0.99] text-slate-100 border border-white/15 flex items-center justify-center gap-1.5 transition">
           <span id="lblRemindToggle">🔔 Remind Me Tomorrow</span>
         </button>
         <div id="remindDrawer" class="hidden mt-2 rounded-2xl p-3 bg-black/35 border border-white/10 space-y-2">
-          <button id="btnDownloadDailyIcs" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white/12 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center gap-1.5">
+          <button id="btnDownloadDailyIcs" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold cursor-pointer bg-[#c4f82a]/20 hover:bg-[#c4f82a]/30 text-[#c4f82a] border border-[#c4f82a]/40 flex items-center justify-center gap-1.5">
             <span id="lblRemindIcsBtn">📅 Add Daily Calendar Alert</span>
           </button>
           <p id="remindIcsStatus" class="hidden text-[11px] font-semibold text-[#c4f82a] text-center leading-snug"></p>
@@ -9661,6 +9661,7 @@
 
       function getLang() {
         try {
+          if (typeof state !== "undefined" && state && state.lang && REMIND_I18N[state.lang]) return state.lang;
           if (window.state && window.state.lang && REMIND_I18N[window.state.lang]) return window.state.lang;
           const attr = (document.documentElement.getAttribute("lang") || "").slice(0, 2).toLowerCase();
           if (REMIND_I18N[attr]) return attr;
@@ -9672,8 +9673,11 @@
 
       function syncRemindLabels() {
         const L = REMIND_I18N[getLang()] || REMIND_I18N.en;
+        const drawer = document.getElementById("remindDrawer");
+        const isOpen = drawer && !drawer.classList.contains("hidden");
+        const lbl = document.getElementById("lblRemindToggle");
+        if (lbl) lbl.textContent = L.toggle + (isOpen ? " ▴" : " ▾");
         const map = {
-          lblRemindToggle: L.toggle,
           lblRemindIcsBtn: L.icsBtn,
           lblRemindIcsNote: L.note,
           lblRemindHomeTip: L.tip
@@ -9696,10 +9700,35 @@
         } catch (e) {}
       }
 
+      function scrollModalToRemind() {
+        try {
+          const drawer = document.getElementById("remindDrawer");
+          const modalCard = document.querySelector("#resultModal > div");
+          if (modalCard) {
+            modalCard.scrollTo({ top: modalCard.scrollHeight, behavior: "smooth" });
+          }
+          if (drawer && drawer.scrollIntoView) {
+            drawer.scrollIntoView({ behavior: "smooth", block: "end" });
+          }
+        } catch (e) {}
+      }
+
+      function toggleRemindDrawer() {
+        const drawer = document.getElementById("remindDrawer");
+        const toggleBtn = document.getElementById("btnToggleRemindDrawer");
+        if (!drawer) return;
+        const nowHidden = drawer.classList.toggle("hidden");
+        syncRemindLabels();
+        if (toggleBtn) toggleBtn.setAttribute("aria-expanded", String(!nowHidden));
+        if (!nowHidden) {
+          trackEvent("reminder_click");
+          setTimeout(scrollModalToRemind, 30);
+        }
+      }
+
       function downloadDailyIcs() {
         const L = REMIND_I18N[getLang()] || REMIND_I18N.en;
         const now = new Date();
-        // Next 00:05 UTC drop
         const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 5, 0));
         if (start <= now) start.setUTCDate(start.getUTCDate() + 1);
         const end = new Date(start.getTime() + 5 * 60 * 1000);
@@ -9732,46 +9761,53 @@
         const a = document.createElement("a");
         a.href = url;
         a.download = "nowaywhere-daily-reminder.ics";
+        a.rel = "noopener";
         document.body.appendChild(a);
         a.click();
         setTimeout(() => {
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
-        }, 400);
+        }, 500);
 
         const st = document.getElementById("remindIcsStatus");
         if (st) {
           st.textContent = L.saved;
           st.classList.remove("hidden");
         }
+        setTimeout(scrollModalToRemind, 40);
         trackEvent("reminder_ics_download");
       }
 
-      document.addEventListener("DOMContentLoaded", () => {
+      // Bind directly & immediately + via document delegation so iOS Safari never misses a tap
+      document.addEventListener("click", (ev) => {
+        const t = ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest("#btnToggleRemindDrawer")) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          toggleRemindDrawer();
+        } else if (t.closest("#btnDownloadDailyIcs")) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          downloadDailyIcs();
+        }
+      }, true);
+
+      function initRemind() {
         syncRemindLabels();
-        const toggleBtn = document.getElementById("btnToggleRemindDrawer");
-        const drawer = document.getElementById("remindDrawer");
-        const icsBtn = document.getElementById("btnDownloadDailyIcs");
-
-        if (toggleBtn && drawer) {
-          toggleBtn.addEventListener("click", () => {
-            syncRemindLabels();
-            const isHidden = drawer.classList.toggle("hidden");
-            if (!isHidden) trackEvent("reminder_click");
-          });
-        }
-        if (icsBtn) {
-          icsBtn.addEventListener("click", downloadDailyIcs);
-        }
-
-        // Re-sync labels whenever the result modal opens (after language switch)
         const rm = document.getElementById("resultModal");
         if (rm && window.MutationObserver) {
           new MutationObserver(() => {
             if (!rm.classList.contains("hidden")) syncRemindLabels();
           }).observe(rm, { attributes: true, attributeFilter: ["class"] });
         }
-      });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initRemind);
+      } else {
+        initRemind();
+      }
     })();
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
