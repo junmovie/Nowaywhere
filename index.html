@@ -392,9 +392,9 @@
 
         <!-- Visual Comparison Bar -->
         <div class="relative z-10 mt-2.5 rounded-xl bg-black/35 border border-white/10 px-3 py-2">
-          <div class="flex items-center justify-between text-[11px] font-extrabold mb-1">
-            <span id="v9VsAvgVerdict" class="text-[#c4f82a]">Above average!</span>
-            <span id="v9RankLine" class="text-slate-300 font-display">Rank Tier</span>
+          <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold mb-1">
+            <span id="v9VsAvgVerdict" class="text-[#c4f82a] truncate">Above average!</span>
+            <span id="v9RankLine" class="text-slate-300 font-display whitespace-nowrap shrink-0">Rank Tier</span>
           </div>
           <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden relative">
             <div id="v9AvgMarker" class="absolute top-0 bottom-0 w-0.5 bg-amber-300 z-10" style="left:54%" title="Players Average"></div>
@@ -5983,7 +5983,17 @@
           if (!AC) return;
           audioCtx = new AC();
         }
-        if (audioCtx.state === "suspended") audioCtx.resume();
+        if (audioCtx.state === "suspended") {
+          const p = audioCtx.resume();
+          if (p && typeof p.then === "function") {
+            p.then(() => {
+              if (audioCtx && audioCtx.state === "running" && kind !== "tick") {
+                playTone(kind);
+              }
+            }).catch(() => {});
+            return;
+          }
+        }
         const now = audioCtx.currentTime;
         if (kind === "tick") {
           const ms = performance.now();
@@ -8313,11 +8323,28 @@
           if (sameDeckRows.length > 0) todayRows.splice(0, todayRows.length, ...sameDeckRows);
           const kms = todayRows.map(r => Number(r.total_km) || 0);
           const roundedMyKm = Math.round(Number(myKm) || 0);
-          if (!kms.some(k => Math.abs(k - roundedMyKm) <= 1)) {
+          const myRowPresent = kms.some(k => Math.abs(k - roundedMyKm) <= 1);
+          if (!myRowPresent) {
             kms.push(roundedMyKm);
           }
           const avgKm = Math.round(kms.reduce((a, b) => a + b, 0) / kms.length);
-          const avgPts = Math.max(180, Math.min(860, Math.round(1000 * Math.exp(-avgKm / 13000))));
+          function estRowPts(row) {
+            const km = Math.max(0, Number(row.total_km) || 0);
+            const hits = Math.max(0, Math.min(5, Number(row.exact_hits) || 0));
+            const misses = 5 - hits;
+            if (misses <= 0) return 1000;
+            const avgMissKm = km / misses;
+            return hits * 200 + misses * calcRoundPoints(avgMissKm, false);
+          }
+          const ptsList = todayRows.map(r => {
+            const rk = Math.round(Number(r.total_km) || 0);
+            if (Math.abs(rk - roundedMyKm) <= 1) return myPts;
+            return estRowPts(r);
+          });
+          if (!myRowPresent) ptsList.push(myPts);
+          const avgPts = ptsList.length <= 1
+            ? myPts
+            : Math.round(ptsList.reduce((a, b) => a + b, 0) / ptsList.length);
           const strictlyBetter = kms.filter(k => k < roundedMyKm).length;
           const rankPos = strictlyBetter + 1;
           const todayCount = Math.max(kms.length, rankPos);
@@ -9263,7 +9290,7 @@
             const b = document.createElement("button");
             b.type = "button";
             const active = v9ReviewFocusIdx === o.idx;
-            b.className = "px-2 py-0.5 rounded-lg text-[10px] font-extrabold transition " + (active
+            b.className = "px-2 py-0.5 rounded-lg text-[10px] font-extrabold whitespace-nowrap shrink-0 transition " + (active
               ? "bg-[#c4f82a] text-slate-950"
               : "bg-white/10 hover:bg-white/20 text-slate-300");
             b.textContent = o.lbl;
@@ -9368,24 +9395,34 @@
           const diff = myPts - cr.avgPts;
           const verdEl = document.getElementById("v9VsAvgVerdict");
           if (verdEl) {
-            if (diff >= 0) {
-              verdEl.className = "text-[#c4f82a]";
+            if (hasLiveRank && cr.liveToday === 1) {
+              verdEl.className = "text-[#c4f82a] truncate";
               verdEl.textContent = l === "ko"
-                ? ("참여자 평균보다 +" + diff + "점 높아요! 🔥")
-                : ("+" + diff + " pts above player average! 🔥");
+                ? "오늘 첫 번째 도전자! 🔥"
+                : "First player on today's board! 🔥";
+            } else if (diff > 0) {
+              verdEl.className = "text-[#c4f82a] truncate";
+              verdEl.textContent = l === "ko"
+                ? ("평균보다 +" + diff + "점 높아요! 🔥")
+                : ("+" + diff + " pts vs avg! 🔥");
+            } else if (diff === 0) {
+              verdEl.className = "text-sky-300 truncate";
+              verdEl.textContent = l === "ko"
+                ? "딱 평균 점수!"
+                : "Right on average!";
             } else {
-              verdEl.className = "text-amber-300";
+              verdEl.className = "text-amber-300 truncate";
               verdEl.textContent = l === "ko"
-                ? ("참여자 평균까지 " + Math.abs(diff) + "점 차이!")
-                : (Math.abs(diff) + " pts shy of player average");
+                ? ("평균까지 " + Math.abs(diff) + "점 차이")
+                : (Math.abs(diff) + " pts shy of avg");
             }
           }
           const rankLine = document.getElementById("v9RankLine");
           if (rankLine) {
             rankLine.textContent = hasLiveRank
               ? (l === "ko"
-                  ? ("오늘 " + cr.liveToday.toLocaleString("en-US") + "명 중 " + cr.rankPos.toLocaleString("en-US") + "위 (상위 " + cr.topPct + "%)")
-                  : ("Rank #" + cr.rankPos.toLocaleString("en-US") + " of " + cr.liveToday.toLocaleString("en-US") + " (Top " + cr.topPct + "%)"))
+                  ? (cr.rankPos.toLocaleString("en-US") + "/" + cr.liveToday.toLocaleString("en-US") + "위 · 상위 " + cr.topPct + "%")
+                  : ("#" + cr.rankPos.toLocaleString("en-US") + "/" + cr.liveToday.toLocaleString("en-US") + " · Top " + cr.topPct + "%"))
               : (l === "ko" ? ("내 랭킹: 상위 " + cr.topPct + "%") : ("Rank: Top " + cr.topPct + "%"));
           }
           const avgMarker = document.getElementById("v9AvgMarker");
@@ -9808,6 +9845,16 @@
       } else {
         initRemind();
       }
+      // Unlock Web Audio on first touch/click for iOS Safari
+      const unlockAudio = () => {
+        try {
+          if (typeof audioCtx !== "undefined" && audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+        } catch (e) {}
+      };
+      document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
+      document.addEventListener("touchstart", unlockAudio, { once: true, passive: true });
     })();
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
