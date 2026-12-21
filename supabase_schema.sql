@@ -143,3 +143,33 @@ grant execute on function public.get_daily_crowd_stats(date, integer) to anon;
 grant select, insert on public.daily_scores to anon;
 grant select, insert, update on public.clue_country_votes to anon;
 grant insert on public.fact_submissions to anon;
+
+-- 7. v17 글로벌 누적 랭킹 (atlas_scores)
+CREATE TABLE IF NOT EXISTS public.atlas_scores (
+  player_id text PRIMARY KEY,
+  player_name text NOT NULL DEFAULT 'Explorer',
+  total_score integer NOT NULL DEFAULT 0,
+  countries_count integer NOT NULL DEFAULT 0,
+  first_try_rate numeric(5,1) NOT NULL DEFAULT 0,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_atlas_scores_rank
+  ON public.atlas_scores (total_score DESC, first_try_rate DESC, updated_at ASC);
+
+ALTER TABLE public.atlas_scores ENABLE ROW LEVEL SECURITY;
+
+GRANT SELECT, INSERT, UPDATE ON public.atlas_scores TO anon, authenticated;
+REVOKE DELETE ON public.atlas_scores FROM anon, authenticated;
+
+DROP POLICY IF EXISTS "atlas_scores_select" ON public.atlas_scores;
+CREATE POLICY "atlas_scores_select"
+  ON public.atlas_scores FOR SELECT TO anon, authenticated USING (true);
+
+DROP POLICY IF EXISTS "atlas_scores_insert" ON public.atlas_scores;
+CREATE POLICY "atlas_scores_insert"
+  ON public.atlas_scores FOR INSERT TO anon, authenticated WITH CHECK (true);
+
+DROP POLICY IF EXISTS "atlas_scores_update" ON public.atlas_scores;
+CREATE POLICY "atlas_scores_update"
+  ON public.atlas_scores FOR UPDATE TO anon, authenticated USING (true) WITH CHECK (true);

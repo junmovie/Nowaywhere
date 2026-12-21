@@ -508,6 +508,13 @@
           <span id="lblV9CumAtlasHdr" class="text-[11px] font-extrabold text-[#c4f82a] uppercase tracking-wider">🌍 MY WORLD MAP ATLAS · STAGE 1</span>
           <span id="v9CumAtlasCount" class="font-display px-2 py-0.5 rounded-full text-[10px] font-black bg-[#c4f82a] text-slate-950">0 / 35</span>
         </div>
+        <div id="v17ResultScoreRow" class="flex items-center justify-between gap-2 flex-nowrap mb-2 px-2.5 py-1.5 rounded-xl bg-black/35 border border-amber-400/30">
+          <span id="v17ResultScoreLabel" class="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider truncate min-w-0">TOTAL SCORE</span>
+          <div class="flex items-center justify-end gap-1.5 shrink-0 flex-nowrap">
+            <span id="v17ResultTotalScore" class="font-display text-sm font-black text-white leading-none whitespace-nowrap">0 pts</span>
+            <span id="v17ResultRankBadge" class="hidden items-center whitespace-nowrap text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#c4f82a]/15 border border-[#c4f82a]/45 text-[#c4f82a] leading-none">🏆 GLOBAL #1</span>
+          </div>
+        </div>
         <div class="w-full h-2 rounded-full bg-black/45 border border-white/10 overflow-hidden mb-2">
           <div id="v9CumAtlasBar" class="h-full rounded-full bg-gradient-to-r from-[#c4f82a] to-emerald-400 transition-all duration-500" style="width: 4%"></div>
         </div>
@@ -8576,40 +8583,89 @@
       ctx.lineWidth = 3;
       ctx.strokeRect(80, 305, 920, 460);
 
-      // Dual % boxes
-      ctx.fillStyle = "rgba(255,255,255,0.06)";
-      ctx.fillRect(80, 810, 444, 210);
-      ctx.fillRect(556, 810, 444, 210);
-      ctx.strokeStyle = "rgba(196,248,42,0.4)";
-      ctx.strokeRect(80, 810, 444, 210);
-      ctx.strokeStyle = "rgba(255,255,255,0.18)";
-      ctx.strokeRect(556, 810, 444, 210);
+      // v17: 3 stat boxes (MAP COMPLETED · ACCURACY · TOTAL SCORE) + Global Rank
+      const v17CertLang = (typeof state !== "undefined" && state && state.lang) || "en";
+      const V17_CERT_L10N = {
+        en: { map: "MAP COMPLETED", acc: "ACCURACY", total: "TOTAL SCORE", unit: "pts", countries: function (p) { return p + " / " + TOTAL_ATLAS_TARGET + " countries"; } },
+        ko: { map: "지도 완성률", acc: "정답 적중률", total: "누적 총점", unit: "점", countries: function (p) { return p + " / " + TOTAL_ATLAS_TARGET + "개국"; } },
+        ja: { map: "地図達成率", acc: "正解率", total: "累計スコア", unit: "pt", countries: function (p) { return p + " / " + TOTAL_ATLAS_TARGET + "か国"; } },
+        zh: { map: "地图完成度", acc: "命中率", total: "累计总分", unit: "分", countries: function (p) { return p + " / " + TOTAL_ATLAS_TARGET + "国"; } },
+        es: { map: "MAPA COMPLETADO", acc: "PRECISIÓN", total: "PUNTOS TOTALES", unit: "pts", countries: function (p) { return p + " / " + TOTAL_ATLAS_TARGET + " países"; } }
+      };
+      const certL = V17_CERT_L10N[v17CertLang] || V17_CERT_L10N.en;
+      let certScore = stats.lime * 100;
+      try {
+        if (window.NWW_V17 && typeof window.NWW_V17.getScoreStats === "function") {
+          certScore = Math.max(0, Math.round(Number(window.NWW_V17.getScoreStats().totalScore) || 0));
+        } else if (window.NWW_V16 && typeof window.NWW_V16.getScoreStats === "function") {
+          certScore = Math.max(0, Math.round(Number(window.NWW_V16.getScoreStats().score) || 0));
+        }
+      } catch (e) {}
+      let certRank = null;
+      try {
+        certRank = (window.NWW_V17 && typeof window.NWW_V17.getRank === "function") ? window.NWW_V17.getRank() : null;
+      } catch (e) { certRank = null; }
+      if (!(typeof certRank === "number" && certRank > 0)) certRank = null;
+
+      const certBoxX = [80, 392, 704];
+      const certBoxW = 296;
+      certBoxX.forEach(function (bx, i) {
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        ctx.fillRect(bx, 810, certBoxW, 210);
+        ctx.strokeStyle = i === 0 ? "rgba(196,248,42,0.4)" : (i === 2 ? "rgba(251,191,36,0.45)" : "rgba(255,255,255,0.18)");
+        ctx.lineWidth = 3;
+        ctx.strokeRect(bx, 810, certBoxW, 210);
+      });
+
+      const certFontStack = "'Space Grotesk', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', sans-serif";
+      const fitCertFont = function (text, maxW, basePx, weight) {
+        let px = basePx;
+        while (px > 16) {
+          ctx.font = weight + " " + px + "px " + certFontStack;
+          if (ctx.measureText(text).width <= maxW) break;
+          px -= 2;
+        }
+        return ctx.font;
+      };
 
       ctx.fillStyle = "#94a3b8";
-      ctx.font = "800 24px 'Space Grotesk', sans-serif";
-      ctx.fillText("MAP COMPLETED", 116, 868);
-      ctx.fillText("ACCURACY", 592, 868);
+      ctx.font = "800 21px " + certFontStack;
+      ctx.fillText(certL.map, certBoxX[0] + 22, 862);
+      ctx.fillText(certL.acc, certBoxX[1] + 22, 862);
+      fitCertFont(certL.total, certBoxW - 40, 21, "800");
+      ctx.fillText(certL.total, certBoxX[2] + 22, 862);
 
+      ctx.font = "900 68px 'Space Grotesk', sans-serif";
       ctx.fillStyle = "#c4f82a";
-      ctx.font = "900 74px 'Space Grotesk', sans-serif";
-      ctx.fillText(stats.mapPct + "%", 116, 950);
+      ctx.fillText(stats.mapPct + "%", certBoxX[0] + 22, 946);
       ctx.fillStyle = "#ffffff";
-      ctx.fillText(stats.accPct !== null ? (stats.accPct + "%") : "—", 592, 950);
+      ctx.fillText(stats.accPct !== null ? (stats.accPct + "%") : "—", certBoxX[1] + 22, 946);
+      const certScoreTxt = certScore.toLocaleString("en-US");
+      fitCertFont(certScoreTxt, certBoxW - 44, 62, "900");
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillText(certScoreTxt, certBoxX[2] + 22, 946);
 
       ctx.fillStyle = "#cbd5e1";
-      ctx.font = "700 24px 'Space Grotesk', sans-serif";
-      ctx.fillText(stats.played + " / " + TOTAL_ATLAS_TARGET + " countries", 116, 992);
-      ctx.fillText("Lime " + stats.lime + " · Amber " + stats.amber + " · Rose " + stats.rose, 592, 992);
+      const certCountriesTxt = certL.countries(stats.played);
+      fitCertFont(certCountriesTxt, certBoxW - 40, 21, "700");
+      ctx.fillText(certCountriesTxt, certBoxX[0] + 22, 994);
+      const certBreakdownTxt = "Lime " + stats.lime + " · Amber " + stats.amber + " · Rose " + stats.rose;
+      fitCertFont(certBreakdownTxt, certBoxW - 40, 18, "700");
+      ctx.fillText(certBreakdownTxt, certBoxX[1] + 22, 994);
+      fitCertFont(certL.unit, certBoxW - 40, 22, "700");
+      ctx.fillText(certL.unit, certBoxX[2] + 22, 994);
 
-      // Grade line
+      // Grade + Global Rank line
       const accNum = Number(stats.accPct || 0);
       const grade = accNum >= 70 ? "GOLD EXPLORER" : (accNum >= 40 ? "SILVER NAVIGATOR" : "BRONZE ROOKIE");
+      const rankPrefix = certRank !== null ? ("GLOBAL #" + certRank + " · ") : "";
+      const rankLineTxt = rankPrefix + grade + " · STAGE " + stats.curStage + ": " + stats.curStageDone + "/" + STAGE1_TOTAL;
       ctx.fillStyle = "rgba(196,248,42,0.12)";
       ctx.fillRect(80, 1060, 920, 100);
       ctx.fillStyle = "#c4f82a";
-      ctx.font = "800 32px 'Space Grotesk', sans-serif";
+      fitCertFont(rankLineTxt, 860, 32, "800");
       ctx.textAlign = "center";
-      ctx.fillText("RANK: " + grade + "  ·  STAGE " + stats.curStage + ": " + stats.curStageDone + "/" + STAGE1_TOTAL, W / 2, 1122);
+      ctx.fillText(rankLineTxt, W / 2, 1122);
       ctx.textAlign = "left";
 
       ctx.fillStyle = "#94a3b8";
@@ -10362,9 +10418,12 @@
 
       <!-- v16 Total Score & Fairness Stats -->
       <div id="v16AtlasStatsBar" class="rounded-2xl p-2.5 bg-black/40 border border-amber-400/35 mb-3">
-        <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span id="v16ScoreLabel" class="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider">TOTAL SCORE</span>
-          <span id="v16TotalScore" class="font-display text-lg font-black text-white leading-none">0 pts</span>
+        <div class="flex items-center justify-between gap-2 mb-1.5 flex-nowrap">
+          <span id="v16ScoreLabel" class="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider truncate min-w-0">TOTAL SCORE</span>
+          <div class="flex items-center justify-end gap-1.5 shrink-0 flex-nowrap">
+            <span id="v16TotalScore" class="font-display text-lg font-black text-white leading-none whitespace-nowrap">0 pts</span>
+            <span id="v17AtlasRankBadge" class="hidden items-center whitespace-nowrap text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#c4f82a]/15 border border-[#c4f82a]/45 text-[#c4f82a] leading-none">🏆 GLOBAL #1</span>
+          </div>
         </div>
         <div class="grid grid-cols-5 gap-1 text-center">
           <div class="rounded-xl bg-white/[0.05] py-1 px-0.5 min-w-0">
@@ -11903,6 +11962,7 @@
             v.countryStatus[cid] = kind === "close" ? "upgraded" : "recovered";
             sess.recovered = (Number(sess.recovered) || 0) + 1;
             v16Save(v);
+            try { if (window.NWW_V17 && typeof window.NWW_V17.sync === "function") window.NWW_V17.sync(); } catch (e) {}
             const tgsLeft = v16GetTargets();
             const remain = tgsLeft.all.length;
             const successNote = v16T(kind === "close" ? "upgradeSuccessNote" : "repairSuccessNote", sess.recovered);
@@ -12285,6 +12345,318 @@
       } else {
         v16Boot();
       }
+    })();
+  </script>
+
+  <script>
+    // =========================================================================
+    // NoWayWhere? v17: Global Cumulative Atlas Ranking (Supabase atlas_scores)
+    // 100% localStorage backward compatible · silent fallback when offline/404
+    // =========================================================================
+    (function () {
+      const V17_PLAYER_ID_KEY = "ww_player_id_v1";
+      const V17_I18N = {
+        en: { totalScore: "TOTAL SCORE", unit: "pts" },
+        ko: { totalScore: "누적 총점", unit: "점" },
+        ja: { totalScore: "累計スコア", unit: "pt" },
+        zh: { totalScore: "累计总分", unit: "分" },
+        es: { totalScore: "PUNTOS TOTALES", unit: "pts" }
+      };
+      const v17State = { rank: null, rankSig: "", pending: null, pendingSig: "", lastSig: "", lastSyncAt: 0 };
+
+      function v17Lang() {
+        try { return (typeof state !== "undefined" && state && state.lang) || "en"; } catch (e) { return "en"; }
+      }
+      function v17T() { return V17_I18N[v17Lang()] || V17_I18N.en; }
+      function v17Cfg() { return (typeof window !== "undefined" && window.NOWAYWHERE_CONFIG) ? window.NOWAYWHERE_CONFIG : null; }
+      function v17HasSupabase() {
+        const c = v17Cfg();
+        return Boolean(c && c.supabaseUrl && c.supabaseAnonKey);
+      }
+      function v17BaseUrl() {
+        const c = v17Cfg();
+        return String((c && c.supabaseUrl) || "").replace(/\/+$/, "");
+      }
+      function v17Headers(extra) {
+        const c = v17Cfg();
+        return Object.assign({
+          "apikey": c.supabaseAnonKey,
+          "Authorization": "Bearer " + c.supabaseAnonKey,
+          "Content-Type": "application/json"
+        }, extra || {});
+      }
+
+      function v17PlayerId() {
+        let id = "";
+        try { id = localStorage.getItem(V17_PLAYER_ID_KEY) || ""; } catch (e) {}
+        if (id && typeof id === "string" && id.trim().length >= 6) return id.trim();
+        try {
+          const legacyKeys = ["nowaywhere_player_id", "ww_player_id", "ww_anon_id_v1", "nowaywhere_anon_id"];
+          for (let i = 0; i < legacyKeys.length; i++) {
+            const lv = localStorage.getItem(legacyKeys[i]);
+            if (lv && typeof lv === "string" && lv.trim().length >= 6) {
+              id = lv.trim();
+              try { localStorage.setItem(V17_PLAYER_ID_KEY, id); } catch (e2) {}
+              return id;
+            }
+          }
+        } catch (e) {}
+        try {
+          if (window.crypto && typeof window.crypto.randomUUID === "function") id = window.crypto.randomUUID();
+        } catch (e) {}
+        if (!id) {
+          id = "plr_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+        }
+        try { localStorage.setItem(V17_PLAYER_ID_KEY, id); } catch (e) {}
+        return id;
+      }
+      function v17PlayerName() {
+        try {
+          const n = (localStorage.getItem("ww_player_nick_v1") || "").trim();
+          if (n) return n.slice(0, 40);
+        } catch (e) {}
+        return "Explorer";
+      }
+
+      function v17ComputeStats() {
+        const out = { totalScore: 0, countries: 0, firstTryRate: 0 };
+        try {
+          if (window.NWW_V16 && typeof window.NWW_V16.getScoreStats === "function") {
+            const s = window.NWW_V16.getScoreStats() || {};
+            out.totalScore = Math.max(0, Math.round(Number(s.score) || 0));
+            out.countries = Math.max(0, Math.round(Number(s.total) || 0));
+            const r = (s.accPct !== null && s.accPct !== undefined && isFinite(Number(s.accPct))) ? Number(s.accPct) : 0;
+            out.firstTryRate = Math.max(0, Math.min(100, Math.round(r * 10) / 10));
+            return out;
+          }
+        } catch (e) {}
+        try {
+          const st = (typeof getAtlasStats === "function") ? getAtlasStats() : null;
+          if (st) {
+            out.totalScore = (Number(st.lime) || 0) * 100;
+            out.countries = Number(st.played) || 0;
+            out.firstTryRate = Math.max(0, Math.min(100, Math.round((Number(st.accPct) || 0) * 10) / 10));
+          }
+        } catch (e) {}
+        return out;
+      }
+      function v17Sig(st) { return st.totalScore + "|" + st.countries + "|" + st.firstTryRate; }
+
+      async function v17UpsertScore(st) {
+        if (!v17HasSupabase() || !st || st.totalScore <= 0) return false;
+        try {
+          const resp = await fetch(v17BaseUrl() + "/rest/v1/atlas_scores?on_conflict=player_id", {
+            method: "POST",
+            headers: v17Headers({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
+            body: JSON.stringify({
+              player_id: v17PlayerId(),
+              player_name: v17PlayerName(),
+              total_score: st.totalScore,
+              countries_count: st.countries,
+              first_try_rate: st.firstTryRate,
+              updated_at: new Date().toISOString()
+            })
+          });
+          if (!resp) return false;
+          try { if (resp.body && typeof resp.body.cancel === "function") resp.body.cancel().catch(function () {}); } catch (e) {}
+          return !!resp.ok;
+        } catch (e) { return false; }
+      }
+
+      async function v17FetchRank(st) {
+        if (!v17HasSupabase() || !st || st.totalScore <= 0) return null;
+        try {
+          const myScore = Math.floor(Number(st.totalScore) || 0);
+          const myRate = Number(st.firstTryRate) || 0;
+          const orExpr = "(total_score.gt." + myScore + ",and(total_score.eq." + myScore + ",first_try_rate.gt." + myRate + "))";
+          const q = "/rest/v1/atlas_scores?select=player_id&or=" + encodeURIComponent(orExpr) + "&limit=1";
+          const resp = await fetch(v17BaseUrl() + q, {
+            method: "GET",
+            headers: v17Headers({ "Prefer": "count=exact" })
+          });
+          if (!resp || !resp.ok) return null;
+          const cr = resp.headers ? (resp.headers.get("Content-Range") || resp.headers.get("content-range") || "") : "";
+          let above = null;
+          const m = String(cr).match(/\/(\d+|\*)$/);
+          if (m) above = (m[1] === "*") ? 0 : parseInt(m[1], 10);
+          if (above === null) {
+            try {
+              const rows = await resp.json();
+              if (Array.isArray(rows)) above = rows.length;
+            } catch (e) { above = null; }
+          }
+          if (above === null || !isFinite(above) || above < 0) return null;
+          return Math.floor(above) + 1;
+        } catch (e) { return null; }
+      }
+
+      function v17Render() {
+        try {
+          const st = v17ComputeStats();
+          const sig = v17Sig(st);
+          if (v17State.rankSig !== sig) { v17State.rank = null; v17State.rankSig = sig; }
+          const L = v17T();
+          const scoreTxt = st.totalScore.toLocaleString("en-US") + " " + L.unit;
+          const totalEl = document.getElementById("v17ResultTotalScore");
+          if (totalEl) totalEl.textContent = scoreTxt;
+          const lblEl = document.getElementById("v17ResultScoreLabel");
+          if (lblEl) lblEl.textContent = L.totalScore;
+          const rank = (typeof v17State.rank === "number" && v17State.rank > 0) ? v17State.rank : null;
+          const rankTxt = rank !== null ? ("🏆 GLOBAL #" + rank) : "";
+          const b1 = document.getElementById("v17AtlasRankBadge");
+          const b2 = document.getElementById("v17ResultRankBadge");
+          [b1, b2].forEach(function (b) {
+            if (!b) return;
+            if (rank !== null) {
+              b.textContent = rankTxt;
+              b.classList.remove("hidden");
+            } else {
+              b.textContent = "";
+              b.classList.add("hidden");
+            }
+          });
+        } catch (e) {}
+      }
+
+      function v17Sync(opts) {
+        opts = opts || {};
+        let st;
+        try { st = v17ComputeStats(); } catch (e) { return Promise.resolve(null); }
+        const sig = v17Sig(st);
+        v17Render();
+        if (!v17HasSupabase() || !st || st.totalScore <= 0) {
+          v17State.rank = null;
+          v17Render();
+          return Promise.resolve(null);
+        }
+        if (!opts.force) {
+          const now = Date.now();
+          if (v17State.lastSig === sig && (now - v17State.lastSyncAt) < 3500) {
+            return Promise.resolve(v17State.rank);
+          }
+        }
+        if (v17State.pending && v17State.pendingSig === sig && !opts.force) return v17State.pending;
+        v17State.lastSig = sig;
+        v17State.lastSyncAt = Date.now();
+        const p = (async function () {
+          let rank = null;
+          try {
+            const results = await Promise.all([
+              v17UpsertScore(st).catch(function () { return false; }),
+              v17FetchRank(st).catch(function () { return null; })
+            ]);
+            rank = results[1];
+          } catch (e) { rank = null; }
+          const found = (typeof rank === "number" && rank > 0) ? rank : null;
+          let curSig = sig;
+          try { curSig = v17Sig(v17ComputeStats()); } catch (e) {}
+          if (curSig === sig) {
+            v17State.rank = found;
+            v17State.rankSig = sig;
+            v17Render();
+          }
+          return found;
+        })();
+        v17State.pending = p;
+        v17State.pendingSig = sig;
+        p.then(function () {
+          if (v17State.pending === p) { v17State.pending = null; v17State.pendingSig = ""; }
+        }, function () {
+          if (v17State.pending === p) { v17State.pending = null; v17State.pendingSig = ""; }
+        });
+        return p;
+      }
+
+      function v17GuardCertButton(btn) {
+        if (!btn || btn.__v17Guard) return;
+        btn.__v17Guard = true;
+        let retrying = false;
+        btn.addEventListener("click", async function (ev) {
+          if (retrying) { retrying = false; return; }
+          if (v17State.pending) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            const p = v17State.pending;
+            await Promise.race([p.catch(function () {}), new Promise(function (r) { setTimeout(r, 1600); })]);
+            retrying = true;
+            try { btn.click(); } catch (e) { retrying = false; }
+          }
+        }, true);
+      }
+
+      function v17InstallWrappers() {
+        if (typeof recordMyDailyCompletionV9 === "function" && !recordMyDailyCompletionV9.__v17Wrapped) {
+          const origRec = recordMyDailyCompletionV9;
+          const wrapped = function () {
+            const r = origRec.apply(this, arguments);
+            try {
+              const isDaily = (typeof state !== "undefined" && state && state.isOfficialDaily && !state.duel);
+              if (isDaily) v17Sync();
+            } catch (e) {}
+            return r;
+          };
+          wrapped.__v17Wrapped = true;
+          recordMyDailyCompletionV9 = wrapped;
+        }
+        if (typeof openAtlasModal === "function" && !openAtlasModal.__v17Wrapped) {
+          const origAtlas = openAtlasModal;
+          const wrapped = function () {
+            const r = origAtlas.apply(this, arguments);
+            try { v17Sync({ force: true }); } catch (e) {}
+            return r;
+          };
+          wrapped.__v17Wrapped = true;
+          openAtlasModal = wrapped;
+        }
+        if (typeof openResultModal === "function" && !openResultModal.__v17Wrapped) {
+          const origResult = openResultModal;
+          const wrapped = function () {
+            const r = origResult.apply(this, arguments);
+            try { v17Render(); } catch (e) {}
+            return r;
+          };
+          wrapped.__v17Wrapped = true;
+          openResultModal = wrapped;
+        }
+        if (typeof setLanguage === "function" && !setLanguage.__v17Wrapped) {
+          const origSetLang = setLanguage;
+          const wrapped = function (code) {
+            const r = origSetLang.apply(this, arguments);
+            try { v17Render(); } catch (e) {}
+            return r;
+          };
+          wrapped.__v17Wrapped = true;
+          setLanguage = wrapped;
+        }
+      }
+
+      function v17Boot() {
+        try { v17PlayerId(); } catch (e) {}
+        try { v17InstallWrappers(); } catch (e) {}
+        try { v17Render(); } catch (e) {}
+        try {
+          v17GuardCertButton(document.getElementById("btnSaveAtlasCert"));
+          v17GuardCertButton(document.getElementById("btnCopyAtlasCert"));
+        } catch (e) {}
+        window.addEventListener("load", function () {
+          setTimeout(function () {
+            try { v17Render(); } catch (e) {}
+          }, 260);
+        });
+      }
+
+      window.NWW_V17 = {
+        playerIdKey: V17_PLAYER_ID_KEY,
+        getPlayerId: v17PlayerId,
+        getPlayerName: v17PlayerName,
+        getScoreStats: v17ComputeStats,
+        getRank: function () { return (typeof v17State.rank === "number" && v17State.rank > 0) ? v17State.rank : null; },
+        sync: v17Sync,
+        render: v17Render,
+        i18n: V17_I18N
+      };
+
+      v17Boot();
     })();
   </script>
 
