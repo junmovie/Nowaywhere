@@ -8893,6 +8893,20 @@
         const obj = raw ? JSON.parse(raw) : null;
         if (obj && typeof obj === "object") {
           if (typeof obj.lifesavers !== "number") obj.lifesavers = 0;
+          // One-time v14 retroactive grant: pre-v14 players who already had a 3+ day streak
+          // never had a chance to earn lifesavers. Flag prevents re-granting after they spend them.
+          if (
+            !obj.lifesaverBackfilled &&
+            (Number(obj.streak) || 0) >= 3 &&
+            (Number(obj.lifesavers) || 0) === 0 &&
+            !obj.lastSavedDate &&
+            !obj.lastEarnedDate
+          ) {
+            const backfillGrant = Math.min(2, Math.floor((Number(obj.streak) || 0) / 3));
+            if (backfillGrant > 0) obj.lifesavers = backfillGrant;
+            obj.lifesaverBackfilled = true;
+            try { localStorage.setItem(V9_STATS_KEY, JSON.stringify(obj)); } catch (e) {}
+          }
           return obj;
         }
       } catch (e) {}
