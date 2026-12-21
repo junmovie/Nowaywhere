@@ -140,15 +140,18 @@
     .country-dyn-lbl { cursor: pointer; user-select: none; pointer-events: auto; }
 
     /* v16 Gold Mine Pins, Gold Dust Particles & Survival Retry */
-    .v16-mine-pin { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; padding: 0; background: radial-gradient(circle at 35% 30%, rgba(251,191,36,0.96), rgba(146,64,14,0.94)); border: 1.5px solid rgba(253,224,71,0.92); box-shadow: 0 2px 10px rgba(0,0,0,0.55), 0 0 10px rgba(251,191,36,0.38); cursor: pointer; pointer-events: auto; transition: transform 0.12s ease; z-index: 2; }
-    .v16-mine-pin:hover { transform: translate(-50%, -50%) scale(1.12); }
+    .v16-mine-pin { position: absolute; transform: translate(-50%, -50%); width: 16px; height: 16px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; padding: 0; background: radial-gradient(circle at 35% 30%, rgba(251,191,36,0.96), rgba(146,64,14,0.94)); border: 1px solid rgba(253,224,71,0.92); box-shadow: 0 1px 6px rgba(0,0,0,0.55), 0 0 8px rgba(251,191,36,0.42); cursor: pointer; pointer-events: auto; transition: transform 0.12s ease; z-index: 2; }
+    .v16-mine-pin::after { content: ""; position: absolute; inset: -6px; border-radius: 9999px; }
+    .v16-mine-pin:hover { transform: translate(-50%, -50%) scale(1.18); }
     .v16-mine-pin:active { transform: translate(-50%, -50%) scale(0.92); }
-    .v16-mine-pin.v16-complete { background: radial-gradient(circle at 35% 30%, #fef08a, #d97706); border-color: #fef9c3; box-shadow: 0 0 14px rgba(250,204,21,0.85); font-size: 15px; }
-    .v16-mine-pin-prog { position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%); font-size: 8px; font-weight: 900; padding: 0 3px; border-radius: 6px; background: rgba(2,6,23,0.88); color: #fde68a; border: 1px solid rgba(251,191,36,0.55); white-space: nowrap; line-height: 1.35; pointer-events: none; }
+    .v16-mine-pin.v16-complete { background: radial-gradient(circle at 35% 30%, #fef08a, #d97706); border-color: #fef9c3; box-shadow: 0 0 12px rgba(250,204,21,0.85); font-size: 10.5px; }
+    .v16-mine-pin-prog { position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%); font-size: 7px; font-weight: 900; padding: 0 2px; border-radius: 5px; background: rgba(2,6,23,0.88); color: #fde68a; border: 1px solid rgba(251,191,36,0.55); white-space: nowrap; line-height: 1.35; pointer-events: none; }
     @media (max-width: 420px) {
-      .v16-mine-pin { width: 23px; height: 23px; font-size: 12.5px; }
-      .v16-mine-pin.v16-complete { font-size: 13px; }
+      .v16-mine-pin { width: 14px; height: 14px; font-size: 9px; }
+      .v16-mine-pin::after { inset: -5px; }
+      .v16-mine-pin.v16-complete { font-size: 9.5px; }
     }
+    #atlasModal { -webkit-overflow-scrolling: touch; }
     @keyframes v16DustFloat { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 18px)), calc(-50% + var(--dy, -16px))) scale(0.3) rotate(200deg); } }
     .v16-dust { position: absolute; width: var(--sz, 4px); height: var(--sz, 4px); border-radius: 9999px; background: radial-gradient(circle at 30% 30%, #fff7b2, #fbbf24 55%, #b45309); box-shadow: 0 0 6px rgba(251,191,36,0.9); pointer-events: none; transform: translate(-50%, -50%); animation: v16DustFloat 0.62s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
     #v16MineOverlay, #v16MinePins, #v16DustLayer { pointer-events: none; }
@@ -10252,7 +10255,7 @@
   </div>
 
   <!-- v8 World Atlas & 6-Stage Certificate Modal -->
-  <div id="atlasModal" class="hidden fixed inset-0 z-[85] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
+  <div id="atlasModal" class="hidden fixed inset-0 z-[85] bg-slate-950/85 backdrop-blur-md flex items-start sm:items-center justify-center p-3 overflow-y-auto overscroll-contain">
     <div class="max-w-lg w-full glass-card rounded-3xl border border-[#c4f82a]/35 p-4 sm:p-5 shadow-2xl anim-up my-auto">
       <div class="flex items-start justify-between gap-2 mb-3">
         <div>
@@ -10326,6 +10329,7 @@
         <div id="v16RetryHint" class="text-[10px] font-bold text-emerald-200 leading-snug mb-2"></div>
         <button id="v16RetryStartBtn" type="button" class="hidden tactile-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-400 hover:bg-emerald-300 text-slate-950 shadow-[0_4px_16px_rgba(52,211,153,0.28)] mb-2">✨ Start Wrong-Answer Recovery</button>
         <div id="v16RetryRedChips" class="flex flex-wrap gap-1"></div>
+        <button id="v16RetryChipsToggle" type="button" class="hidden mt-1.5 tactile-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-white/10 hover:bg-white/20 text-amber-200 border border-amber-300/40"></button>
       </div>
 
       <!-- v16 Gold Mines Compact Progress Bars (11 mines · 5 regions) -->
@@ -10334,7 +10338,7 @@
           <span id="v16MinePanelTitle" class="text-[10px] font-extrabold text-amber-300 tracking-wider uppercase">⛏️ GOLD MINES · 0/105</span>
           <span id="v16MinePickaxeMini" class="font-display text-[11px] font-black text-amber-200 whitespace-nowrap">⛏️ 0</span>
         </div>
-        <div id="v16MineBars" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="v16MineBars" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
         <div id="v16AllMinesDone" class="hidden mt-1.5 text-[10px] font-extrabold text-amber-200 leading-snug"></div>
       </div>
 
@@ -10866,6 +10870,8 @@
           chainActiveHint: (rec) => "🔥 Chain recovery " + rec + " in a row — press Resume to keep going! (ends on a wrong answer)",
           noPassHint: (n) => "🔴 " + n + " red countries · Complete a gold mine to earn ✨ Retry Pass +1",
           noRedWithPass: "✨ No wrong (red) countries to recover — your Retry Pass is saved.",
+          redChipsMore: (n) => "+" + n + " more",
+          redChipsLess: "Show less",
           retryPromptTitle: (name) => "🔴 " + name + " · wrong on first try",
           retryStartBtn: "✨ Start Wrong-Answer Recovery",
           resumeSessionBtn: "✨ Resume ongoing recovery session",
@@ -10887,7 +10893,7 @@
           scoreLabel: "총점", scoreUnit: "점",
           firstTry: "1트 정답", recovered: "복구", pickaxes: "곡괭이", retryPass: "복구권",
           pickaxeCta: (n) => "⛏️ 곡괭이 +" + n + " 획득 — World Atlas에서 금광 캐기",
-          minesTitle: (d, t) => "⛏️ 골드 마인 · " + d + "/" + t,
+          minesTitle: (d, t) => "⛏️ 금광 · " + d + "/" + t,
           allMinesComplete: (n) => "🏆 11개 금광 전부 완성! 추가 곡괭이는 보관 중: ⛏️ " + n,
           digNoPickaxe: "⛏️ 곡괭이가 부족해요! 데일리 정답을 맞히면 곡괭이 +1",
           digSuccess: (name, d, c) => "⛏️ 채굴! " + name + " " + d + "/" + c,
@@ -10899,6 +10905,8 @@
           chainActiveHint: (rec) => "🔥 연쇄 복구 " + rec + "연속 중 — 이어서 계속 도전할 수 있어요! (틀리면 종료)",
           noPassHint: (n) => "🔴 빨간 나라 " + n + "개 · 금광을 완성하면 ✨ 복구권 +1 획득!",
           noRedWithPass: "복구할 오답 나라가 없어요 (보관 중)",
+          redChipsMore: (n) => "+" + n + " 더보기",
+          redChipsLess: "접기",
           retryPromptTitle: (name) => "🔴 " + name + " · 1트 오답",
           retryStartBtn: "✨ 오답 복구 시작",
           resumeSessionBtn: "✨ 진행 중인 복구 세션 이어하기",
@@ -10932,6 +10940,8 @@
           chainActiveHint: (rec) => "🔥 連続復旧 " + rec + "連続中 — 「続ける」を押して再開できます！（間違えると終了）",
           noPassHint: (n) => "🔴 赤い国 " + n + "か国 · 金鉱を完成させると ✨ 復旧券 +1",
           noRedWithPass: "✨ 復旧できる間違い国がありません（復旧券は保管中）",
+          redChipsMore: (n) => "+" + n + " もっと見る",
+          redChipsLess: "折りたたむ",
           retryPromptTitle: (name) => "🔴 " + name + " · 初回不正解",
           retryStartBtn: "✨ 間違い国復旧を開始",
           resumeSessionBtn: "✨ 進行中の復旧セッションを続ける",
@@ -10965,6 +10975,8 @@
           chainActiveHint: (rec) => "🔥 连续恢复 " + rec + " 连胜中 — 按继续即可接着挑战！（答错即结束）",
           noPassHint: (n) => "🔴 红色国家 " + n + " 个 · 完成金矿即可获得 ✨ 恢复券 +1",
           noRedWithPass: "没有可恢复的错题国家（恢复券保管中）",
+          redChipsMore: (n) => "+" + n + " 更多",
+          redChipsLess: "收起",
           retryPromptTitle: (name) => "🔴 " + name + " · 首次答错",
           retryStartBtn: "✨ 开始错题恢复",
           resumeSessionBtn: "✨ 继续进行中的恢复会话",
@@ -10998,6 +11010,8 @@
           chainActiveHint: (rec) => "🔥 Cadena de recuperación " + rec + " seguidos — ¡pulsa Continuar! (termina si fallas)",
           noPassHint: (n) => "🔴 " + n + " países rojos · Completa una mina de oro para ganar ✨ Pase +1",
           noRedWithPass: "✨ No hay países rojos que recuperar — tu pase de reintento queda guardado.",
+          redChipsMore: (n) => "+" + n + " más",
+          redChipsLess: "Ver menos",
           retryPromptTitle: (name) => "🔴 " + name + " · fallo en el primer intento",
           retryStartBtn: "✨ Iniciar recuperación de errores",
           resumeSessionBtn: "✨ Continuar sesión de recuperación en curso",
@@ -11018,6 +11032,7 @@
       };
 
       let v16SelectedRedCid = null;
+      let v16RedChipsExpanded = false;
       let v16Repair = { active: false, current: null, snapshot: null, lastOutcome: null };
       let origBuildOfficialAtlasMap = null;
 
@@ -11210,9 +11225,9 @@
           const done = ms.dug >= m.cells;
           const pct = Math.round(ms.dug / m.cells * 100);
           const short = (m.short && (m.short[l] || m.short.en)) || m.id;
-          html += '<button id="v16MineBar_' + m.id + '" type="button" data-mine-id="' + m.id + '" class="v16-mine-bar tactile-btn shrink-0 text-left rounded-xl px-1.5 py-1 border ' + (done ? "bg-amber-400/20 border-amber-300/70" : "bg-white/[0.05] border-white/10 hover:bg-white/[0.1]") + '" style="min-width:96px;width:96px;">' +
+          html += '<button id="v16MineBar_' + m.id + '" type="button" data-mine-id="' + m.id + '" class="v16-mine-bar tactile-btn w-full min-w-0 text-left rounded-xl px-1.5 py-1 border ' + (done ? "bg-amber-400/20 border-amber-300/70" : "bg-white/[0.05] border-white/10 hover:bg-white/[0.1]") + '">' +
             '<div class="flex items-center justify-between gap-1 text-[9.5px] font-extrabold leading-none ' + (done ? "text-amber-200" : "text-slate-200") + '">' +
-            '<span class="truncate">' + (done ? "🏆" : "⛏️") + " " + v16Esc(short) + "</span>" +
+            '<span class="truncate min-w-0">' + (done ? "🏆" : "⛏️") + " " + v16Esc(short) + "</span>" +
             '<span class="font-display shrink-0">' + ms.dug + "/" + m.cells + "</span></div>" +
             '<div class="mt-1 h-1 rounded-full bg-black/50 overflow-hidden"><div class="h-full rounded-full ' + (done ? "bg-amber-300" : "bg-amber-400") + '" style="width:' + pct + '%"></div></div></button>';
         });
@@ -11244,9 +11259,14 @@
         }
         const active = Boolean(sess.active);
 
+        const toggleBtn = document.getElementById("v16RetryChipsToggle");
+
         if (redCids.length === 0 && !active) {
           startBtn.classList.add("hidden");
           chips.innerHTML = "";
+          chips.classList.remove("max-h-28", "overflow-y-auto", "pr-0.5");
+          v16RedChipsExpanded = false;
+          if (toggleBtn) { toggleBtn.classList.add("hidden"); toggleBtn.textContent = ""; toggleBtn.removeAttribute("aria-expanded"); }
           if (hasPass) {
             hint.textContent = v16T("noRedWithPass");
             area.classList.remove("hidden");
@@ -11268,8 +11288,12 @@
           startBtn.classList.add("hidden");
         }
 
+        const RED_CHIP_LIMIT = 6;
+        if (redCids.length <= RED_CHIP_LIMIT) v16RedChipsExpanded = false;
+        const expanded = redCids.length > RED_CHIP_LIMIT && v16RedChipsExpanded;
+        const shownCids = (redCids.length > RED_CHIP_LIMIT && !expanded) ? redCids.slice(0, RED_CHIP_LIMIT) : redCids;
         let html = "";
-        redCids.forEach(function (cid) {
+        shownCids.forEach(function (cid) {
           const c = state.countryById && state.countryById[cid];
           const nm = c && typeof cName === "function" ? cName(c) : cid;
           const clickable = active || hasPass;
@@ -11278,6 +11302,20 @@
             '">🔴 ' + v16Esc(nm) + (clickable ? " ✨" : "") + "</button>";
         });
         chips.innerHTML = html;
+        chips.classList.toggle("max-h-28", expanded);
+        chips.classList.toggle("overflow-y-auto", expanded);
+        chips.classList.toggle("pr-0.5", expanded);
+        if (toggleBtn) {
+          if (redCids.length > RED_CHIP_LIMIT) {
+            toggleBtn.classList.remove("hidden");
+            toggleBtn.textContent = expanded ? v16T("redChipsLess") : v16T("redChipsMore", redCids.length - RED_CHIP_LIMIT);
+            toggleBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+          } else {
+            toggleBtn.classList.add("hidden");
+            toggleBtn.textContent = "";
+            toggleBtn.removeAttribute("aria-expanded");
+          }
+        }
       }
 
       function v16RefreshAtlasV16UI() {
@@ -11799,6 +11837,7 @@
 
       function v16OnAtlasOpen() {
         v16SelectedRedCid = null;
+        v16RedChipsExpanded = false;
         v16WireStaticOnce();
         v16RefreshAtlasV16UI();
       }
@@ -11881,6 +11920,15 @@
               if (!btn) return;
               ev.stopPropagation();
               v16StartNextRecovery(btn.getAttribute("data-cid"));
+            });
+          }
+          const chipsToggle = document.getElementById("v16RetryChipsToggle");
+          if (chipsToggle && !chipsToggle.__v16Wired) {
+            chipsToggle.__v16Wired = true;
+            chipsToggle.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              v16RedChipsExpanded = !v16RedChipsExpanded;
+              v16RenderRetryArea(v16Load());
             });
           }
           const startBtn = document.getElementById("v16RetryStartBtn");
