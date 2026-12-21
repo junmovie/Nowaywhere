@@ -163,6 +163,11 @@
           <button id="btnLangMenu" type="button" class="hidden"><span id="currentLangCode">EN</span></button>
           <div id="langDropdown" class="hidden"></div>
 
+          <button id="headerStreakPill" type="button" title="Daily Streak & Lifesavers" class="tactile-btn px-2 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-[11px] font-extrabold text-slate-300 flex items-center gap-1 whitespace-nowrap">
+            <span id="headerStreakTxt">🔥 0</span>
+            <span id="headerLifesaverTxt" class="hidden text-sky-300">🛟 0</span>
+          </button>
+
           <button id="btnOpenSubmitFact" type="button" title="Submit a Plot-Twist Fact" class="tactile-btn px-2.5 py-1.5 rounded-xl bg-[#c4f82a]/15 hover:bg-[#c4f82a]/25 border border-[#c4f82a]/40 text-xs font-extrabold text-[#c4f82a] flex items-center gap-1">
             <span>💡</span>
             <span id="lblSubmitFactBtn">+Fact</span>
@@ -250,6 +255,7 @@
           <div id="revealCard" class="hidden rounded-2xl p-3.5 border border-[#c4f82a]/50 bg-[#c4f82a]/10 anim-up">
             <div id="revealOutcomeBadge" class="font-display text-xs font-bold text-[#c4f82a] mb-1"></div>
             <div id="revealTrapPill" class="hidden inline-flex items-center gap-1.5 mb-2 px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#ff4d6d]/20 text-rose-200 border border-[#ff4d6d]/45"></div>
+            <div id="v14RarityBadge" class="hidden inline-flex items-center gap-1.5 mb-2 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border"></div>
             <h3 id="revealTitle" class="text-sm sm:text-base font-extrabold text-white mb-1"></h3>
             <p id="revealTakeaway" class="text-xs text-slate-200 leading-relaxed"></p>
             <button id="btnNextRound" type="button" class="tactile-btn mt-3 w-full py-3 px-4 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#c4f82a] hover:bg-[#d2ff4d] text-slate-950 shadow-[0_6px_20px_rgba(196,248,42,0.28)]">
@@ -448,6 +454,8 @@
           </div>
         </div>
 
+        <div id="v14StreakBanner" class="hidden mt-2.5 px-3 py-2 rounded-xl bg-amber-500/12 border border-amber-400/30 text-[11px] font-bold text-amber-200 text-center leading-snug"></div>
+
         <!-- Compact Live Top 5 Ranking List (Zero Login, works even with 1-3 players!) -->
         <div id="v9TopRankersWrap" class="hidden mt-2.5 pt-2.5 border-t border-white/10">
           <div id="lblV9TopRankersHdr" class="text-[10px] font-extrabold text-[#c4f82a] uppercase tracking-wider mb-1.5">🏆 TODAY'S LIVE TOP 5</div>
@@ -489,13 +497,18 @@
         <div id="resultRoundList" class="space-y-1.5"></div>
       </div>
 
-      <!-- 4. Clean 2-Button Share Row (Zero Nested Drawers!) -->
-      <div class="grid grid-cols-2 gap-2">
-        <button id="btnCopyCardImage" type="button" class="tactile-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-black bg-[#c4f82a] hover:bg-[#d5ff4a] text-slate-950 shadow-[0_6px_20px_rgba(196,248,42,0.28)]">
-          📋 Copy Result Card
-        </button>
-        <button id="btnOneTapShareLink" type="button" class="tactile-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-white/10 hover:bg-white/20 text-white border border-white/15">
-          🔗 Share to Friends
+      <!-- 4. Clean 2+1 Share Row: Emoji Dots Text vs Card Image + 1v1 Share -->
+      <div class="space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnCopyEmojiText" type="button" class="tactile-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-black bg-[#c4f82a] hover:bg-[#d5ff4a] text-slate-950 shadow-[0_6px_20px_rgba(196,248,42,0.28)]">
+            🟢 Copy Emoji Score
+          </button>
+          <button id="btnCopyCardImage" type="button" class="tactile-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-white/12 hover:bg-white/20 text-white border border-white/20">
+            🖼️ Copy Card Image
+          </button>
+        </div>
+        <button id="btnOneTapShareLink" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-2xl text-xs font-extrabold bg-white/[0.06] hover:bg-white/[0.14] text-slate-100 border border-white/15">
+          🔗 Share &amp; 1v1 Challenge
         </button>
       </div>
 
@@ -6240,12 +6253,54 @@
       return txt ? JSON.parse(txt) : true;
     }
 
+    function fetchAndRenderRarityBadge(clueId, isCorrect) {
+      const el = document.getElementById("v14RarityBadge");
+      if (el) { el.classList.add("hidden"); el.textContent = ""; }
+      if (!isCorrect || !hasSupabase()) return;
+      supaFetch("/rest/v1/clue_country_votes?clue_id=eq." + encodeURIComponent(clueId) + "&select=vote_count,correct_count")
+        .then(r => r && r.ok ? r.json() : [])
+        .then(rows => {
+          if (!Array.isArray(rows) || !rows.length) return;
+          let tot = 0, cor = 0;
+          rows.forEach(x => { tot += (Number(x.vote_count) || 0); cor += (Number(x.correct_count) || 0); });
+          if (tot < 5) return;
+          const accPct = Math.max(1, Math.round((cor / tot) * 100));
+          const missPct = Math.max(1, 100 - accPct);
+          if (accPct > 50) return;
+          const l = (state && state.lang) || "en";
+          let icon = "⚡", tier = "TRICKY", cls = "bg-[#c4f82a]/15 text-[#c4f82a] border-[#c4f82a]/40";
+          if (accPct <= 15) {
+            icon = "🦄"; tier = "MYTHICAL"; cls = "bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/50";
+          } else if (accPct <= 30) {
+            icon = "💎"; tier = "RARE"; cls = "bg-sky-500/20 text-sky-200 border-sky-400/50";
+          }
+          const txt = l === "ko"
+            ? `${icon} ${tier} · ${missPct}%가 속은 함정 돌파!`
+            : l === "ja"
+            ? `${icon} ${tier} · ${missPct}%が騙された罠を突破！`
+            : l === "zh"
+            ? `${icon} ${tier} · 躲过 ${missPct}% 玩家踩中的陷阱！`
+            : l === "es"
+            ? `${icon} ${tier} · ¡Evitaste una trampa del ${missPct}%!`
+            : (accPct <= 15 ? `${icon} ${tier} · Only ${accPct}% got this!` : `${icon} ${tier} · Beat ${missPct}% of players!`);
+          if (el) {
+            el.className = "inline-flex items-center gap-1.5 mb-2 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border " + cls;
+            el.textContent = txt;
+          }
+          if (!state.rarestBullseye || missPct > state.rarestBullseye.missPct) {
+            state.rarestBullseye = { missPct, accPct, icon, tier };
+          }
+        })
+        .catch(() => {});
+    }
+
     function recordClueVoteAsync(clueId, pickedCid, isCorrect) {
       if (!hasSupabase()) return;
       supaFetch("/rest/v1/rpc/record_clue_vote", {
         method: "POST",
         body: JSON.stringify({ p_clue_id: clueId, p_country_cid: String(pickedCid), p_is_correct: Boolean(isCorrect) })
-      }).catch(() => {});
+      }).then(() => fetchAndRenderRarityBadge(clueId, isCorrect))
+        .catch(() => fetchAndRenderRarityBadge(clueId, isCorrect));
     }
 
     function submitDailyScoreAsync(dateKey, setLabel, totalKm, bullseyes, personaKey) {
@@ -7169,7 +7224,15 @@
       document.getElementById("btnNativeShare").textContent = t.phoneShare;
       const copyImgLbl = { en: "📋 Copy Card Image", ko: "📋 카드 이미지 복사", ja: "📋 カード画像をコピー", zh: "📋 复制卡片图片", es: "📋 Copiar imagen" };
       const cImgBtn = document.getElementById("btnCopyCardImage");
-      if (cImgBtn) cImgBtn.textContent = copyImgLbl[state.lang] || copyImgLbl.en;
+      if (cImgBtn) {
+        const imgMap = { en: "🖼️ Copy Card Image", ko: "🖼️ 결과 카드 복사", ja: "🖼️ カード画像コピー", zh: "🖼️ 复制结果卡片", es: "🖼️ Copiar tarjeta" };
+        cImgBtn.textContent = imgMap[state.lang] || imgMap.en;
+      }
+      const cEmBtn = document.getElementById("btnCopyEmojiText");
+      if (cEmBtn) {
+        const emMap = { en: "🟢 Copy Emoji Score", ko: "🟢 점 이모지 복사", ja: "🟢 絵文字スコアコピー", zh: "🟢 复制点阵战绩", es: "🟢 Copiar puntos" };
+        cEmBtn.textContent = emMap[state.lang] || emMap.en;
+      }
       document.getElementById("btnCopyChallenge").textContent = t.copyFriendLink;
       document.getElementById("btnPreviewDuel").textContent = t.practiceAi;
       const sfBtnLbl = document.getElementById("lblSubmitFactBtn");
@@ -7411,9 +7474,15 @@
         : l === "es"
         ? `${totalKm.toLocaleString("en-US")} km de error`
         : `${totalKm.toLocaleString("en-US")} km off`;
+      const rareLine = (state.rarestBullseye && state.rarestBullseye.missPct >= 50)
+        ? ((l === "ko"
+            ? `${state.rarestBullseye.icon} ${state.rarestBullseye.missPct}%가 속은 함정 격파\n`
+            : `${state.rarestBullseye.icon} Dodged a ${state.rarestBullseye.missPct}% trap\n`))
+        : "";
       const text =
         "🌍 NoWayWhere? " + shareTag + "\n" +
         icons + " " + hitsLbl + "\n" +
+        rareLine +
         "✈️ " + kmLbl + "\n" +
         (state.duel ? url : host);
       return { totalKm, bullseyes, dodgedFinal, pKey, persona, icons, shareTag, url, text };
@@ -7959,6 +8028,21 @@
 
       document.getElementById("btnSaveStoryCard").addEventListener("click", downloadStoryCardPng);
       document.getElementById("btnCopyCardImage").addEventListener("click", copyStoryCardImage);
+      const btnCopyEmojiEl = document.getElementById("btnCopyEmojiText");
+      if (btnCopyEmojiEl) {
+        btnCopyEmojiEl.addEventListener("click", () => {
+          trackEvent("emoji_score_copied", { set: state.setLabel });
+          const l = state.lang || "en";
+          const toastMsg = {
+            en: "🟢 Emoji score copied!",
+            ko: "🟢 점 이모지 결과가 복사됐어요!",
+            ja: "🟢 絵文字スコアをコピーしました！",
+            zh: "🟢 已复制点阵战绩！",
+            es: "🟢 ¡Resultado copiado!"
+          }[l] || "🟢 Emoji score copied!";
+          copyTextWithToast(buildShareSummary().text, toastMsg);
+        });
+      }
       document.getElementById("btnCloseCardPreview").addEventListener("click", () => {
         document.getElementById("cardPreviewModal").classList.add("hidden");
       });
@@ -8784,9 +8868,86 @@
       try {
         const raw = localStorage.getItem(V9_STATS_KEY);
         const obj = raw ? JSON.parse(raw) : null;
-        if (obj && typeof obj === "object") return obj;
+        if (obj && typeof obj === "object") {
+          if (typeof obj.lifesavers !== "number") obj.lifesavers = 0;
+          return obj;
+        }
       } catch (e) {}
-      return { played: 0, totalPts: 0, bestTopPct: 99, streak: 0, lastDate: "", history: {} };
+      return { played: 0, totalPts: 0, bestTopPct: 99, streak: 0, lifesavers: 0, lastDate: "", lastSavedDate: "", lastEarnedDate: "", history: {} };
+    }
+
+    function syncHeaderStreakPill() {
+      try {
+        const st = loadMyStatsV9();
+        const s = Number(st.streak) || 0;
+        const lf = Number(st.lifesavers) || 0;
+        const pill = document.getElementById("headerStreakPill");
+        const sTxt = document.getElementById("headerStreakTxt");
+        const lfTxt = document.getElementById("headerLifesaverTxt");
+        if (sTxt) sTxt.textContent = "🔥 " + s;
+        if (pill) {
+          if (s > 0) {
+            pill.classList.remove("bg-white/[0.06]", "border-white/15", "text-slate-300");
+            pill.classList.add("bg-amber-500/15", "border-amber-400/40", "text-amber-300");
+          } else {
+            pill.classList.add("bg-white/[0.06]", "border-white/15", "text-slate-300");
+            pill.classList.remove("bg-amber-500/15", "border-amber-400/40", "text-amber-300");
+          }
+        }
+        if (lfTxt) {
+          if (lf > 0) {
+            lfTxt.textContent = "🛟 " + lf;
+            lfTxt.classList.remove("hidden");
+          } else {
+            lfTxt.classList.add("hidden");
+          }
+        }
+      } catch (e) {}
+    }
+
+    function renderV14StreakBanner(st, dateKey) {
+      const el = document.getElementById("v14StreakBanner");
+      if (!el || !st) return;
+      const l = (state && state.lang) || "en";
+      const s = Number(st.streak) || 1;
+      const lf = Number(st.lifesavers) || 0;
+      let msg = "";
+      if (st.lastSavedDate === dateKey) {
+        msg = {
+          en: `🛟 Lifesaver saved your ${s}-day streak!`,
+          ko: `🛟 구명튜브가 ${s}일 연속 출석 기록을 지켜줬어요!`,
+          ja: `🛟 ライフセーバーが${s}日連続記録を守りました！`,
+          zh: `🛟 救生圈保住了你的 ${s} 天连续打卡记录！`,
+          es: `🛟 ¡El salvavidas protegió tu racha de ${s} días!`
+        }[l] || `🛟 Lifesaver saved your ${s}-day streak!`;
+      } else if (st.lastEarnedDate === dateKey) {
+        msg = {
+          en: `🔥 ${s}-Day Streak! +1 🛟 Lifesaver unlocked (${lf}/2)`,
+          ko: `🔥 ${s}일 연속 달성! 🛟 구명튜브 1개 획득 (${lf}/2)`,
+          ja: `🔥 ${s}日連続達成！🛟 ライフセーバー獲得 (${lf}/2)`,
+          zh: `🔥 连续 ${s} 天达成！解锁 +1 🛟 救生圈 (${lf}/2)`,
+          es: `🔥 ¡Racha de ${s} días! +1 🛟 salvavidas (${lf}/2)`
+        }[l] || `🔥 ${s}-Day Streak! +1 🛟 Lifesaver unlocked (${lf}/2)`;
+      } else if (lf >= 2) {
+        msg = {
+          en: `🔥 ${s}-Day Streak · 🛟 2/2 Lifesavers armed for missed days`,
+          ko: `🔥 ${s}일 연속 출석 중 · 🛟 구명튜브 2/2 장착 완료`,
+          ja: `🔥 ${s}日連続中 · 🛟 ライフセーバー 2/2 装備済み`,
+          zh: `🔥 已连续 ${s} 天 · 🛟 救生圈 2/2 已就绪`,
+          es: `🔥 Racha de ${s} días · 🛟 2/2 salvavidas listos`
+        }[l] || `🔥 ${s}-Day Streak · 🛟 2/2 Lifesavers armed`;
+      } else {
+        const toNext = 3 - (s % 3);
+        msg = {
+          en: `🔥 ${s}-Day Streak! ${toNext} more day${toNext > 1 ? "s" : ""} to unlock a 🛟 Lifesaver`,
+          ko: `🔥 ${s}일 연속 출석! ${toNext}일 더 출석하면 🛟 구명튜브 획득`,
+          ja: `🔥 ${s}日連続！あと${toNext}日で 🛟 ライフセーバー獲得`,
+          zh: `🔥 已连续 ${s} 天！再打卡 ${toNext} 天解锁 🛟 救生圈`,
+          es: `🔥 ¡Racha de ${s} días! ${toNext} día(s) más para ganar 🛟`
+        }[l] || `🔥 ${s}-Day Streak! ${toNext} more day(s) to unlock a 🛟 Lifesaver`;
+      }
+      el.textContent = msg;
+      el.classList.remove("hidden");
     }
 
     function recordMyDailyCompletionV9(dateKey, myPts, myKm, topPct) {
@@ -8799,15 +8960,31 @@
           const prev = new Date(st.lastDate + "T00:00:00Z");
           const curr = new Date(dateKey + "T00:00:00Z");
           const diff = Math.round((curr - prev) / 86400000);
-          st.streak = diff === 1 ? ((Number(st.streak) || 0) + 1) : (diff === 0 ? st.streak : 1);
+          if (diff === 1) {
+            st.streak = (Number(st.streak) || 0) + 1;
+          } else if (diff === 0) {
+            st.streak = Number(st.streak) || 1;
+          } else if (diff === 2 && (Number(st.lifesavers) || 0) > 0) {
+            st.lifesavers = Math.max(0, (Number(st.lifesavers) || 0) - 1);
+            st.streak = (Number(st.streak) || 0) + 1;
+            st.lastSavedDate = dateKey;
+          } else {
+            st.streak = 1;
+          }
         } else {
           st.streak = 1;
+        }
+        if (st.streak > 0 && st.streak % 3 === 0 && (Number(st.lifesavers) || 0) < 2) {
+          st.lifesavers = Math.min(2, (Number(st.lifesavers) || 0) + 1);
+          st.lastEarnedDate = dateKey;
         }
         st.lastDate = dateKey;
       }
       st.bestTopPct = Math.min(Number(st.bestTopPct) || 99, topPct);
       st.history[dateKey] = { pts: myPts, km: myKm, topPct };
       try { localStorage.setItem(V9_STATS_KEY, JSON.stringify(st)); } catch (e) {}
+      syncHeaderStreakPill();
+      renderV14StreakBanner(st, dateKey);
       return st;
     }
 
@@ -9669,8 +9846,30 @@
         setTxt("lblStatBestPct", L.br);
         setTxt("lblStatStreak", L.sk);
         setTxt("lblV9ReviewMap", L.rm);
-        setTxt("btnCopyCardImage", L.cp);
-        setTxt("btnOneTapShareLink", L.sh);
+        const emLbl = {
+          en: "🟢 Copy Emoji Score",
+          ko: "🟢 점 이모지 복사",
+          ja: "🟢 絵文字スコアコピー",
+          zh: "🟢 复制点阵战绩",
+          es: "🟢 Copiar puntos"
+        }[l] || "🟢 Copy Emoji Score";
+        const imgLbl = {
+          en: "🖼️ Copy Card Image",
+          ko: "🖼️ 결과 카드 복사",
+          ja: "🖼️ カード画像コピー",
+          zh: "🖼️ 复制结果卡片",
+          es: "🖼️ Copiar tarjeta"
+        }[l] || "🖼️ Copy Card Image";
+        const shLbl = {
+          en: "🔗 Share & 1v1 Challenge",
+          ko: "🔗 친구에게 공유 · 1v1 도전",
+          ja: "🔗 友達にシェア · 1v1挑戦",
+          zh: "🔗 分享给好友 · 1v1挑战",
+          es: "🔗 Compartir reto 1v1"
+        }[l] || "🔗 Share & 1v1 Challenge";
+        setTxt("btnCopyEmojiText", emLbl);
+        setTxt("btnCopyCardImage", imgLbl);
+        setTxt("btnOneTapShareLink", shLbl);
         setTxt("lblReopenResultTxt", (L.rb || "Results").replace(/^📊\s*/, ""));
       }
 
@@ -10113,7 +10312,15 @@
         const isOpen = drawer && !drawer.classList.contains("hidden");
         const lbl = document.getElementById("lblRemindToggle");
         if (lbl) lbl.textContent = L.toggle + (isOpen ? " ▴" : " ▾");
+        const gcalMap = {
+          en: "📆 Google Calendar (1-Tap)",
+          ko: "📆 구글 캘린더 1탭 추가",
+          ja: "📆 Googleカレンダー追加",
+          zh: "📆 一键加入谷歌日历",
+          es: "📆 Google Calendar (1 toque)"
+        };
         const map = {
+          lblRemindGcalBtn: gcalMap[getLang()] || gcalMap.en,
           lblRemindIcsBtn: L.icsBtn,
           lblRemindIcsNote: L.note,
           lblRemindHomeTip: L.tip
@@ -10155,6 +10362,21 @@
         if (!drawer) return;
         const nowHidden = drawer.classList.toggle("hidden");
         syncRemindLabels();
+      if (typeof syncHeaderStreakPill === "function") syncHeaderStreakPill();
+      const spBtn = document.getElementById("headerStreakPill");
+      if (spBtn && !spBtn.__v14Wired) {
+        spBtn.__v14Wired = true;
+        spBtn.addEventListener("click", () => {
+          const st = loadMyStatsV9();
+          const s = Number(st.streak) || 0;
+          const lf = Number(st.lifesavers) || 0;
+          const l = (state && state.lang) || "en";
+          const tip = l === "ko"
+            ? `🔥 ${s}일 연속 출석 · 🛟 구명튜브 ${lf}/2 (3일 연속 달성 시 획득)`
+            : `🔥 ${s}-day streak · 🛟 ${lf}/2 Lifesavers (earn 1 every 3-day streak)`;
+          if (typeof showToastMsg === "function") showToastMsg(tip);
+        });
+      }
         if (toggleBtn) toggleBtn.setAttribute("aria-expanded", String(!nowHidden));
         if (!nowHidden) {
           trackEvent("reminder_click");
