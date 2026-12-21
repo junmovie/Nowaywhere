@@ -89,6 +89,8 @@
     }
     @media (max-width: 639px) {
       #countrySearchInput { font-size: 16px !important; }
+      #headerTopRow { flex-wrap: wrap; row-gap: 0.375rem; }
+      #headerTopRow > div:last-child { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
     }
     #mapSvg {
       touch-action: none;
@@ -136,6 +138,21 @@
     #btnOpenSubmitFact, #btnSuggestedLang, #btnLangMenu, #langDropdown, #mapCrosshair, #revealTrapPill { display: none !important; }
     .continent-pill-lbl { cursor: pointer; user-select: none; transition: opacity 0.18s ease; }
     .country-dyn-lbl { cursor: pointer; user-select: none; pointer-events: auto; }
+
+    /* v16 Gold Mine Pins, Gold Dust Particles & Survival Retry */
+    .v16-mine-pin { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; padding: 0; background: radial-gradient(circle at 35% 30%, rgba(251,191,36,0.96), rgba(146,64,14,0.94)); border: 1.5px solid rgba(253,224,71,0.92); box-shadow: 0 2px 10px rgba(0,0,0,0.55), 0 0 10px rgba(251,191,36,0.38); cursor: pointer; pointer-events: auto; transition: transform 0.12s ease; z-index: 2; }
+    .v16-mine-pin:hover { transform: translate(-50%, -50%) scale(1.12); }
+    .v16-mine-pin:active { transform: translate(-50%, -50%) scale(0.92); }
+    .v16-mine-pin.v16-complete { background: radial-gradient(circle at 35% 30%, #fef08a, #d97706); border-color: #fef9c3; box-shadow: 0 0 14px rgba(250,204,21,0.85); font-size: 15px; }
+    .v16-mine-pin-prog { position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%); font-size: 8px; font-weight: 900; padding: 0 3px; border-radius: 6px; background: rgba(2,6,23,0.88); color: #fde68a; border: 1px solid rgba(251,191,36,0.55); white-space: nowrap; line-height: 1.35; pointer-events: none; }
+    @media (max-width: 420px) {
+      .v16-mine-pin { width: 23px; height: 23px; font-size: 12.5px; }
+      .v16-mine-pin.v16-complete { font-size: 13px; }
+    }
+    @keyframes v16DustFloat { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 18px)), calc(-50% + var(--dy, -16px))) scale(0.3) rotate(200deg); } }
+    .v16-dust { position: absolute; width: var(--sz, 4px); height: var(--sz, 4px); border-radius: 9999px; background: radial-gradient(circle at 30% 30%, #fff7b2, #fbbf24 55%, #b45309); box-shadow: 0 0 6px rgba(251,191,36,0.9); pointer-events: none; transform: translate(-50%, -50%); animation: v16DustFloat 0.62s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+    #v16MineOverlay, #v16MinePins, #v16DustLayer { pointer-events: none; }
+    #v16MineOverlay .v16-mine-pin { pointer-events: auto; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -143,7 +160,7 @@
 
     <!-- Sleek Global Header with Unmissable 1-Tap Language Pill Bar (EN Strict Safe Default) -->
     <header class="glass-card rounded-3xl border border-white/10 px-3 sm:px-4 py-2.5 flex flex-col gap-2 shadow-xl">
-      <div class="flex items-center justify-between gap-2">
+      <div id="headerTopRow" class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl sm:rounded-2xl bg-[#c4f82a] text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shadow-[0_0_18px_rgba(196,248,42,0.35)] shrink-0">
             ✦
@@ -228,6 +245,12 @@
         <span id="v15OnboardingText" class="leading-snug truncate sm:whitespace-normal">5 daily plot-twist origins — every round paints your permanent 233-country World Atlas!</span>
       </div>
       <button id="btnV15DismissOnboard" type="button" aria-label="Dismiss" class="shrink-0 w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-black text-slate-300 flex items-center justify-center">✕</button>
+    </div>
+
+    <!-- v16 Survival Retry Session Banner (only visible during active retry / resume after refresh) -->
+    <div id="v16RepairBanner" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-emerald-500/15 border border-emerald-400/45 text-[11px] sm:text-xs font-extrabold text-emerald-100">
+      <span id="v16RepairBannerTxt" class="leading-snug"></span>
+      <button id="v16RepairBannerBtn" type="button" class="hidden shrink-0 px-2.5 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-[11px] font-extrabold whitespace-nowrap">✨ Resume</button>
     </div>
 
     <!-- Main Bento Grid -->
@@ -500,6 +523,11 @@
           <span id="lblV9OpenFullAtlas">🗺️ View Full World Atlas &amp; Certificate</span>
         </button>
       </div>
+
+      <!-- 2.8 v16 Daily Pickaxe Reward CTA (opens World Atlas) -->
+      <button id="v16PickaxeCta" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-2xl text-xs font-extrabold bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/45 flex items-center justify-center gap-1.5 mb-3">
+        ⛏️ Pickaxe +0 earned — Mine gold in World Atlas
+      </button>
 
       <!-- 3. GeoSports-Style 5-Round Detail Review Map (오답노트 디테일 맵) -->
       <div class="rounded-2xl p-3 bg-white/[0.04] border border-white/10 mb-3">
@@ -10234,6 +10262,32 @@
         <button id="btnCloseAtlas" type="button" class="tactile-btn w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-bold shrink-0">✕</button>
       </div>
 
+      <!-- v16 Total Score & Fairness Stats -->
+      <div id="v16AtlasStatsBar" class="rounded-2xl p-2.5 bg-black/40 border border-amber-400/35 mb-3">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span id="v16ScoreLabel" class="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider">TOTAL SCORE</span>
+          <span id="v16TotalScore" class="font-display text-lg font-black text-white leading-none">0 pts</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1 text-center">
+          <div class="rounded-xl bg-white/[0.05] py-1 px-0.5 min-w-0">
+            <div id="v16FirstTryCount" class="font-display text-sm font-black text-[#c4f82a] leading-tight">0</div>
+            <div id="v16FirstTryLbl" class="text-[9px] font-bold text-slate-400 truncate">1st Try</div>
+          </div>
+          <div class="rounded-xl bg-white/[0.05] py-1 px-0.5 min-w-0">
+            <div id="v16RecoveredCount" class="font-display text-sm font-black text-emerald-300 leading-tight">0</div>
+            <div id="v16RecoveredLbl" class="text-[9px] font-bold text-slate-400 truncate">Recovered</div>
+          </div>
+          <div class="rounded-xl bg-white/[0.05] py-1 px-0.5 min-w-0">
+            <div id="v16PickaxeCount" class="font-display text-sm font-black text-amber-300 leading-tight">0</div>
+            <div id="v16PickaxeLbl" class="text-[9px] font-bold text-slate-400 truncate">Pickaxes</div>
+          </div>
+          <div class="rounded-xl bg-white/[0.05] py-1 px-0.5 min-w-0">
+            <div id="v16RetryPassCount" class="font-display text-sm font-black text-sky-300 leading-tight">0</div>
+            <div id="v16RetryPassLbl" class="text-[9px] font-bold text-slate-400 truncate">Retry Pass</div>
+          </div>
+        </div>
+      </div>
+
       <!-- Dual Percentage Stats -->
       <div class="grid grid-cols-2 gap-2 mb-3">
         <div class="rounded-2xl p-3 bg-white/[0.04] border border-white/10">
@@ -10250,7 +10304,13 @@
 
       <!-- 3-Color World Map Canvas Preview -->
       <div class="rounded-2xl overflow-hidden bg-[#0a1020] border border-white/15 mb-3 relative">
-        <canvas id="atlasMapCanvas" width="900" height="440" class="w-full h-auto block"></canvas>
+        <div class="relative">
+          <canvas id="atlasMapCanvas" width="900" height="440" class="w-full h-auto block"></canvas>
+          <div id="v16MineOverlay" class="absolute inset-0 pointer-events-none">
+            <div id="v16DustLayer" class="absolute inset-0 pointer-events-none"></div>
+            <div id="v16MinePins" class="absolute inset-0 pointer-events-none"></div>
+          </div>
+        </div>
         <div class="px-3 py-1.5 bg-slate-950/75 flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold">
           <div class="flex items-center gap-3">
             <span class="flex items-center gap-1 text-[#c4f82a]"><span class="w-2.5 h-2.5 rounded-full bg-[#c4f82a] inline-block"></span><span id="legLime">Bullseye</span></span>
@@ -10259,6 +10319,23 @@
           </div>
           <span id="atlasStageStatus" class="text-slate-300">Stage 1: 0/35</span>
         </div>
+      </div>
+
+      <!-- v16 Survival Retry Pass Area (✨ Start Wrong-Answer Recovery / Resume session) -->
+      <div id="v16RetryArea" class="hidden rounded-2xl p-2.5 bg-emerald-500/10 border border-emerald-400/35 mb-3">
+        <div id="v16RetryHint" class="text-[10px] font-bold text-emerald-200 leading-snug mb-2"></div>
+        <button id="v16RetryStartBtn" type="button" class="hidden tactile-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-400 hover:bg-emerald-300 text-slate-950 shadow-[0_4px_16px_rgba(52,211,153,0.28)] mb-2">✨ Start Wrong-Answer Recovery</button>
+        <div id="v16RetryRedChips" class="flex flex-wrap gap-1"></div>
+      </div>
+
+      <!-- v16 Gold Mines Compact Progress Bars (11 mines · 5 regions) -->
+      <div id="v16MinePanel" class="rounded-2xl p-2.5 bg-black/35 border border-amber-400/30 mb-3">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span id="v16MinePanelTitle" class="text-[10px] font-extrabold text-amber-300 tracking-wider uppercase">⛏️ GOLD MINES · 0/105</span>
+          <span id="v16MinePickaxeMini" class="font-display text-[11px] font-black text-amber-200 whitespace-nowrap">⛏️ 0</span>
+        </div>
+        <div id="v16MineBars" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="v16AllMinesDone" class="hidden mt-1.5 text-[10px] font-extrabold text-amber-200 leading-snug"></div>
       </div>
 
       <!-- Stage 1-6 Roadmap Pills -->
@@ -10725,6 +10802,1290 @@
         initHeaderStreakPillV15();
         syncOnboardingStripV15();
       });
+    })();
+  </script>
+
+  <script>
+    // =========================================================================
+    // NoWayWhere? v16: Pickaxes, 5-Region 11 Gold Mines, Survival Retry Pass
+    // & Cumulative Fair Score (100% localStorage, zero server cost)
+    // =========================================================================
+    (function () {
+      const V16_KEY = "nowaywhere_v16_progress";
+
+      const V16_MINES = [
+        { id: "oceania", region: "oceania", cells: 5, lon: 134, lat: -25,
+          i18n: { en: "Oceania Starter Mine", ko: "오세아니아 입문 광산", ja: "オセアニア入門鉱山", zh: "大洋洲新手矿", es: "Mina Inicial de Oceanía" },
+          short: { en: "Oceania", ko: "오세아니아", ja: "オセアニア", zh: "大洋洲", es: "Oceanía" } },
+        { id: "north_america", region: "americas", cells: 10, lon: -100, lat: 42,
+          i18n: { en: "North America Mine", ko: "북아메리카 광산", ja: "北アメリカ鉱山", zh: "北美金矿", es: "Mina de Norteamérica" },
+          short: { en: "N. America", ko: "북아메리카", ja: "北アメリカ", zh: "北美", es: "Norteamérica" } },
+        { id: "south_america", region: "americas", cells: 10, lon: -60, lat: -15,
+          i18n: { en: "South America Mine", ko: "남아메리카 광산", ja: "南アメリカ鉱山", zh: "南美金矿", es: "Mina de Sudamérica" },
+          short: { en: "S. America", ko: "남아메리카", ja: "南アメリカ", zh: "南美", es: "Sudamérica" } },
+        { id: "west_europe", region: "europe", cells: 10, lon: 0, lat: 48,
+          i18n: { en: "Western Europe Mine", ko: "서유럽 광산", ja: "西ヨーロッパ鉱山", zh: "西欧金矿", es: "Mina de Europa Occidental" },
+          short: { en: "W. Europe", ko: "서유럽", ja: "西ヨーロッパ", zh: "西欧", es: "Europa Occ." } },
+        { id: "east_europe", region: "europe", cells: 10, lon: 33, lat: 53,
+          i18n: { en: "Eastern Europe Mine", ko: "동유럽 광산", ja: "東ヨーロッパ鉱山", zh: "东欧金矿", es: "Mina de Europa Oriental" },
+          short: { en: "E. Europe", ko: "동유럽", ja: "東ヨーロッパ", zh: "东欧", es: "Europa Or." } },
+        { id: "east_asia", region: "asia", cells: 10, lon: 108, lat: 36,
+          i18n: { en: "East Asia Mine", ko: "동아시아 광산", ja: "東アジア鉱山", zh: "东亚金矿", es: "Mina de Asia Oriental" },
+          short: { en: "E. Asia", ko: "동아시아", ja: "東アジア", zh: "东亚", es: "Asia Or." } },
+        { id: "southeast_asia", region: "asia", cells: 10, lon: 115, lat: -5,
+          i18n: { en: "Southeast Asia Mine", ko: "동남아시아 광산", ja: "東南アジア鉱山", zh: "东南亚金矿", es: "Mina del Sudeste Asiático" },
+          short: { en: "SE Asia", ko: "동남아시아", ja: "東南アジア", zh: "东南亚", es: "SE Asiático" } },
+        { id: "south_asia", region: "asia", cells: 10, lon: 78, lat: 21,
+          i18n: { en: "South Asia Mine", ko: "남아시아 광산", ja: "南アジア鉱山", zh: "南亚金矿", es: "Mina de Asia del Sur" },
+          short: { en: "S. Asia", ko: "남아시아", ja: "南アジア", zh: "南亚", es: "Asia Sur" } },
+        { id: "middle_east", region: "africa_me", cells: 10, lon: 46, lat: 25,
+          i18n: { en: "Middle East Mine", ko: "중동 광산", ja: "中東鉱山", zh: "中东金矿", es: "Mina de Oriente Medio" },
+          short: { en: "Middle East", ko: "중동", ja: "中東", zh: "中东", es: "Oriente Medio" } },
+        { id: "north_africa", region: "africa_me", cells: 10, lon: 10, lat: 26,
+          i18n: { en: "North Africa Mine", ko: "북아프리카 광산", ja: "北アフリカ鉱山", zh: "北非金矿", es: "Mina del Norte de África" },
+          short: { en: "N. Africa", ko: "북아프리카", ja: "北アフリカ", zh: "北非", es: "Norte África" } },
+        { id: "southern_africa", region: "africa_me", cells: 10, lon: 25, lat: -22,
+          i18n: { en: "Southern Africa Mine", ko: "남부아프리카 광산", ja: "南部アフリカ鉱山", zh: "南部非洲金矿", es: "Mina de África Austral" },
+          short: { en: "S. Africa", ko: "남부아프리카", ja: "南部アフリカ", zh: "南部非洲", es: "África Austral" } }
+      ];
+
+      const V16_I18N = {
+        en: {
+          scoreLabel: "TOTAL SCORE", scoreUnit: "pts",
+          firstTry: "1st Try", recovered: "Recovered", pickaxes: "Pickaxes", retryPass: "Retry Pass",
+          pickaxeCta: (n) => "⛏️ Pickaxe +" + n + " earned — Mine gold in World Atlas",
+          minesTitle: (d, t) => "⛏️ GOLD MINES · " + d + "/" + t,
+          allMinesComplete: (n) => "🏆 All 11 gold mines complete! Extra pickaxes stay in stock: ⛏️ " + n,
+          digNoPickaxe: "⛏️ No pickaxes! Earn +1 by answering each daily round correctly.",
+          digSuccess: (name, d, c) => "⛏️ Dug! " + name + " " + d + "/" + c,
+          digComplete: "🏆 Mine complete! ✨ Retry Pass +1 earned!",
+          digAlreadyComplete: "🏆 Already a golden treasure mine!",
+          pickaxeGain: (n) => "⛏️ Pickaxe +" + n + "!",
+          duelBonus: "⛏️ 1v1 win bonus! Pickaxe +2 (once per day)",
+          tapRedHint: (n) => "Tap a red country or press ✨ Start to recover wrong answers (✨ " + n + " Pass)",
+          chainActiveHint: (rec) => "🔥 Chain recovery " + rec + " in a row — press Resume to keep going! (ends on a wrong answer)",
+          noPassHint: (n) => "🔴 " + n + " red countries · Complete a gold mine to earn ✨ Retry Pass +1",
+          noRedWithPass: "✨ No wrong (red) countries to recover — your Retry Pass is saved.",
+          retryPromptTitle: (name) => "🔴 " + name + " · wrong on first try",
+          retryStartBtn: "✨ Start Wrong-Answer Recovery",
+          resumeSessionBtn: "✨ Resume ongoing recovery session",
+          retryContinueBtn: (rec) => "✨ Continue chain recovery (" + rec + " in a row)",
+          repairChip: "🔥 Chain Recovery",
+          repairRoundLabel: (rec) => rec > 0 ? ("🔥 Chain recovery " + rec + " in a row") : "✨ Chain recovery started",
+          repairBanner: (name, rec) => rec > 0 ? ("🔥 Chain recovery " + rec + " in a row · " + name + " · ends on a wrong answer") : ("✨ Chain recovery · " + name + " · ends on a wrong answer"),
+          repairSuccessNote: (rec) => "✅ Recovered! Marked green (+50 pts) · 🔥 Chain recovery " + rec + " in a row!",
+          repairFailNote: "❌ Wrong answer — this Retry Pass ends here.",
+          repairSessionEndNote: "🏆 No red countries left — this Retry Pass session has ended.",
+          recoveredBadge: "♻️ RECOVERED · Green restored (+50 pts)",
+          backToAtlasBtn: "🗺️ Back to World Atlas",
+          nextRedBtn: (rec) => "🔥 Next wrong-answer question → (chain " + rec + ")",
+          continueSessionBanner: (rec) => "🔥 Chain recovery " + rec + " in a row — resume your ongoing recovery session!",
+          openAtlasBtn: "🗺️ Open World Atlas",
+          noPassToast: "✨ No Retry Pass — complete a gold mine to earn +1!"
+        },
+        ko: {
+          scoreLabel: "총점", scoreUnit: "점",
+          firstTry: "1트 정답", recovered: "복구", pickaxes: "곡괭이", retryPass: "복구권",
+          pickaxeCta: (n) => "⛏️ 곡괭이 +" + n + " 획득 — World Atlas에서 금광 캐기",
+          minesTitle: (d, t) => "⛏️ 골드 마인 · " + d + "/" + t,
+          allMinesComplete: (n) => "🏆 11개 금광 전부 완성! 추가 곡괭이는 보관 중: ⛏️ " + n,
+          digNoPickaxe: "⛏️ 곡괭이가 부족해요! 데일리 정답을 맞히면 곡괭이 +1",
+          digSuccess: (name, d, c) => "⛏️ 채굴! " + name + " " + d + "/" + c,
+          digComplete: "🏆 금광 완성! ✨ 연쇄 오답 복구권 +1 획득!",
+          digAlreadyComplete: "🏆 이미 완성된 황금 보물 광산이에요!",
+          pickaxeGain: (n) => "⛏️ 곡괭이 +" + n + " 획득!",
+          duelBonus: "⛏️ 1v1 승리 보너스! 곡괭이 +2 (하루 최대 1회)",
+          tapRedHint: (n) => "빨간 나라를 탭하거나 ✨ 오답 복구 시작을 누르면 틀린 나라들을 연속 복구할 수 있어요 (보유 ✨ " + n + ")",
+          chainActiveHint: (rec) => "🔥 연쇄 복구 " + rec + "연속 중 — 이어서 계속 도전할 수 있어요! (틀리면 종료)",
+          noPassHint: (n) => "🔴 빨간 나라 " + n + "개 · 금광을 완성하면 ✨ 복구권 +1 획득!",
+          noRedWithPass: "복구할 오답 나라가 없어요 (보관 중)",
+          retryPromptTitle: (name) => "🔴 " + name + " · 1트 오답",
+          retryStartBtn: "✨ 오답 복구 시작",
+          resumeSessionBtn: "✨ 진행 중인 복구 세션 이어하기",
+          retryContinueBtn: (rec) => "✨ 연쇄 복구 이어서 도전 (" + rec + "연속)",
+          repairChip: "🔥 연쇄 복구 (서바이벌)",
+          repairRoundLabel: (rec) => rec > 0 ? ("🔥 연쇄 복구 " + rec + "연속 중") : "✨ 연쇄 복구 시작",
+          repairBanner: (name, rec) => rec > 0 ? ("🔥 연쇄 복구 " + rec + "연속 중 · " + name + " · 틀리면 종료") : ("✨ 연쇄 복구 시작 · " + name + " · 틀리면 종료"),
+          repairSuccessNote: (rec) => "✅ 복구 성공! 지도에 초록색으로 복구됐어요 (+50점) · 🔥 연쇄 복구 " + rec + "연속 중!",
+          repairFailNote: "❌ 오답 — 이번 복구권은 여기서 종료됩니다.",
+          repairSessionEndNote: "🏆 남은 빨간 나라가 없어 이번 복구권 세션이 종료됐어요.",
+          recoveredBadge: "♻️ 복구 성공 · 초록색 복원 (+50점)",
+          backToAtlasBtn: "🗺️ World Atlas로 돌아가기",
+          nextRedBtn: (rec) => "🔥 다음 오답 문제 → (연쇄 " + rec + "연속)",
+          continueSessionBanner: (rec) => "🔥 연쇄 복구 " + rec + "연속 중 — 진행 중인 복구 세션을 이어서 도전하세요!",
+          openAtlasBtn: "🗺️ World Atlas 열기",
+          noPassToast: "✨ 복구권이 없어요 — 금광을 완성하면 +1 획득!"
+        },
+        ja: {
+          scoreLabel: "合計スコア", scoreUnit: "pt",
+          firstTry: "一発正解", recovered: "復旧", pickaxes: "つるはし", retryPass: "復旧券",
+          pickaxeCta: (n) => "⛏️ つるはし +" + n + " 獲得 — World Atlasで金鉱を掘ろう",
+          minesTitle: (d, t) => "⛏️ 金鉱 · " + d + "/" + t,
+          allMinesComplete: (n) => "🏆 11の金鉱すべて完了！残ったつるはしは保管中: ⛏️ " + n,
+          digNoPickaxe: "⛏️ つるはしが足りません！デイリーで正解すると +1",
+          digSuccess: (name, d, c) => "⛏️ 採掘！" + name + " " + d + "/" + c,
+          digComplete: "🏆 金鉱完成！✨ 復旧券 +1 獲得！",
+          digAlreadyComplete: "🏆 すでに黄金の宝物鉱山です！",
+          pickaxeGain: (n) => "⛏️ つるはし +" + n + "！",
+          duelBonus: "⛏️ 1v1 勝利ボーナス！つるはし +2（1日1回まで）",
+          tapRedHint: (n) => "赤い国をタップするか✨間違い国復旧を開始を押すと連続復旧できます（所持 ✨ " + n + "）",
+          chainActiveHint: (rec) => "🔥 連続復旧 " + rec + "連続中 — 「続ける」を押して再開できます！（間違えると終了）",
+          noPassHint: (n) => "🔴 赤い国 " + n + "か国 · 金鉱を完成させると ✨ 復旧券 +1",
+          noRedWithPass: "✨ 復旧できる間違い国がありません（復旧券は保管中）",
+          retryPromptTitle: (name) => "🔴 " + name + " · 初回不正解",
+          retryStartBtn: "✨ 間違い国復旧を開始",
+          resumeSessionBtn: "✨ 進行中の復旧セッションを続ける",
+          retryContinueBtn: (rec) => "✨ 連続復旧を続ける（" + rec + "連続）",
+          repairChip: "🔥 連続復旧（サバイバル）",
+          repairRoundLabel: (rec) => rec > 0 ? ("🔥 連続復旧 " + rec + "連続中") : "✨ 連続復旧スタート",
+          repairBanner: (name, rec) => rec > 0 ? ("🔥 連続復旧 " + rec + "連続中 · " + name + " · 間違えると終了") : ("✨ 連続復旧 · " + name + " · 間違えると終了"),
+          repairSuccessNote: (rec) => "✅ 復旧成功！地図が緑になりました（+50点）· 🔥 連続復旧 " + rec + "連続中！",
+          repairFailNote: "❌ 不正解 — この復旧券はここで終了です。",
+          repairSessionEndNote: "🏆 残りの赤い国が0になったため、この復旧券セッションは終了しました。",
+          recoveredBadge: "♻️ 復旧成功 · 緑に復元（+50点）",
+          backToAtlasBtn: "🗺️ World Atlasに戻る",
+          nextRedBtn: (rec) => "🔥 次の間違い問題へ →（連続 " + rec + "）",
+          continueSessionBanner: (rec) => "🔥 連続復旧 " + rec + "連続中 — 進行中の復旧セッションを続けましょう！",
+          openAtlasBtn: "🗺️ World Atlasを開く",
+          noPassToast: "✨ 復旧券がありません — 金鉱を完成させると +1 獲得！"
+        },
+        zh: {
+          scoreLabel: "总分", scoreUnit: "分",
+          firstTry: "一次答对", recovered: "恢复", pickaxes: "镐子", retryPass: "恢复券",
+          pickaxeCta: (n) => "⛏️ 获得镐子 +" + n + " — 去 World Atlas 挖金矿",
+          minesTitle: (d, t) => "⛏️ 金矿 · " + d + "/" + t,
+          allMinesComplete: (n) => "🏆 11座金矿全部完成！剩余镐子已保管：⛏️ " + n,
+          digNoPickaxe: "⛏️ 镐子不足！每日答对一题即可 +1",
+          digSuccess: (name, d, c) => "⛏️ 挖掘！" + name + " " + d + "/" + c,
+          digComplete: "🏆 金矿完成！✨ 恢复券 +1！",
+          digAlreadyComplete: "🏆 已经是黄金宝藏矿了！",
+          pickaxeGain: (n) => "⛏️ 获得镐子 +" + n + "！",
+          duelBonus: "⛏️ 1v1 获胜奖励！镐子 +2（每天最多1次）",
+          tapRedHint: (n) => "点击红色国家或按✨开始错题恢复，即可连续恢复错题（持有 ✨ " + n + "）",
+          chainActiveHint: (rec) => "🔥 连续恢复 " + rec + " 连胜中 — 按继续即可接着挑战！（答错即结束）",
+          noPassHint: (n) => "🔴 红色国家 " + n + " 个 · 完成金矿即可获得 ✨ 恢复券 +1",
+          noRedWithPass: "没有可恢复的错题国家（恢复券保管中）",
+          retryPromptTitle: (name) => "🔴 " + name + " · 首次答错",
+          retryStartBtn: "✨ 开始错题恢复",
+          resumeSessionBtn: "✨ 继续进行中的恢复会话",
+          retryContinueBtn: (rec) => "✨ 继续连续恢复（" + rec + " 连胜）",
+          repairChip: "🔥 连续恢复（生存）",
+          repairRoundLabel: (rec) => rec > 0 ? ("🔥 连续恢复 " + rec + " 连胜中") : "✨ 连续恢复开始",
+          repairBanner: (name, rec) => rec > 0 ? ("🔥 连续恢复 " + rec + " 连胜中 · " + name + " · 答错即结束") : ("✨ 连续恢复 · " + name + " · 答错即结束"),
+          repairSuccessNote: (rec) => "✅ 恢复成功！地图已恢复绿色（+50分）· 🔥 连续恢复 " + rec + " 连胜中！",
+          repairFailNote: "❌ 答错 — 这张恢复券到此结束。",
+          repairSessionEndNote: "🏆 没有剩余红色国家，本次恢复券会话结束。",
+          recoveredBadge: "♻️ 恢复成功 · 绿色复原（+50分）",
+          backToAtlasBtn: "🗺️ 返回 World Atlas",
+          nextRedBtn: (rec) => "🔥 下一道错题 →（连续 " + rec + "）",
+          continueSessionBanner: (rec) => "🔥 连续恢复 " + rec + " 连胜中 — 继续进行中的恢复会话！",
+          openAtlasBtn: "🗺️ 打开 World Atlas",
+          noPassToast: "✨ 没有恢复券 — 完成金矿即可获得 +1！"
+        },
+        es: {
+          scoreLabel: "PUNTOS TOTALES", scoreUnit: "pts",
+          firstTry: "1er Acierto", recovered: "Recuperado", pickaxes: "Picos", retryPass: "Pase Reintento",
+          pickaxeCta: (n) => "⛏️ Pico +" + n + " ganado — Mina oro en World Atlas",
+          minesTitle: (d, t) => "⛏️ MINAS DE ORO · " + d + "/" + t,
+          allMinesComplete: (n) => "🏆 ¡Las 11 minas de oro completas! Picos extra guardados: ⛏️ " + n,
+          digNoPickaxe: "⛏️ ¡Sin picos! Gana +1 al acertar cada ronda diaria.",
+          digSuccess: (name, d, c) => "⛏️ ¡Excavado! " + name + " " + d + "/" + c,
+          digComplete: "🏆 ¡Mina completa! ✨ ¡Pase de reintento +1!",
+          digAlreadyComplete: "🏆 ¡Ya es una mina de tesoro dorada!",
+          pickaxeGain: (n) => "⛏️ ¡Pico +" + n + "!",
+          duelBonus: "⛏️ ¡Bono de victoria 1v1! Pico +2 (una vez al día)",
+          tapRedHint: (n) => "Toca un país rojo o pulsa ✨ Iniciar para recuperar los fallos (✨ " + n + " Pase)",
+          chainActiveHint: (rec) => "🔥 Cadena de recuperación " + rec + " seguidos — ¡pulsa Continuar! (termina si fallas)",
+          noPassHint: (n) => "🔴 " + n + " países rojos · Completa una mina de oro para ganar ✨ Pase +1",
+          noRedWithPass: "✨ No hay países rojos que recuperar — tu pase de reintento queda guardado.",
+          retryPromptTitle: (name) => "🔴 " + name + " · fallo en el primer intento",
+          retryStartBtn: "✨ Iniciar recuperación de errores",
+          resumeSessionBtn: "✨ Continuar sesión de recuperación en curso",
+          retryContinueBtn: (rec) => "✨ Seguir cadena de recuperación (" + rec + " seguidos)",
+          repairChip: "🔥 Recuperación en cadena",
+          repairRoundLabel: (rec) => rec > 0 ? ("🔥 Cadena de recuperación " + rec + " seguidos") : "✨ Recuperación en cadena iniciada",
+          repairBanner: (name, rec) => rec > 0 ? ("🔥 Recuperación " + rec + " seguidos · " + name + " · termina si fallas") : ("✨ Recuperación · " + name + " · termina si fallas"),
+          repairSuccessNote: (rec) => "✅ ¡Recuperado! En verde (+50 pts) · 🔥 ¡Cadena de " + rec + " seguidos!",
+          repairFailNote: "❌ Respuesta incorrecta — este pase de reintento termina aquí.",
+          repairSessionEndNote: "🏆 No quedan países rojos — esta sesión de reintento ha terminado.",
+          recoveredBadge: "♻️ RECUPERADO · Verde restaurado (+50 pts)",
+          backToAtlasBtn: "🗺️ Volver a World Atlas",
+          nextRedBtn: (rec) => "🔥 Siguiente pregunta fallada → (cadena " + rec + ")",
+          continueSessionBanner: (rec) => "🔥 Cadena de recuperación " + rec + " seguidos — ¡continúa tu sesión en curso!",
+          openAtlasBtn: "🗺️ Abrir World Atlas",
+          noPassToast: "✨ Sin pase de reintento — ¡completa una mina para ganar +1!"
+        }
+      };
+
+      let v16SelectedRedCid = null;
+      let v16Repair = { active: false, current: null, snapshot: null, lastOutcome: null };
+      let origBuildOfficialAtlasMap = null;
+
+      function v16Lang() {
+        try { return (typeof state !== "undefined" && state && state.lang) || "en"; } catch (e) { return "en"; }
+      }
+      function v16T(key, a, b, c) {
+        const pack = V16_I18N[v16Lang()] || V16_I18N.en;
+        const val = (pack && pack[key] !== undefined) ? pack[key] : V16_I18N.en[key];
+        return typeof val === "function" ? val(a, b, c) : (val !== undefined ? val : key);
+      }
+      function v16Esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (m) {
+          return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m];
+        });
+      }
+      function v16TodayKey() {
+        try { return new Date().toISOString().slice(0, 10); } catch (e) { return ""; }
+      }
+
+      function v16BlankState() {
+        return {
+          pickaxes: 0,
+          pickaxesBackfilled: false,
+          retryPasses: 0,
+          mines: {},
+          countryStatus: {},
+          activeRetrySession: { active: false, recovered: 0 },
+          lastChallengeBonusDate: "",
+          duelBonusSig: ""
+        };
+      }
+
+      function v16Load() {
+        let obj = null;
+        try {
+          const raw = localStorage.getItem(V16_KEY);
+          obj = raw ? JSON.parse(raw) : null;
+        } catch (e) { obj = null; }
+        const v = (obj && typeof obj === "object") ? obj : v16BlankState();
+        v.pickaxes = Math.max(0, Math.floor(Number(v.pickaxes) || 0));
+        v.retryPasses = Math.max(0, Math.floor(Number(v.retryPasses) || 0));
+        if (!v.mines || typeof v.mines !== "object") v.mines = {};
+        V16_MINES.forEach(function (m) {
+          let ms = v.mines[m.id];
+          if (!ms || typeof ms !== "object") ms = { dug: 0, completed: false };
+          ms.dug = Math.max(0, Math.min(m.cells, Math.floor(Number(ms.dug) || 0)));
+          ms.completed = Boolean(ms.completed) || ms.dug >= m.cells;
+          if (ms.completed) ms.dug = m.cells;
+          v.mines[m.id] = ms;
+        });
+        if (!v.countryStatus || typeof v.countryStatus !== "object") v.countryStatus = {};
+        if (!v.activeRetrySession || typeof v.activeRetrySession !== "object") {
+          v.activeRetrySession = { active: false, recovered: 0 };
+        }
+        v.activeRetrySession.active = Boolean(v.activeRetrySession.active);
+        v.activeRetrySession.recovered = Math.max(0, Math.floor(Number(v.activeRetrySession.recovered) || 0));
+        if (typeof v.lastChallengeBonusDate !== "string") v.lastChallengeBonusDate = "";
+        if (typeof v.duelBonusSig !== "string") v.duelBonusSig = "";
+        v.pickaxesBackfilled = Boolean(v.pickaxesBackfilled);
+        return v;
+      }
+
+      function v16Save(v) {
+        try { localStorage.setItem(V16_KEY, JSON.stringify(v)); } catch (e) {}
+      }
+
+      function v16ShowToast(msg) {
+        try {
+          if (typeof showToastMsg === "function") { showToastMsg(msg); return; }
+        } catch (e) {}
+        try {
+          const t = document.getElementById("toastMsg");
+          if (t) { t.textContent = msg; t.classList.remove("hidden"); setTimeout(function () { t.classList.add("hidden"); }, 2200); }
+        } catch (e) {}
+      }
+
+      function v16GetMine(v, mine) {
+        const ms = (v.mines && v.mines[mine.id]) || { dug: 0, completed: false };
+        const dug = Math.max(0, Math.min(mine.cells, Math.floor(Number(ms.dug) || 0)));
+        return { dug: dug, completed: Boolean(ms.completed) || dug >= mine.cells };
+      }
+
+      function v16FindMine(id) {
+        for (let i = 0; i < V16_MINES.length; i++) if (V16_MINES[i].id === id) return V16_MINES[i];
+        return null;
+      }
+
+      function v16BackfillPickaxesOnce() {
+        try {
+          let raw = null;
+          try { raw = JSON.parse(localStorage.getItem(V16_KEY) || "null"); } catch (e) { raw = null; }
+          if (raw && raw.pickaxesBackfilled) return;
+          const v = v16Load();
+          if (v.pickaxesBackfilled) return;
+          let solved = 0;
+          try {
+            const map = (typeof origBuildOfficialAtlasMap === "function") ? origBuildOfficialAtlasMap() : {};
+            Object.keys(map).forEach(function (cid) {
+              if (map[cid] && map[cid].outcome === "bullseye") solved++;
+            });
+          } catch (e) {}
+          if (solved > 0) v.pickaxes = (Number(v.pickaxes) || 0) + solved;
+          v.pickaxesBackfilled = true;
+          v16Save(v);
+          window.__v16BackfillGranted = solved;
+        } catch (e) {}
+      }
+
+      function v16SyncCountryStatuses() {
+        try {
+          const v = v16Load();
+          let changed = false;
+          const map = (typeof origBuildOfficialAtlasMap === "function") ? origBuildOfficialAtlasMap() : {};
+          Object.keys(map).forEach(function (cid) {
+            const rec = map[cid];
+            if (!rec) return;
+            if (v.countryStatus[cid] === "recovered") return;
+            if (!v.countryStatus[cid] && rec.outcome === "bullseye") {
+              v.countryStatus[cid] = "firstTry";
+              changed = true;
+            }
+          });
+          if (changed) v16Save(v);
+        } catch (e) {}
+      }
+
+      function v16GetScoreStats(effMapArg) {
+        const map = effMapArg || ((typeof buildOfficialAtlasMap === "function") ? buildOfficialAtlasMap() : {});
+        const v = v16Load();
+        let firstTry = 0, recovered = 0, red = 0, amber = 0;
+        Object.keys(map).forEach(function (cid) {
+          const rec = map[cid];
+          if (!rec) return;
+          if (rec.outcome === "bullseye") {
+            const status = v.countryStatus[cid] === "recovered" ? "recovered" : "firstTry";
+            if (status === "recovered") recovered++; else firstTry++;
+          } else if (rec.outcome === "missed" || rec.outcome === "miss") {
+            red++;
+          } else if (rec.outcome === "close") {
+            amber++;
+          }
+        });
+        return { score: firstTry * 100 + recovered * 50, firstTry: firstTry, recovered: recovered, green: firstTry + recovered, red: red, amber: amber };
+      }
+
+      function v16AddPickaxe(n) {
+        const v = v16Load();
+        v.pickaxes = Math.max(0, (Number(v.pickaxes) || 0) + n);
+        v16Save(v);
+        return v.pickaxes;
+      }
+
+      function v16AtlasProjection() {
+        try {
+          const feats = ((typeof state !== "undefined" && state && state.countries) ? state.countries : []).map(function (c) { return c.feature; });
+          if (!feats.length || typeof d3 === "undefined") return null;
+          return d3.geoNaturalEarth1().fitExtent([[18, 18], [900 - 18, 440 - 18]], { type: "FeatureCollection", features: feats });
+        } catch (e) { return null; }
+      }
+
+      function v16RenderMinePins(v) {
+        const pins = document.getElementById("v16MinePins");
+        if (!pins) return;
+        const proj = v16AtlasProjection();
+        const l = v16Lang();
+        let html = "";
+        V16_MINES.forEach(function (m) {
+          const ms = v16GetMine(v, m);
+          let p = proj ? proj([m.lon, m.lat]) : null;
+          if (!p) p = [450, 220];
+          const left = (p[0] / 900 * 100).toFixed(2);
+          const top = (p[1] / 440 * 100).toFixed(2);
+          const name = (m.i18n && (m.i18n[l] || m.i18n.en)) || m.id;
+          const done = ms.dug >= m.cells;
+          const ico = done ? "🏆" : "⛏️";
+          const prog = (!done && ms.dug > 0) ? '<span class="v16-mine-pin-prog">' + ms.dug + "/" + m.cells + "</span>" : "";
+          html += '<button id="v16MinePin_' + m.id + '" type="button" data-mine-id="' + m.id + '" class="v16-mine-pin' + (done ? " v16-complete" : "") + '" style="left:' + left + '%;top:' + top + '%;" title="' + v16Esc(name + " " + ms.dug + "/" + m.cells) + '" aria-label="' + v16Esc(name + " " + ms.dug + "/" + m.cells) + '">' + ico + prog + "</button>";
+        });
+        pins.innerHTML = html;
+      }
+
+      function v16RenderMineBars(v) {
+        const wrap = document.getElementById("v16MineBars");
+        if (!wrap) return;
+        const l = v16Lang();
+        let html = "";
+        V16_MINES.forEach(function (m) {
+          const ms = v16GetMine(v, m);
+          const done = ms.dug >= m.cells;
+          const pct = Math.round(ms.dug / m.cells * 100);
+          const short = (m.short && (m.short[l] || m.short.en)) || m.id;
+          html += '<button id="v16MineBar_' + m.id + '" type="button" data-mine-id="' + m.id + '" class="v16-mine-bar tactile-btn shrink-0 text-left rounded-xl px-1.5 py-1 border ' + (done ? "bg-amber-400/20 border-amber-300/70" : "bg-white/[0.05] border-white/10 hover:bg-white/[0.1]") + '" style="min-width:96px;width:96px;">' +
+            '<div class="flex items-center justify-between gap-1 text-[9.5px] font-extrabold leading-none ' + (done ? "text-amber-200" : "text-slate-200") + '">' +
+            '<span class="truncate">' + (done ? "🏆" : "⛏️") + " " + v16Esc(short) + "</span>" +
+            '<span class="font-display shrink-0">' + ms.dug + "/" + m.cells + "</span></div>" +
+            '<div class="mt-1 h-1 rounded-full bg-black/50 overflow-hidden"><div class="h-full rounded-full ' + (done ? "bg-amber-300" : "bg-amber-400") + '" style="width:' + pct + '%"></div></div></button>';
+        });
+        wrap.innerHTML = html;
+      }
+
+      function v16GetRedCids() {
+        try {
+          const eff = buildOfficialAtlasMap();
+          return Object.keys(eff).filter(function (cid) { return eff[cid] && eff[cid].outcome === "missed"; });
+        } catch (e) { return []; }
+      }
+
+      function v16RenderRetryArea(v) {
+        const area = document.getElementById("v16RetryArea");
+        if (!area) return;
+        const hint = document.getElementById("v16RetryHint");
+        const chips = document.getElementById("v16RetryRedChips");
+        const startBtn = document.getElementById("v16RetryStartBtn");
+        if (!hint || !chips || !startBtn) return;
+
+        const redCids = v16GetRedCids();
+        const hasPass = (Number(v.retryPasses) || 0) > 0;
+        let sess = v.activeRetrySession || { active: false, recovered: 0 };
+        if (sess.active && redCids.length === 0) {
+          sess.active = false;
+          v.activeRetrySession = sess;
+          v16Save(v);
+        }
+        const active = Boolean(sess.active);
+
+        if (redCids.length === 0 && !active) {
+          startBtn.classList.add("hidden");
+          chips.innerHTML = "";
+          if (hasPass) {
+            hint.textContent = v16T("noRedWithPass");
+            area.classList.remove("hidden");
+          } else {
+            area.classList.add("hidden");
+          }
+          return;
+        }
+
+        area.classList.remove("hidden");
+        if (active) hint.textContent = v16T("chainActiveHint", sess.recovered || 0);
+        else if (hasPass) hint.textContent = v16T("tapRedHint", v.retryPasses);
+        else hint.textContent = v16T("noPassHint", redCids.length);
+
+        if (active || hasPass) {
+          startBtn.classList.remove("hidden");
+          startBtn.textContent = active ? v16T("resumeSessionBtn") : v16T("retryStartBtn");
+        } else {
+          startBtn.classList.add("hidden");
+        }
+
+        let html = "";
+        redCids.forEach(function (cid) {
+          const c = state.countryById && state.countryById[cid];
+          const nm = c && typeof cName === "function" ? cName(c) : cid;
+          const clickable = active || hasPass;
+          html += '<button id="v16RedChip_' + cid + '" type="button" data-cid="' + v16Esc(cid) + '" class="v16-red-chip tactile-btn px-2 py-1 rounded-lg text-[10px] font-extrabold ' +
+            (clickable ? "bg-rose-500/20 text-rose-100 border border-rose-400/50 hover:bg-rose-500/30" : "bg-white/5 text-slate-300 border border-white/10") +
+            '">🔴 ' + v16Esc(nm) + (clickable ? " ✨" : "") + "</button>";
+        });
+        chips.innerHTML = html;
+      }
+
+      function v16RefreshAtlasV16UI() {
+        try {
+          const v = v16Load();
+          const stats = v16GetScoreStats();
+          const setTxt = function (id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; };
+
+          setTxt("v16ScoreLabel", v16T("scoreLabel"));
+          setTxt("v16TotalScore", stats.score.toLocaleString("en-US") + " " + v16T("scoreUnit"));
+          setTxt("v16FirstTryCount", String(stats.firstTry));
+          setTxt("v16FirstTryLbl", v16T("firstTry"));
+          setTxt("v16RecoveredCount", String(stats.recovered));
+          setTxt("v16RecoveredLbl", v16T("recovered"));
+          setTxt("v16PickaxeCount", String(v.pickaxes));
+          setTxt("v16PickaxeLbl", v16T("pickaxes"));
+          setTxt("v16RetryPassCount", String(v.retryPasses));
+          setTxt("v16RetryPassLbl", v16T("retryPass"));
+
+          let totalDug = 0, totalCells = 0, doneMines = 0;
+          V16_MINES.forEach(function (m) {
+            const ms = v16GetMine(v, m);
+            totalDug += ms.dug;
+            totalCells += m.cells;
+            if (ms.dug >= m.cells) doneMines++;
+          });
+          setTxt("v16MinePanelTitle", v16T("minesTitle", totalDug, totalCells));
+          setTxt("v16MinePickaxeMini", "⛏️ " + v.pickaxes);
+          const doneEl = document.getElementById("v16AllMinesDone");
+          if (doneEl) {
+            if (doneMines >= V16_MINES.length) {
+              doneEl.textContent = v16T("allMinesComplete", v.pickaxes);
+              doneEl.classList.remove("hidden");
+            } else {
+              doneEl.classList.add("hidden");
+            }
+          }
+          v16RenderMinePins(v);
+          v16RenderMineBars(v);
+          v16RenderRetryArea(v);
+        } catch (e) {
+          try { console.error("[v16] refresh atlas UI failed", e); } catch (e2) {}
+        }
+      }
+
+      function v16UpdatePickaxeCta() {
+        const cta = document.getElementById("v16PickaxeCta");
+        if (!cta) return;
+        try {
+          const done = state && state.isOfficialDaily && !state.duel && !v16Repair.active &&
+            Array.isArray(state.roundOutcomes) && state.roundOutcomes.length > 0 &&
+            state.roundOutcomes.every(function (o) { return o && o !== "pending"; });
+          if (!done) { cta.classList.add("hidden"); return; }
+          const n = state.roundOutcomes.filter(function (o) { return o === "bullseye"; }).length;
+          cta.dataset.n = String(n);
+          cta.textContent = v16T("pickaxeCta", n);
+          cta.classList.remove("hidden");
+        } catch (e) {}
+      }
+
+      function v16RefreshRepairBanner() {
+        const b = document.getElementById("v16RepairBanner");
+        const txt = document.getElementById("v16RepairBannerTxt");
+        const btn = document.getElementById("v16RepairBannerBtn");
+        if (!b || !txt) return;
+        const v = v16Load();
+        const sess = v.activeRetrySession || { active: false, recovered: 0 };
+        if (!v16Repair.active && sess.active) {
+          const reds = v16GetRedCids();
+          if (reds.length === 0) {
+            sess.active = false;
+            v.activeRetrySession = sess;
+            v16Save(v);
+          }
+        }
+        if (v16Repair.active) {
+          b.classList.remove("hidden"); b.classList.add("flex");
+          if (btn) btn.classList.add("hidden");
+          if (v16Repair.lastOutcome === "correct") txt.textContent = v16T("repairSuccessNote", sess.recovered || 0);
+          else if (v16Repair.lastOutcome === "wrong") txt.textContent = v16T("repairFailNote");
+          else if (v16Repair.lastOutcome === "correct_nored") txt.textContent = v16T("repairSessionEndNote");
+          else {
+            const c = state && state.countryById && v16Repair.current ? state.countryById[v16Repair.current.cid] : null;
+            txt.textContent = v16T("repairBanner", c && typeof cName === "function" ? cName(c) : "", sess.recovered || 0);
+          }
+        } else if (sess.active) {
+          b.classList.remove("hidden"); b.classList.add("flex");
+          txt.textContent = v16T("continueSessionBanner", sess.recovered || 0);
+          if (btn) { btn.classList.remove("hidden"); btn.textContent = v16T("resumeSessionBtn"); }
+        } else {
+          b.classList.add("hidden"); b.classList.remove("flex");
+        }
+      }
+
+      function v16RefreshAllLocalizedUI() {
+        try {
+          v16UpdatePickaxeCta();
+          v16RefreshRepairBanner();
+          const modal = document.getElementById("atlasModal");
+          if (modal && !modal.classList.contains("hidden")) v16RefreshAtlasV16UI();
+          else if (modal) {
+            // update static labels even while hidden, without rebuilding map pins
+            const setTxt = function (id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; };
+            setTxt("v16ScoreLabel", v16T("scoreLabel"));
+            setTxt("v16FirstTryLbl", v16T("firstTry"));
+            setTxt("v16RecoveredLbl", v16T("recovered"));
+            setTxt("v16PickaxeLbl", v16T("pickaxes"));
+            setTxt("v16RetryPassLbl", v16T("retryPass"));
+          }
+        } catch (e) {}
+      }
+
+      function v16PlayDigSound() {
+        try {
+          if (typeof soundOn !== "undefined" && !soundOn) return;
+          let ctx = null;
+          try { ctx = audioCtx; } catch (e) { ctx = null; }
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            ctx = new AC();
+            try { audioCtx = ctx; } catch (e) {}
+          }
+          if (ctx.state === "suspended") {
+            const pr = ctx.resume();
+            if (pr && typeof pr.catch === "function") pr.catch(function () {});
+          }
+          const now = ctx.currentTime;
+          const o1 = ctx.createOscillator(), g1 = ctx.createGain();
+          o1.type = "triangle";
+          o1.frequency.setValueAtTime(190, now);
+          o1.frequency.exponentialRampToValueAtTime(85, now + 0.09);
+          g1.gain.setValueAtTime(0.16, now);
+          g1.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          o1.connect(g1); g1.connect(ctx.destination);
+          o1.start(now); o1.stop(now + 0.12);
+          const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+          o2.type = "square";
+          o2.frequency.setValueAtTime(1320, now + 0.01);
+          o2.frequency.exponentialRampToValueAtTime(760, now + 0.07);
+          g2.gain.setValueAtTime(0.05, now + 0.01);
+          g2.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          o2.connect(g2); g2.connect(ctx.destination);
+          o2.start(now + 0.01); o2.stop(now + 0.1);
+        } catch (e) {}
+      }
+
+      function v16SpawnDust(leftPct, topPct) {
+        const layer = document.getElementById("v16DustLayer");
+        if (!layer) return;
+        for (let i = 0; i < 12; i++) {
+          const s = document.createElement("span");
+          s.className = "v16-dust";
+          const ang = Math.random() * Math.PI * 2;
+          const dist = 14 + Math.random() * 26;
+          s.style.left = leftPct + "%";
+          s.style.top = topPct + "%";
+          s.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+          s.style.setProperty("--dy", (Math.sin(ang) * dist - 8).toFixed(1) + "px");
+          s.style.setProperty("--sz", (3 + Math.random() * 4).toFixed(1) + "px");
+          s.style.animationDelay = (Math.random() * 0.06).toFixed(2) + "s";
+          layer.appendChild(s);
+          setTimeout(function () { try { s.remove(); } catch (e) {} }, 760);
+        }
+      }
+
+      function v16DigMine(id) {
+        try {
+          const mine = v16FindMine(id);
+          if (!mine) return;
+          const v = v16Load();
+          const ms = v.mines[id];
+          if (ms.completed || ms.dug >= mine.cells) {
+            ms.completed = true; ms.dug = mine.cells;
+            v.mines[id] = ms; v16Save(v);
+            const allDone = V16_MINES.every(function (m) { const x = v16GetMine(v, m); return x.dug >= m.cells; });
+            v16ShowToast(allDone ? v16T("allMinesComplete", v.pickaxes) : v16T("digAlreadyComplete"));
+            v16RefreshAtlasV16UI();
+            return;
+          }
+          if ((Number(v.pickaxes) || 0) <= 0) {
+            v16ShowToast(v16T("digNoPickaxe"));
+            return;
+          }
+          let pinLeft = "50%", pinTop = "50%";
+          const pin = document.getElementById("v16MinePin_" + id);
+          if (pin) { pinLeft = pin.style.left || pinLeft; pinTop = pin.style.top || pinTop; }
+
+          v.pickaxes = Math.max(0, (Number(v.pickaxes) || 0) - 1);
+          ms.dug = Math.min(mine.cells, (Number(ms.dug) || 0) + 1);
+          let completedNow = false;
+          if (ms.dug >= mine.cells) {
+            ms.dug = mine.cells;
+            ms.completed = true;
+            completedNow = true;
+            v.retryPasses = Math.min(999, (Number(v.retryPasses) || 0) + 1);
+          }
+          v.mines[id] = ms;
+          v16Save(v);
+
+          v16PlayDigSound();
+          v16SpawnDust(pinLeft, pinTop);
+          v16RefreshAtlasV16UI();
+
+          if (completedNow) {
+            v16ShowToast(v16T("digComplete"));
+            try { if (typeof trackEvent === "function") trackEvent("gold_mine_complete", { mine: id }); } catch (e) {}
+          } else {
+            const nm = (mine.i18n && (mine.i18n[v16Lang()] || mine.i18n.en)) || id;
+            v16ShowToast(v16T("digSuccess", nm, ms.dug, mine.cells));
+            try { if (typeof trackEvent === "function") trackEvent("gold_mine_dig", { mine: id, dug: ms.dug }); } catch (e) {}
+          }
+        } catch (e) {
+          try { console.error("[v16] dig failed", e); } catch (e2) {}
+        }
+      }
+
+      function v16StartNextRecovery(preferredCid) {
+        try {
+          const v = v16Load();
+          let sess = v.activeRetrySession || { active: false, recovered: 0 };
+          const hasPass = (Number(v.retryPasses) || 0) > 0;
+          if (!sess.active && !hasPass) {
+            v16ShowToast(v16T("noPassToast"));
+            return false;
+          }
+          const redCids = v16GetRedCids();
+          let cid = preferredCid ? String(preferredCid) : null;
+          if (!cid) {
+            if (redCids.length === 0) {
+              if (sess.active) {
+                sess.active = false;
+                v.activeRetrySession = sess;
+                v16Save(v);
+                v16RefreshRepairBanner();
+              }
+              v16ShowToast(v16T("noRedWithPass"));
+              return false;
+            }
+            cid = redCids[0];
+          } else if (redCids.indexOf(cid) < 0) {
+            return false;
+          }
+          v16StartRepair(cid);
+          return true;
+        } catch (e) { return false; }
+      }
+
+      function v16HitRedCountryAtEvent(cvs, ev) {
+        try {
+          if (!cvs || !ev) return null;
+          const rect = cvs.getBoundingClientRect();
+          if (!rect || !rect.width || !rect.height) return null;
+          const x = (ev.clientX - rect.left) * (cvs.width / rect.width);
+          const y = (ev.clientY - rect.top) * (cvs.height / rect.height);
+          const proj = v16AtlasProjection();
+          if (!proj) return null;
+          let ll = null;
+          try { ll = proj.invert ? proj.invert([x, y]) : null; } catch (e) { ll = null; }
+          const eff = buildOfficialAtlasMap();
+          let best = null, bestDist = 9999;
+          Object.keys(eff).forEach(function (cid) {
+            const rec = eff[cid];
+            if (!rec || rec.outcome !== "missed") return;
+            const c = state.countryById && state.countryById[cid];
+            if (!c) return;
+            let hit = false;
+            if (ll && typeof d3 !== "undefined" && d3.geoContains) {
+              try { hit = d3.geoContains(c.feature, ll); } catch (e) { hit = false; }
+            }
+            const pc = proj(c.center);
+            const dist = pc ? Math.hypot(pc[0] - x, pc[1] - y) : 9999;
+            if (hit || dist <= 9) {
+              if (dist < bestDist) { bestDist = dist; best = cid; }
+            }
+          });
+          return best;
+        } catch (e) { return null; }
+      }
+
+      function v16TakeSnapshot() {
+        return {
+          activeDeck: (state.activeDeck || []).slice(),
+          roundIdx: state.roundIdx,
+          roundOutcomes: (state.roundOutcomes || []).slice(),
+          roundKm: (state.roundKm || []).slice(),
+          roundPicks: (state.roundPicks || []).slice(),
+          setLabel: state.setLabel,
+          isOfficialDaily: state.isOfficialDaily,
+          dailyDateKey: state.dailyDateKey,
+          duel: state.duel || null,
+          selectedCid: state.selectedCid || null,
+          roundLocked: Boolean(state.roundLocked),
+          revealPins: state.revealPins || null
+        };
+      }
+
+      function v16RestoreSnapshot(snap) {
+        if (!snap) return;
+        try {
+          state.activeDeck = Array.isArray(snap.activeDeck) ? snap.activeDeck.slice() : state.activeDeck;
+          state.roundIdx = Number(snap.roundIdx) || 0;
+          state.roundOutcomes = Array.isArray(snap.roundOutcomes) ? snap.roundOutcomes.slice() : ["pending", "pending", "pending", "pending", "pending"];
+          state.roundKm = Array.isArray(snap.roundKm) ? snap.roundKm.slice() : [null, null, null, null, null];
+          state.roundPicks = Array.isArray(snap.roundPicks) ? snap.roundPicks.slice() : [null, null, null, null, null];
+          state.setLabel = snap.setLabel || state.setLabel;
+          state.isOfficialDaily = Boolean(snap.isOfficialDaily);
+          state.dailyDateKey = snap.dailyDateKey || state.dailyDateKey;
+          state.duel = snap.duel || null;
+          state.roundLocked = false;
+          state.selectedCid = null;
+          state.revealPins = null;
+          resetRoundBoard();
+          state.selectedCid = snap.selectedCid || null;
+          state.roundLocked = Boolean(snap.roundLocked);
+          state.revealPins = snap.revealPins || null;
+          loadCurrentClueToDOM();
+          renderTopBar();
+          if (state.roundLocked && state.revealPins) {
+            if (state.selectedCid && state.countryById[state.selectedCid] && state.countryById[state.selectedCid].el) {
+              state.countryById[state.selectedCid].el.classed("country-targeted", true);
+            }
+            renderRevealPins();
+            showRevealCard();
+          }
+        } catch (e) {
+          try { console.error("[v16] restore snapshot failed", e); } catch (e2) {}
+        }
+      }
+
+      function v16DecorateRepairRound() {
+        try {
+          const v = v16Load();
+          const sess = v.activeRetrySession || { active: true, recovered: 0 };
+          const rc = document.getElementById("roundCounterLabel");
+          if (rc) rc.textContent = v16T("repairRoundLabel", sess.recovered || 0);
+          const chip = document.getElementById("roundModeChip");
+          if (chip) {
+            chip.textContent = v16T("repairChip");
+            chip.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-400/20 text-emerald-200 border border-emerald-400/45";
+          }
+          const badge = document.getElementById("setBadge");
+          if (badge) badge.textContent = "✨ RETRY";
+        } catch (e) {}
+      }
+
+      function v16EnsureRepairNoteEl() {
+        try {
+          const card = document.getElementById("revealCard");
+          if (!card) return null;
+          let el = document.getElementById("v16RepairNote");
+          if (!el) {
+            el = document.createElement("div");
+            el.id = "v16RepairNote";
+            el.className = "mt-2 mb-1 rounded-xl px-2.5 py-2 text-[11px] font-extrabold leading-snug";
+            const nextBtn = document.getElementById("btnNextRound");
+            if (nextBtn && nextBtn.parentNode === card) card.insertBefore(el, nextBtn);
+            else card.appendChild(el);
+          }
+          return el;
+        } catch (e) { return null; }
+      }
+      function v16RemoveRepairNote() {
+        try { const el = document.getElementById("v16RepairNote"); if (el && el.parentNode) el.parentNode.removeChild(el); } catch (e) {}
+      }
+
+      function v16StartRepair(cid) {
+        try {
+          cid = String(cid || "");
+          let eff = {};
+          try { eff = buildOfficialAtlasMap(); } catch (e) { eff = {}; }
+          const rec = eff[cid];
+          if (!rec || rec.outcome !== "missed") return;
+          let clue = (rec.clueId && typeof CLUE_BY_ID !== "undefined" && CLUE_BY_ID[rec.clueId]) ? CLUE_BY_ID[rec.clueId] : null;
+          if (!clue && typeof ALL_CLUES !== "undefined") {
+            clue = ALL_CLUES.find(function (c) { return String(c.targetCid) === String(cid); }) || null;
+          }
+          if (!clue) return;
+
+          const v = v16Load();
+          const sess = (v.activeRetrySession && v.activeRetrySession.active) ? v.activeRetrySession : null;
+          if (!sess) {
+            if ((Number(v.retryPasses) || 0) <= 0) { v16ShowToast(v16T("noPassToast")); return; }
+            v.retryPasses = Math.max(0, (Number(v.retryPasses) || 0) - 1);
+            v.activeRetrySession = { active: true, recovered: 0 };
+            v16Save(v);
+          }
+          if (!v16Repair.snapshot) v16Repair.snapshot = v16TakeSnapshot();
+
+          v16Repair.active = true;
+          v16Repair.current = { cid: cid, clueId: clue.id };
+          v16Repair.lastOutcome = null;
+          v16SelectedRedCid = null;
+
+          resetRoundBoard();
+          state.activeDeck = [clue];
+          state.roundIdx = 0;
+          state.roundOutcomes = ["pending"];
+          state.roundKm = [null];
+          state.roundPicks = [null];
+          state.setLabel = "✨ RETRY";
+          state.isOfficialDaily = false;
+          state.duel = null;
+          state.roundLocked = false;
+          state.selectedCid = null;
+          state.revealPins = null;
+
+          const atlasModal = document.getElementById("atlasModal");
+          if (atlasModal) atlasModal.classList.add("hidden");
+          const resultModal = document.getElementById("resultModal");
+          if (resultModal) resultModal.classList.add("hidden");
+
+          resetRoundBoard();
+          loadCurrentClueToDOM();
+          renderTopBar();
+          v16DecorateRepairRound();
+          v16RefreshRepairBanner();
+          try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+          try { if (typeof trackEvent === "function") trackEvent("retry_pass_started", { clue: clue.id }); } catch (e) {}
+        } catch (e) {
+          try { console.error("[v16] start repair failed", e); } catch (e2) {}
+        }
+      }
+
+      function v16OnRepairGuess(cid) {
+        try {
+          cid = String(cid || (v16Repair.current && v16Repair.current.cid) || "");
+          const outcome = state.roundOutcomes && state.roundOutcomes[0];
+          const isCorrect = outcome === "bullseye";
+          const v = v16Load();
+          if (!v.activeRetrySession) v.activeRetrySession = { active: false, recovered: 0 };
+          const sess = v.activeRetrySession;
+          const note = v16EnsureRepairNoteEl();
+          const nextBtn = document.getElementById("btnNextRound");
+          const badge = document.getElementById("revealOutcomeBadge");
+
+          if (isCorrect) {
+            v.countryStatus[cid] = "recovered";
+            sess.recovered = (Number(sess.recovered) || 0) + 1;
+            v16Save(v);
+            let redsLeft = [];
+            try {
+              const eff = buildOfficialAtlasMap();
+              redsLeft = Object.keys(eff).filter(function (k) { return eff[k] && eff[k].outcome === "missed"; });
+            } catch (e) { redsLeft = []; }
+            if (redsLeft.length === 0) {
+              sess.active = false;
+              v.activeRetrySession = sess;
+              v16Save(v);
+              v16Repair.lastOutcome = "correct_nored";
+              if (note) {
+                note.className = "mt-2 mb-1 rounded-xl px-2.5 py-2 text-[11px] font-extrabold leading-snug bg-emerald-400/15 border border-emerald-400/45 text-emerald-200";
+                note.textContent = v16T("repairSuccessNote", sess.recovered) + " " + v16T("repairSessionEndNote");
+              }
+              if (nextBtn) nextBtn.textContent = v16T("backToAtlasBtn");
+            } else {
+              v16Repair.lastOutcome = "correct";
+              if (note) {
+                note.className = "mt-2 mb-1 rounded-xl px-2.5 py-2 text-[11px] font-extrabold leading-snug bg-emerald-400/15 border border-emerald-400/45 text-emerald-200";
+                note.textContent = v16T("repairSuccessNote", sess.recovered);
+              }
+              if (nextBtn) nextBtn.textContent = v16T("nextRedBtn", sess.recovered);
+            }
+            if (badge) badge.textContent = v16T("recoveredBadge");
+            try { if (typeof trackEvent === "function") trackEvent("retry_pass_recovered", { streak: sess.recovered }); } catch (e) {}
+          } else {
+            sess.active = false;
+            v.activeRetrySession = sess;
+            v16Save(v);
+            v16Repair.lastOutcome = "wrong";
+            if (note) {
+              note.className = "mt-2 mb-1 rounded-xl px-2.5 py-2 text-[11px] font-extrabold leading-snug bg-rose-500/15 border border-rose-400/45 text-rose-200";
+              note.textContent = v16T("repairFailNote");
+            }
+            if (nextBtn) nextBtn.textContent = v16T("backToAtlasBtn");
+            try { if (typeof trackEvent === "function") trackEvent("retry_pass_failed", { streak: sess.recovered }); } catch (e) {}
+          }
+          v16RefreshRepairBanner();
+          const modal = document.getElementById("atlasModal");
+          if (modal) v16RefreshAtlasV16UI();
+        } catch (e) {
+          try { console.error("[v16] repair guess handling failed", e); } catch (e2) {}
+        }
+      }
+
+      function v16FinishRepairAndRestore(openAtlasAfter) {
+        const snap = v16Repair.snapshot;
+        v16Repair.active = false;
+        v16Repair.current = null;
+        v16Repair.lastOutcome = null;
+        v16Repair.snapshot = null;
+        v16RemoveRepairNote();
+        if (snap) v16RestoreSnapshot(snap);
+        v16RefreshRepairBanner();
+        if (openAtlasAfter && typeof openAtlasModal === "function") openAtlasModal();
+      }
+
+      function v16OnRepairNext() {
+        try {
+          const outcome = state.roundOutcomes && state.roundOutcomes[0];
+          const v = v16Load();
+          const sess = v.activeRetrySession || { active: false, recovered: 0 };
+          if (outcome === "bullseye" && sess.active) {
+            // Survival chain auto-advances to the next wrong (red) country question
+            const reds = v16GetRedCids();
+            if (reds.length > 0) {
+              v16StartRepair(reds[0]);
+              return;
+            }
+            sess.active = false;
+            v.activeRetrySession = sess;
+            v16Save(v);
+          }
+          v16FinishRepairAndRestore(true);
+        } catch (e) {
+          try { console.error("[v16] repair next failed", e); } catch (e2) {}
+        }
+      }
+
+      function v16OnAtlasOpen() {
+        v16SelectedRedCid = null;
+        v16WireStaticOnce();
+        v16RefreshAtlasV16UI();
+      }
+
+      function v16OnResultOpen() {
+        try {
+          v16UpdatePickaxeCta();
+          // 1v1 challenge win bonus: +2 pickaxes, max once per day (prevent abuse)
+          if (state && state.duel && !v16Repair.active) {
+            let inc = null;
+            try { inc = (typeof decodeChallengeFromUrl === "function") ? decodeChallengeFromUrl() : null; } catch (e) { inc = null; }
+            const sameIds = inc && Array.isArray(inc.ids) && Array.isArray(state.duel.ids) &&
+              inc.ids.length === state.duel.ids.length &&
+              inc.ids.every(function (id, i) { return String(id) === String(state.duel.ids[i]); });
+            const isChallengeRun = Boolean(state.__v16ChallengeRun || (inc && sameIds));
+            const completed = Array.isArray(state.roundOutcomes) && state.roundOutcomes.length > 0 &&
+              state.roundOutcomes.every(function (o) { return o && o !== "pending"; });
+            if (isChallengeRun && completed) {
+              const myKm = (state.roundKm || []).reduce(function (a, b) { return a + (Number(b) || 0); }, 0);
+              const frKm = Number(state.duel.km) || 0;
+              if (myKm < frKm) {
+                const v = v16Load();
+                const today = v16TodayKey();
+                if (v.lastChallengeBonusDate !== today) {
+                  v.pickaxes = (Number(v.pickaxes) || 0) + 2;
+                  v.lastChallengeBonusDate = today;
+                  v16Save(v);
+                  v16ShowToast(v16T("duelBonus"));
+                  try { if (typeof trackEvent === "function") trackEvent("duel_win_bonus", { bonus: 2 }); } catch (e) {}
+                  v16RefreshAtlasV16UI();
+                }
+              }
+            }
+          }
+        } catch (e) {
+          try { console.error("[v16] result open handling failed", e); } catch (e2) {}
+        }
+      }
+
+      let v16StaticWired = false;
+      function v16WireStaticOnce() {
+        if (v16StaticWired) return;
+        v16StaticWired = true;
+        try {
+          const cta = document.getElementById("v16PickaxeCta");
+          if (cta && !cta.__v16Wired) {
+            cta.__v16Wired = true;
+            cta.addEventListener("click", function () { if (typeof openAtlasModal === "function") openAtlasModal(); });
+          }
+          const bannerBtn = document.getElementById("v16RepairBannerBtn");
+          if (bannerBtn && !bannerBtn.__v16Wired) {
+            bannerBtn.__v16Wired = true;
+            bannerBtn.addEventListener("click", function () { v16StartNextRecovery(null); });
+          }
+          const pins = document.getElementById("v16MinePins");
+          if (pins && !pins.__v16Wired) {
+            pins.__v16Wired = true;
+            pins.addEventListener("click", function (ev) {
+              const btn = ev.target && ev.target.closest ? ev.target.closest(".v16-mine-pin") : null;
+              if (!btn) return;
+              ev.stopPropagation();
+              v16DigMine(btn.getAttribute("data-mine-id"));
+            });
+          }
+          const bars = document.getElementById("v16MineBars");
+          if (bars && !bars.__v16Wired) {
+            bars.__v16Wired = true;
+            bars.addEventListener("click", function (ev) {
+              const btn = ev.target && ev.target.closest ? ev.target.closest(".v16-mine-bar") : null;
+              if (!btn) return;
+              ev.stopPropagation();
+              v16DigMine(btn.getAttribute("data-mine-id"));
+            });
+          }
+          const chips = document.getElementById("v16RetryRedChips");
+          if (chips && !chips.__v16Wired) {
+            chips.__v16Wired = true;
+            chips.addEventListener("click", function (ev) {
+              const btn = ev.target && ev.target.closest ? ev.target.closest(".v16-red-chip") : null;
+              if (!btn) return;
+              ev.stopPropagation();
+              v16StartNextRecovery(btn.getAttribute("data-cid"));
+            });
+          }
+          const startBtn = document.getElementById("v16RetryStartBtn");
+          if (startBtn && !startBtn.__v16Wired) {
+            startBtn.__v16Wired = true;
+            startBtn.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              v16StartNextRecovery(null);
+            });
+          }
+          const cvs = document.getElementById("atlasMapCanvas");
+          if (cvs && !cvs.__v16Wired) {
+            cvs.__v16Wired = true;
+            cvs.addEventListener("click", function (ev) {
+              try {
+                const cid = v16HitRedCountryAtEvent(cvs, ev);
+                if (cid) v16StartNextRecovery(cid);
+              } catch (e) {}
+            });
+          }
+        } catch (e) {}
+      }
+
+      function v16ObserveAtlasModal() {
+        try {
+          const modal = document.getElementById("atlasModal");
+          if (!modal || modal.__v16Observed || !window.MutationObserver) return;
+          modal.__v16Observed = true;
+          new MutationObserver(function () {
+            if (!modal.classList.contains("hidden")) v16OnAtlasOpen();
+          }).observe(modal, { attributes: true, attributeFilter: ["class"] });
+        } catch (e) {}
+      }
+
+      function v16InstallWrappers() {
+        // 1. Wrap buildOfficialAtlasMap: recovered countries become unified green (bullseye) everywhere
+        if (typeof origBuildOfficialAtlasMap !== "function") {
+          origBuildOfficialAtlasMap = buildOfficialAtlasMap;
+          buildOfficialAtlasMap = function () {
+            const map = origBuildOfficialAtlasMap();
+            try {
+              const v = v16Load();
+              Object.keys(map).forEach(function (cid) {
+                if (!map[cid]) return;
+                if (v.countryStatus[cid] === "recovered") {
+                  map[cid].outcome = "bullseye";
+                  map[cid].status = "recovered";
+                  map[cid].recovered = true;
+                } else if (map[cid].outcome === "bullseye") {
+                  map[cid].status = "firstTry";
+                }
+              });
+            } catch (e) {}
+            return map;
+          };
+        }
+
+        // 2. Wrap openAtlasModal so v16 UI is ready before/at open
+        if (typeof openAtlasModal === "function") {
+          const origOpenAtlas = openAtlasModal;
+          openAtlasModal = function () {
+            origOpenAtlas();
+            v16OnAtlasOpen();
+          };
+        }
+
+        // 3. Wrap openResultModal for daily pickaxe CTA + 1v1 win bonus (once per day)
+        if (typeof openResultModal === "function") {
+          const origOpenResult = openResultModal;
+          openResultModal = function () {
+            origOpenResult();
+            v16OnResultOpen();
+          };
+        }
+
+        // 4. Wrap confirmSelectedCountry: daily correct => pickaxe +1; repair round => survival logic
+        if (typeof confirmSelectedCountry === "function") {
+          const origConfirm = confirmSelectedCountry;
+          confirmSelectedCountry = function () {
+            const repairNow = v16Repair.active;
+            const repairCid = repairNow && v16Repair.current ? v16Repair.current.cid : null;
+            let dailyBullCid = null;
+            try {
+              if (!repairNow && state && !state.roundLocked && state.selectedCid && typeof currentClue === "function") {
+                const clue = currentClue();
+                const chosen = state.countryById && state.countryById[state.selectedCid];
+                const target = clue && state.countryById ? state.countryById[clue.targetCid] : null;
+                if (state.isOfficialDaily && !state.duel && chosen && target && chosen.cid === target.cid) {
+                  dailyBullCid = target.cid;
+                }
+              }
+            } catch (e) {}
+            origConfirm();
+            try {
+              if (repairNow) {
+                v16OnRepairGuess(repairCid);
+              } else if (dailyBullCid) {
+                v16AddPickaxe(1);
+                const v = v16Load();
+                if (!v.countryStatus[dailyBullCid]) { v.countryStatus[dailyBullCid] = "firstTry"; v16Save(v); }
+                v16ShowToast(v16T("pickaxeGain", 1));
+                v16RefreshAtlasV16UI();
+              }
+            } catch (e) {
+              try { console.error("[v16] confirm post-processing failed", e); } catch (e2) {}
+            }
+          };
+        }
+
+        // 5. Wrap advanceNextRound: repair rounds never touch daily result modal
+        if (typeof advanceNextRound === "function") {
+          const origAdvance = advanceNextRound;
+          advanceNextRound = function () {
+            if (v16Repair.active) { v16OnRepairNext(); return; }
+            origAdvance();
+          };
+        }
+
+        // 6. Guard daily progress & votes & first-try atlas writes while in isolated repair round
+        if (typeof saveTodayProgressV9 === "function") {
+          const origSave = saveTodayProgressV9;
+          saveTodayProgressV9 = function () {
+            if (v16Repair.active) return;
+            return origSave.apply(this, arguments);
+          };
+        }
+        if (typeof recordClueVoteAsync === "function") {
+          const origVote = recordClueVoteAsync;
+          recordClueVoteAsync = function () {
+            if (v16Repair.active) return;
+            return origVote.apply(this, arguments);
+          };
+        }
+        if (typeof recordFirstTryAtlas === "function") {
+          const origFirst = recordFirstTryAtlas;
+          recordFirstTryAtlas = function () {
+            if (v16Repair.active) return false;
+            return origFirst.apply(this, arguments);
+          };
+        }
+
+        // 7. Wrap startDeck to detect genuine 1v1 challenge-link runs
+        if (typeof startDeck === "function") {
+          const origStartDeck = startDeck;
+          startDeck = function (label, deckClues, keepDuel, isOfficial) {
+            origStartDeck(label, deckClues, keepDuel, isOfficial);
+            try {
+              if (!keepDuel) {
+                state.__v16ChallengeRun = false;
+              } else if (state.duel) {
+                let inc = null;
+                try { inc = (typeof decodeChallengeFromUrl === "function") ? decodeChallengeFromUrl() : null; } catch (e) { inc = null; }
+                const sameIds = inc && Array.isArray(inc.ids) && Array.isArray(state.duel.ids) &&
+                  inc.ids.length === state.duel.ids.length &&
+                  inc.ids.every(function (id, i) { return String(id) === String(state.duel.ids[i]); });
+                state.__v16ChallengeRun = Boolean(inc && sameIds);
+              }
+            } catch (e) {}
+          };
+        }
+
+        // 8. Wrap setLanguage to immediately refresh all v16 5-language strings
+        if (typeof setLanguage === "function") {
+          const origSetLang = setLanguage;
+          setLanguage = function (code) {
+            origSetLang(code);
+            try { v16RefreshAllLocalizedUI(); } catch (e) {}
+          };
+        }
+      }
+
+      function v16Boot() {
+        try { v16InstallWrappers(); } catch (e) { try { console.error("[v16] wrapper install failed", e); } catch (e2) {} }
+        try { v16BackfillPickaxesOnce(); } catch (e) {}
+        try { v16SyncCountryStatuses(); } catch (e) {}
+        try { v16WireStaticOnce(); } catch (e) {}
+        try { v16ObserveAtlasModal(); } catch (e) {}
+        try { v16RefreshAllLocalizedUI(); } catch (e) {}
+
+        window.addEventListener("load", function () {
+          setTimeout(function () {
+            try { v16SyncCountryStatuses(); } catch (e) {}
+            try { v16RefreshRepairBanner(); } catch (e) {}
+            try { v16RefreshAllLocalizedUI(); } catch (e) {}
+          }, 220);
+        });
+      }
+
+      window.NWW_V16 = {
+        key: V16_KEY,
+        mines: V16_MINES,
+        load: v16Load,
+        save: v16Save,
+        digMine: v16DigMine,
+        startRepair: v16StartRepair,
+        getScoreStats: v16GetScoreStats,
+        refresh: v16RefreshAllLocalizedUI,
+        repairState: function () { return { active: v16Repair.active, current: v16Repair.current, lastOutcome: v16Repair.lastOutcome, hasSnapshot: Boolean(v16Repair.snapshot) }; }
+      };
+
+      if (document.readyState === "loading") {
+        v16Boot();
+      } else {
+        v16Boot();
+      }
     })();
   </script>
 
