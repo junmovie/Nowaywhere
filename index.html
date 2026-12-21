@@ -10575,7 +10575,7 @@
       // 3. Live Per-Round Map Accumulation Pill inside Reveal Panel
       function syncAtlasRoundPillV15() {
         const pill = document.getElementById("v15AtlasRoundPill");
-        const rev = document.getElementById("revealPanel");
+        const rev = document.getElementById("revealCard");
         if (!pill) return;
         if (!rev || rev.classList.contains("hidden")) {
           pill.classList.add("hidden");
@@ -10667,7 +10667,7 @@
           });
         }
 
-        const rev = document.getElementById("revealPanel");
+        const rev = document.getElementById("revealCard");
         if (rev && window.MutationObserver) {
           new MutationObserver(() => {
             syncAtlasRoundPillV15();
@@ -10686,18 +10686,20 @@
           }).observe(rm, { attributes: true, attributeFilter: ["class"] });
         }
 
-        const langSel = document.getElementById("langSelect");
-        if (langSel && !langSel.__v15Wired) {
-          langSel.__v15Wired = true;
-          langSel.addEventListener("change", () => {
-            setTimeout(() => {
-              initHeaderStreakPillV15();
-              syncOnboardingStripV15();
-              syncAtlasRoundPillV15();
-              syncMilestoneBoxV15();
-            }, 20);
-          });
-        }
+        ["en", "ko", "ja", "zh", "es"].forEach((code) => {
+          const langBtn = document.getElementById("langOpt_" + code);
+          if (langBtn && !langBtn.__v15Wired) {
+            langBtn.__v15Wired = true;
+            langBtn.addEventListener("click", () => {
+              setTimeout(() => {
+                initHeaderStreakPillV15();
+                syncOnboardingStripV15();
+                syncAtlasRoundPillV15();
+                syncMilestoneBoxV15();
+              }, 0);
+            });
+          }
+        });
       }
 
       if (document.readyState === "loading") {
