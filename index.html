@@ -221,6 +221,15 @@
       </div>
     </div>
 
+    <!-- v15 Day-1 First-Visit 1-Line Onboarding Strip (auto-hides for returning players) -->
+    <div id="v15OnboardingStrip" class="hidden items-center justify-between gap-2 px-3 py-1.5 rounded-2xl bg-[#c4f82a]/[0.09] border border-[#c4f82a]/30 text-[11px] sm:text-xs font-bold text-slate-100">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="shrink-0">🧭</span>
+        <span id="v15OnboardingText" class="leading-snug truncate sm:whitespace-normal">5 daily plot-twist origins — every round paints your permanent 233-country World Atlas!</span>
+      </div>
+      <button id="btnV15DismissOnboard" type="button" aria-label="Dismiss" class="shrink-0 w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-black text-slate-300 flex items-center justify-center">✕</button>
+    </div>
+
     <!-- Main Bento Grid -->
     <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3.5 items-stretch">
 
@@ -256,6 +265,7 @@
             <div id="revealOutcomeBadge" class="font-display text-xs font-bold text-[#c4f82a] mb-1"></div>
             <div id="revealTrapPill" class="hidden inline-flex items-center gap-1.5 mb-2 px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#ff4d6d]/20 text-rose-200 border border-[#ff4d6d]/45"></div>
             <div id="v14RarityBadge" class="hidden inline-flex items-center gap-1.5 mb-2 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border"></div>
+            <button id="v15AtlasRoundPill" type="button" class="hidden inline-flex items-center gap-1.5 mb-2 px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-200 border border-emerald-400/40 cursor-pointer transition"></button>
             <h3 id="revealTitle" class="text-sm sm:text-base font-extrabold text-white mb-1"></h3>
             <p id="revealTakeaway" class="text-xs text-slate-200 leading-relaxed"></p>
             <button id="btnNextRound" type="button" class="tactile-btn mt-3 w-full py-3 px-4 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#c4f82a] hover:bg-[#d2ff4d] text-slate-950 shadow-[0_6px_20px_rgba(196,248,42,0.28)]">
@@ -478,6 +488,13 @@
         <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] mb-2.5">
           <span id="v9CumAtlasColors" class="font-bold text-slate-200">🟢 0 · 🟡 0 · 🔴 0</span>
           <span id="v9CumAtlasNextHint" class="font-semibold text-emerald-300">Come back tomorrow to light +5 more countries!</span>
+        </div>
+        <div id="v15MilestoneBox" class="rounded-xl px-2.5 py-2 mb-2.5 bg-black/40 border border-white/10 text-[11px] leading-snug">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span id="v15MilestoneRank" class="font-extrabold text-white">🧭 Novice Explorer</span>
+            <span id="v15MilestoneTotal" class="font-display text-[10px] font-black text-emerald-300">0 / 233</span>
+          </div>
+          <div id="v15MilestoneNext" class="text-[10px] font-semibold text-slate-300"></div>
         </div>
         <button id="btnV9OpenFullAtlas" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#c4f82a]/18 hover:bg-[#c4f82a]/28 text-[#c4f82a] border border-[#c4f82a]/45 flex items-center justify-center gap-1.5">
           <span id="lblV9OpenFullAtlas">🗺️ View Full World Atlas &amp; Certificate</span>
@@ -7475,9 +7492,15 @@
         ? `${totalKm.toLocaleString("en-US")} km de error`
         : `${totalKm.toLocaleString("en-US")} km off`;
       const rareLine = (state.rarestBullseye && state.rarestBullseye.missPct >= 50)
-        ? ((l === "ko"
+        ? (l === "ko"
             ? `${state.rarestBullseye.icon} ${state.rarestBullseye.missPct}%가 속은 함정 격파\n`
-            : `${state.rarestBullseye.icon} Dodged a ${state.rarestBullseye.missPct}% trap\n`))
+            : l === "ja"
+            ? `${state.rarestBullseye.icon} ${state.rarestBullseye.missPct}%が騙された罠を突破\n`
+            : l === "zh"
+            ? `${state.rarestBullseye.icon} 识破了 ${state.rarestBullseye.missPct}% 玩家中招的陷阱\n`
+            : l === "es"
+            ? `${state.rarestBullseye.icon} Esquivé una trampa del ${state.rarestBullseye.missPct}%\n`
+            : `${state.rarestBullseye.icon} Dodged a ${state.rarestBullseye.missPct}% trap\n`)
         : "";
       const text =
         "🌍 NoWayWhere? " + shareTag + "\n" +
@@ -10362,21 +10385,6 @@
         if (!drawer) return;
         const nowHidden = drawer.classList.toggle("hidden");
         syncRemindLabels();
-      if (typeof syncHeaderStreakPill === "function") syncHeaderStreakPill();
-      const spBtn = document.getElementById("headerStreakPill");
-      if (spBtn && !spBtn.__v14Wired) {
-        spBtn.__v14Wired = true;
-        spBtn.addEventListener("click", () => {
-          const st = loadMyStatsV9();
-          const s = Number(st.streak) || 0;
-          const lf = Number(st.lifesavers) || 0;
-          const l = (state && state.lang) || "en";
-          const tip = l === "ko"
-            ? `🔥 ${s}일 연속 출석 · 🛟 구명튜브 ${lf}/2 (3일 연속 달성 시 획득)`
-            : `🔥 ${s}-day streak · 🛟 ${lf}/2 Lifesavers (earn 1 every 3-day streak)`;
-          if (typeof showToastMsg === "function") showToastMsg(tip);
-        });
-      }
         if (toggleBtn) toggleBtn.setAttribute("aria-expanded", String(!nowHidden));
         if (!nowHidden) {
           trackEvent("reminder_click");
@@ -10478,6 +10486,232 @@
       document.addEventListener("touchstart", unlockAudio, { once: true, passive: true });
     })();
   </script>
+
+  <script>
+    // v15 Onboarding, Live Atlas Accumulation Pill, 233-Country Milestones & v14 Streak Pill Fix
+    (function () {
+      const ONBOARD_KEY = "nww_v15_onboard_seen";
+      const MILESTONES = [
+        { n: 5,   icon: "🧭", en: "Novice Explorer",  ko: "초보 탐험가",     ja: "見習い探検家",     zh: "见习探险家",   es: "Explorador Novato" },
+        { n: 15,  icon: "✈️", en: "Border Hopper",    ko: "국경 돌파자",     ja: "国境トラベラー",   zh: "跨境旅人",     es: "Viajero de Fronteras" },
+        { n: 35,  icon: "🌍", en: "Myth Buster",      ko: "상식 파괴자",     ja: "常識ブレイカー",   zh: "常识破壁者",   es: "Cazador de Mitos" },
+        { n: 75,  icon: "🏆", en: "Atlas Master",     ko: "아틀라스 마스터", ja: "アトラスマスター", zh: "图鉴大师",     es: "Maestro del Atlas" },
+        { n: 150, icon: "👑", en: "Global Legend",    ko: "글로벌 레전드",   ja: "グローバル伝説",   zh: "全球传奇",     es: "Leyenda Global" },
+        { n: 233, icon: "🌟", en: "233 World Conqueror", ko: "233개국 완전 정복", ja: "233カ国完全制覇", zh: "233国全图鉴制霸", es: "Conquistador 233" }
+      ];
+
+      function getLangV15() {
+        return (typeof state !== "undefined" && state && state.lang) || "en";
+      }
+
+      function countAtlasCountriesV15() {
+        try {
+          const m = (typeof buildOfficialAtlasMap === "function") ? buildOfficialAtlasMap() : {};
+          const keys = Object.keys(m || {});
+          const solved = keys.filter((k) => m[k] && m[k].outcome === "bullseye").length;
+          return { total: keys.length, solved };
+        } catch (e) {
+          return { total: 0, solved: 0 };
+        }
+      }
+
+      // 1. Fix v14 Header Streak Pill: initialize immediately on load + 5-language click toast
+      function initHeaderStreakPillV15() {
+        try {
+          if (typeof syncHeaderStreakPill === "function") syncHeaderStreakPill();
+        } catch (e) {}
+        const spBtn = document.getElementById("headerStreakPill");
+        if (spBtn && !spBtn.__v15Wired) {
+          spBtn.__v15Wired = true;
+          spBtn.addEventListener("click", () => {
+            try {
+              const st = (typeof loadMyStatsV9 === "function") ? loadMyStatsV9() : { streak: 0, lifesavers: 0 };
+              const s = Number(st.streak) || 0;
+              const lf = Number(st.lifesavers) || 0;
+              const l = getLangV15();
+              const tipMap = {
+                ko: `🔥 ${s}일 연속 출석 · 🛟 구명튜브 ${lf}/2 (3일 연속 달성 시 획득)`,
+                ja: `🔥 ${s}日連続プレイ · 🛟 ライフセーバー ${lf}/2（3日連続で獲得）`,
+                zh: `🔥 连续打卡 ${s} 天 · 🛟 救生圈 ${lf}/2（连签3天获得）`,
+                es: `🔥 Racha de ${s} días · 🛟 Salvavidas ${lf}/2 (1 cada 3 días)`,
+                en: `🔥 ${s}-day streak · 🛟 ${lf}/2 Lifesavers (earn 1 every 3-day streak)`
+              };
+              if (typeof showToastMsg === "function") showToastMsg(tipMap[l] || tipMap.en);
+            } catch (e) {}
+          });
+        }
+      }
+
+      // 2. Day-1 First-Visit 1-Line Onboarding Strip
+      function syncOnboardingStripV15() {
+        const strip = document.getElementById("v15OnboardingStrip");
+        const txt = document.getElementById("v15OnboardingText");
+        if (!strip || !txt) return;
+        const l = getLangV15();
+        const copyMap = {
+          ko: "매일 5문제 원산지 반전 퀴즈 · 풀 때마다 내 세계지도(233개국)에 나라가 영구 색칠돼요!",
+          ja: "毎日5問の発祥地クイズ・遊ぶたびにあなたの世界地図（233カ国）に国が永久記録されます！",
+          zh: "每日5道反常识起源题 · 每玩一轮都会永久点亮你的233国世界地图图鉴！",
+          es: "5 giros diarios de origen · ¡Cada ronda pinta para siempre tu Atlas de 233 países!",
+          en: "5 daily plot-twist origins — every round permanently paints your 233-country World Atlas!"
+        };
+        txt.textContent = copyMap[l] || copyMap.en;
+
+        let dismissed = false;
+        try { dismissed = localStorage.getItem(ONBOARD_KEY) === "1"; } catch (e) {}
+        let playedDays = 0;
+        try {
+          if (typeof loadMyStatsV9 === "function") playedDays = Number(loadMyStatsV9().played) || 0;
+        } catch (e) {}
+        if (!dismissed && playedDays === 0) {
+          strip.classList.remove("hidden");
+          strip.classList.add("flex");
+        } else {
+          strip.classList.add("hidden");
+          strip.classList.remove("flex");
+        }
+      }
+
+      // 3. Live Per-Round Map Accumulation Pill inside Reveal Panel
+      function syncAtlasRoundPillV15() {
+        const pill = document.getElementById("v15AtlasRoundPill");
+        const rev = document.getElementById("revealPanel");
+        if (!pill) return;
+        if (!rev || rev.classList.contains("hidden")) {
+          pill.classList.add("hidden");
+          return;
+        }
+        const { total } = countAtlasCountriesV15();
+        const shown = Math.max(1, total);
+        const l = getLangV15();
+        const lblMap = {
+          ko: `🗺️ 내 세계지도에 색칠됨 · 누적 ${shown} / 233개국`,
+          ja: `🗺️ 世界地図に記録済み・累計 ${shown} / 233カ国`,
+          zh: `🗺️ 已点亮世界图鉴 · 累计 ${shown} / 233国`,
+          es: `🗺️ Pintado en tu Atlas · ${shown} / 233 países`,
+          en: `🗺️ Painted on your World Atlas · ${shown} / 233`
+        };
+        pill.textContent = lblMap[l] || lblMap.en;
+        pill.classList.remove("hidden");
+      }
+
+      // 4. 233-Country Milestone & Endgame Goal Box inside Result Modal
+      function syncMilestoneBoxV15() {
+        const rankEl = document.getElementById("v15MilestoneRank");
+        const totEl = document.getElementById("v15MilestoneTotal");
+        const nextEl = document.getElementById("v15MilestoneNext");
+        if (!rankEl || !totEl || !nextEl) return;
+
+        const { total } = countAtlasCountriesV15();
+        const l = getLangV15();
+        const pct = ((total / 233) * 100).toFixed(1);
+        totEl.textContent = `${total} / 233 (${pct}%)`;
+
+        let currentRank = null;
+        let nextRank = null;
+        for (let i = 0; i < MILESTONES.length; i++) {
+          if (total >= MILESTONES[i].n) currentRank = MILESTONES[i];
+          else if (!nextRank) nextRank = MILESTONES[i];
+        }
+
+        const startTitle = {
+          ko: "🌱 첫 여정 시작", ja: "🌱 旅のスタート", zh: "🌱 启程探索", es: "🌱 Primer Viaje", en: "🌱 Journey Started"
+        }[l] || "🌱 Journey Started";
+
+        rankEl.textContent = currentRank
+          ? `${currentRank.icon} ${currentRank[l] || currentRank.en}`
+          : startTitle;
+
+        if (nextRank) {
+          const left = Math.max(1, nextRank.n - total);
+          const nextName = `${nextRank.icon} ${nextRank[l] || nextRank.en} (${nextRank.n})`;
+          const nextMap = {
+            ko: `다음 목표: ${nextName}까지 ${left}개국 · 233개국 완주 시 월드 정복 인증서 해금`,
+            ja: `次の目標：${nextName}まであと${left}カ国・233カ国制覇で公式認定証解放`,
+            zh: `下一目标：距 ${nextName} 还差 ${left} 国 · 集齐233国解锁世界制霸证书`,
+            es: `Siguiente: ${nextName} (-${left}) · 233 países desbloquean el Certificado Mundial`,
+            en: `Next goal: ${nextName} (${left} more) · All 233 unlocks the World Conqueror Certificate`
+          };
+          nextEl.textContent = nextMap[l] || nextMap.en;
+        } else {
+          const doneMap = {
+            ko: "🎉 233개국 전 세계 완전 정복 달성! 공식 월드 정복 인증서가 해금됐습니다.",
+            ja: "🎉 233カ国完全制覇達成！公式ワールド制覇認定証が解放されました。",
+            zh: "🎉 233国全图鉴制霸达成！已解锁官方世界制霸证书。",
+            es: "🎉 ¡Conquistaste los 233 países! Tu Certificado Mundial está desbloqueado.",
+            en: "🎉 All 233 countries conquered! Your official World Conqueror Certificate is unlocked."
+          };
+          nextEl.textContent = doneMap[l] || doneMap.en;
+        }
+      }
+
+      function initV15() {
+        initHeaderStreakPillV15();
+        syncOnboardingStripV15();
+
+        const disBtn = document.getElementById("btnV15DismissOnboard");
+        if (disBtn && !disBtn.__v15Wired) {
+          disBtn.__v15Wired = true;
+          disBtn.addEventListener("click", () => {
+            try { localStorage.setItem(ONBOARD_KEY, "1"); } catch (e) {}
+            const strip = document.getElementById("v15OnboardingStrip");
+            if (strip) { strip.classList.add("hidden"); strip.classList.remove("flex"); }
+          });
+        }
+
+        const roundPill = document.getElementById("v15AtlasRoundPill");
+        if (roundPill && !roundPill.__v15Wired) {
+          roundPill.__v15Wired = true;
+          roundPill.addEventListener("click", () => {
+            if (typeof openAtlasModal === "function") openAtlasModal();
+          });
+        }
+
+        const rev = document.getElementById("revealPanel");
+        if (rev && window.MutationObserver) {
+          new MutationObserver(() => {
+            syncAtlasRoundPillV15();
+            syncOnboardingStripV15();
+          }).observe(rev, { attributes: true, attributeFilter: ["class"] });
+        }
+
+        const rm = document.getElementById("resultModal");
+        if (rm && window.MutationObserver) {
+          new MutationObserver(() => {
+            if (!rm.classList.contains("hidden")) {
+              initHeaderStreakPillV15();
+              syncMilestoneBoxV15();
+              syncOnboardingStripV15();
+            }
+          }).observe(rm, { attributes: true, attributeFilter: ["class"] });
+        }
+
+        const langSel = document.getElementById("langSelect");
+        if (langSel && !langSel.__v15Wired) {
+          langSel.__v15Wired = true;
+          langSel.addEventListener("change", () => {
+            setTimeout(() => {
+              initHeaderStreakPillV15();
+              syncOnboardingStripV15();
+              syncAtlasRoundPillV15();
+              syncMilestoneBoxV15();
+            }, 20);
+          });
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initV15);
+      } else {
+        initV15();
+      }
+      window.addEventListener("load", () => {
+        initHeaderStreakPillV15();
+        syncOnboardingStripV15();
+      });
+    })();
+  </script>
+
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
