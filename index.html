@@ -7691,14 +7691,102 @@
       document.getElementById("resultModal").classList.remove("hidden");
     }
 
+    // --- PNG image save helper: iOS/Android native share sheet first, <a download> fallback ---
+    const _storyAvatarPreload = {};
+    function preloadStoryAvatars() {
+      try {
+        Object.keys(PERSONA_AVATARS).forEach((k) => {
+          const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(PERSONA_AVATARS[k]);
+          if (_storyAvatarPreload[svgUrl]) return;
+          const img = new Image();
+          img.src = svgUrl;
+          _storyAvatarPreload[svgUrl] = img;
+        });
+      } catch (e) {}
+    }
+    setTimeout(preloadStoryAvatars, 0);
+
+    function isMobileShareDevice() {
+      const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+      if (/iPhone|iPad|iPod|Android/i.test(ua)) return true;
+      // iPadOS 13+ reports itself as Macintosh but exposes touch points
+      return /Macintosh/i.test(ua) && Number(typeof navigator !== "undefined" ? navigator.maxTouchPoints : 0) > 1;
+    }
+
+    function dataUrlToPngBlob(dataUrl) {
+      try {
+        const bin = atob(String(dataUrl || "").split(",")[1] || "");
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Blob([bytes], { type: "image/png" });
+      } catch (e) { return null; }
+    }
+
+    function canvasToPngBlob(cvs) {
+      return new Promise((resolve) => {
+        try {
+          if (typeof cvs.toBlob === "function") {
+            cvs.toBlob((blob) => resolve(blob || dataUrlToPngBlob(cvs.toDataURL("image/png"))), "image/png");
+            return;
+          }
+        } catch (e) {}
+        resolve(dataUrlToPngBlob(cvs.toDataURL("image/png")));
+      });
+    }
+
+    function triggerPngDownload(cvs, blob, filename) {
+      const a = document.createElement("a");
+      a.download = filename;
+      let objUrl = null;
+      if (blob && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+        objUrl = URL.createObjectURL(blob);
+        a.href = objUrl;
+      } else {
+        a.href = cvs.toDataURL("image/png");
+      }
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      if (a.parentNode) a.parentNode.removeChild(a);
+      if (objUrl) setTimeout(() => { try { URL.revokeObjectURL(objUrl); } catch (e) {} }, 2000);
+    }
+
+    // Mobile (iOS/Android): try the native share sheet with a PNG File first.
+    // AbortError (user closed the sheet) is ignored silently with NO download fallback.
+    // Desktop, unsupported browsers, or other share errors fall back to <a download>.
+    async function savePngImage(cvs, filename) {
+      const blob = await canvasToPngBlob(cvs);
+      let file = null;
+      try {
+        if (blob && typeof File === "function") file = new File([blob], filename, { type: "image/png" });
+      } catch (e) { file = null; }
+      let canNativeShare = false;
+      if (isMobileShareDevice() && file && typeof navigator !== "undefined" &&
+          typeof navigator.share === "function" && typeof navigator.canShare === "function") {
+        try { canNativeShare = Boolean(navigator.canShare({ files: [file] })); } catch (e) { canNativeShare = false; }
+      }
+      if (canNativeShare) {
+        try {
+          await navigator.share({ files: [file], title: "NoWayWhere?" });
+          return { method: "share" };
+        } catch (err) {
+          if (err && err.name === "AbortError") return { method: "abort" };
+          // NotAllowedError / other errors: fall through to regular download
+        }
+      }
+      triggerPngDownload(cvs, blob, filename);
+      return { method: "download" };
+    }
+
     // Export Collectible 9:16 Instagram Story Trading Card PNG with Character Mascot SVG!
     function renderStoryCardCanvas(onReady) {
       const summary = buildShareSummary();
       const svgRaw = PERSONA_AVATARS[summary.pKey] || PERSONA_AVATARS.mythbuster;
       const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgRaw);
-      const avatarImg = new Image();
+      const cachedAvatar = _storyAvatarPreload[svgUrl];
+      const avatarImg = (cachedAvatar && cachedAvatar.complete && cachedAvatar.naturalWidth > 0) ? cachedAvatar : new Image();
 
-      avatarImg.onload = () => {
+      const drawStoryCard = () => {
         const W = 1080, H = 1920;
         const cvs = document.createElement("canvas");
         cvs.width = W; cvs.height = H;
@@ -7802,17 +7890,20 @@
 
         onReady(cvs, summary);
       };
-      avatarImg.src = svgUrl;
+      if (avatarImg.complete && avatarImg.naturalWidth > 0) {
+        drawStoryCard();
+      } else {
+        avatarImg.onload = drawStoryCard;
+        avatarImg.src = svgUrl;
+      }
     }
 
     function downloadStoryCardPng() {
-      renderStoryCardCanvas((cvs, summary) => {
-        const a = document.createElement("a");
-        a.download = "nowaywhere_story_card.png";
-        a.href = cvs.toDataURL("image/png");
-        a.click();
+      renderStoryCardCanvas(async (cvs, summary) => {
+        const res = await savePngImage(cvs, "nowaywhere_story_card.png");
+        if (res && res.method === "abort") return;
         trackEvent("story_card_saved", { set: state.setLabel, km: summary.totalKm });
-        showToastMsg("📸 Saved 9:16 Story Card!");
+        if (res && res.method === "download") showToastMsg("📸 Saved 9:16 Story Card!");
       });
     }
 
@@ -8765,13 +8856,12 @@
         }
         const btnSaveCert = document.getElementById("btnSaveAtlasCert");
         if (btnSaveCert) {
-          btnSaveCert.addEventListener("click", () => {
+          btnSaveCert.addEventListener("click", async () => {
             const cvs = buildAtlasCertificateCanvas();
-            const a = document.createElement("a");
-            a.download = "nowaywhere_atlas_certificate.png";
-            a.href = cvs.toDataURL("image/png");
-            a.click();
-            showToastMsg(state.lang === "ko" ? "📸 세계지도 상장 저장 완료!" : "📸 Certificate saved!");
+            const res = await savePngImage(cvs, "nowaywhere_atlas_certificate.png");
+            if (res && res.method === "download") {
+              showToastMsg(state.lang === "ko" ? "📸 세계지도 상장 저장 완료!" : "📸 Certificate saved!");
+            }
           });
         }
         setInterval(updateCountdownTick, 1000);
