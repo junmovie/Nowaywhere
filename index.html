@@ -49,11 +49,14 @@
       } catch (e) {}
     })();
   </script>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" /></noscript>
   <style>
     :root {
       --bg-deep: #090b10;
@@ -502,9 +505,14 @@
           <span id="lblRemindToggle">🔔 Remind Me Tomorrow</span>
         </button>
         <div id="remindDrawer" class="hidden mt-2 rounded-2xl p-3 bg-black/35 border border-white/10 space-y-2">
-          <button id="btnDownloadDailyIcs" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold cursor-pointer bg-[#c4f82a]/20 hover:bg-[#c4f82a]/30 text-[#c4f82a] border border-[#c4f82a]/40 flex items-center justify-center gap-1.5">
-            <span id="lblRemindIcsBtn">📅 Add Daily Calendar Alert</span>
-          </button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <a id="btnGoogleCalRemind" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=NoWayWhere%3F+Daily+5-Round+Map+Game&details=Today%27s+5+new+origin+plot-twist+clues+are+live%3A+https%3A%2F%2Fnowaywhere.vercel.app&location=https%3A%2F%2Fnowaywhere.vercel.app&recur=RRULE%3AFREQ%3DDAILY" target="_blank" rel="noopener noreferrer" class="tactile-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold cursor-pointer bg-[#c4f82a]/20 hover:bg-[#c4f82a]/30 text-[#c4f82a] border border-[#c4f82a]/40 flex items-center justify-center gap-1.5">
+              <span id="lblRemindGcalBtn">📆 Google Calendar (1-Tap)</span>
+            </a>
+            <button id="btnDownloadDailyIcs" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold cursor-pointer bg-white/10 hover:bg-white/15 text-slate-100 border border-white/15 flex items-center justify-center gap-1.5">
+              <span id="lblRemindIcsBtn">📅 Apple / .ics Calendar</span>
+            </button>
+          </div>
           <p id="remindIcsStatus" class="hidden text-[11px] font-semibold text-[#c4f82a] text-center leading-snug"></p>
           <p id="lblRemindIcsNote" class="text-[10px] text-slate-400 text-center leading-snug">Triggers daily right after 00:00 UTC in your local time · Zero account needed</p>
           <div class="pt-2 border-t border-white/10 text-[10px] text-slate-300 text-center leading-snug">
@@ -6156,7 +6164,23 @@
         ? ("STAGE " + stageNum + " · DAY #" + String(myDayNum).padStart(2, "0"))
         : ("DAILY #" + String(myDayNum).padStart(2, "0"));
       const deckKey = "DECK_" + String(deckIndex + 1).padStart(2, "0");
-      return { dailyNum: myDayNum, stageNum, deckIndex, deckKey, dateKey, label, clues };
+      return { dailyNum: myDayNum, globalDailyNum: diffDays + 1, stageNum, deckIndex, deckKey, dateKey, label, clues };
+    }
+
+    function getGlobalDailyShareTag() {
+      try {
+        if (!state || !state.isOfficialDaily) return (state && state.setLabel) || "DAILY";
+        const spec = getTodayDailySpec();
+        const gNum = "#" + String(spec.globalDailyNum || spec.dailyNum || 1).padStart(2, "0");
+        const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        const parts = String(spec.dateKey || "").split("-").map(Number);
+        if (parts.length === 3 && parts[1] >= 1 && parts[1] <= 12) {
+          return gNum + " · " + months[parts[1] - 1] + " " + parts[2];
+        }
+        return gNum;
+      } catch (e) {
+        return (state && state.setLabel) || "DAILY";
+      }
     }
 
     function getPublicDisplayHost() {
@@ -6367,7 +6391,7 @@
           const g = audioCtx.createGain();
           osc.type = "triangle";
           osc.frequency.setValueAtTime(freq, now + delay);
-          g.gain.setValueAtTime(0.075, now + delay);
+          g.gain.setValueAtTime(kind === "select" ? 0.22 : 0.095, now + delay);
           g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
           osc.connect(g); g.connect(audioCtx.destination);
           osc.start(now + delay); osc.stop(now + delay + dur + 0.02);
@@ -7364,14 +7388,35 @@
       const dodgedFinal = state.roundOutcomes[lastIdx] === "bullseye";
       const pKey = diagnosePersonaKey(totalKm, bullseyes, dodgedFinal);
       const persona = (PERSONA_I18N[pKey] && PERSONA_I18N[pKey][state.lang]) || PERSONA_I18N[pKey].en;
-      const icons = state.roundOutcomes.map(o => o === "bullseye" ? "🎯" : (o === "close" ? "📍" : "✕")).join(" ");
+      const icons = state.roundOutcomes.map(o => o === "bullseye" ? "🟢" : (o === "close" ? "🟡" : "🔴")).join("");
+      const shareTag = getGlobalDailyShareTag();
       const url = encodeChallengeUrl();
+      const host = (typeof getPublicDisplayHost === "function" ? getPublicDisplayHost() : "nowaywhere.vercel.app");
+      const l = state.lang || "en";
+      const hitsLbl = l === "ko"
+        ? `(${bullseyes}/${state.activeDeck.length} 정답)`
+        : l === "ja"
+        ? `(${bullseyes}/${state.activeDeck.length} 正解)`
+        : l === "zh"
+        ? `(${bullseyes}/${state.activeDeck.length} 命中)`
+        : l === "es"
+        ? `(${bullseyes}/${state.activeDeck.length} aciertos)`
+        : `(${bullseyes}/${state.activeDeck.length} Bullseyes)`;
+      const kmLbl = l === "ko"
+        ? `오차 ${totalKm.toLocaleString("en-US")} km`
+        : l === "ja"
+        ? `誤差 ${totalKm.toLocaleString("en-US")} km`
+        : l === "zh"
+        ? `误差 ${totalKm.toLocaleString("en-US")} km`
+        : l === "es"
+        ? `${totalKm.toLocaleString("en-US")} km de error`
+        : `${totalKm.toLocaleString("en-US")} km off`;
       const text =
-        "NoWayWhere? · " + state.setLabel + "\n" +
-        persona.name + " (" + persona.pct + ")\n" +
-        icons + " · " + totalKm.toLocaleString("en-US") + " km\n" +
-        url;
-      return { totalKm, bullseyes, dodgedFinal, pKey, persona, icons, url, text };
+        "🌍 NoWayWhere? " + shareTag + "\n" +
+        icons + " " + hitsLbl + "\n" +
+        "✈️ " + kmLbl + "\n" +
+        (state.duel ? url : host);
+      return { totalKm, bullseyes, dodgedFinal, pKey, persona, icons, shareTag, url, text };
     }
 
     function openResultModal() {
@@ -7553,7 +7598,7 @@
         ctx.fillRect(96, 110, 330, 54);
         ctx.fillStyle = "#090b10";
         ctx.font = "900 28px 'Space Grotesk', sans-serif";
-        ctx.fillText("✦ NoWayWhere?  " + state.setLabel, 120, 147);
+        ctx.fillText("✦ NoWayWhere?  ·  " + getGlobalDailyShareTag(), 120, 147);
 
         // Character Avatar
         ctx.drawImage(avatarImg, 96, 210, 210, 210);
@@ -9266,7 +9311,7 @@
         ctx.textBaseline = "alphabetic";
         ctx.fillStyle = "#c4f82a";
         ctx.font = "900 32px 'Space Grotesk', sans-serif";
-        ctx.fillText("✦ NoWayWhere?  ·  " + state.setLabel, 88, 118, 904);
+        ctx.fillText("✦ NoWayWhere?  ·  " + getGlobalDailyShareTag(), 88, 118, 904);
 
         // Top % pill (auto-sized to text)
         ctx.font = "900 28px 'Space Grotesk', sans-serif";
@@ -9854,9 +9899,13 @@
                   ? (v9LastCrowd.liveToday + "명 중 " + v9LastCrowd.rankPos + "위 · 상위 " + v9LastCrowd.topPct + "%")
                   : ("#" + v9LastCrowd.rankPos + "/" + v9LastCrowd.liveToday + " · Top " + v9LastCrowd.topPct + "%"))
               : (l === "ko" ? ("상위 " + v9LastCrowd.topPct + "%") : ("Top " + v9LastCrowd.topPct + "%"));
-            const msg = "NoWayWhere? · " + state.setLabel + "\n" +
-              summary.persona.name + " (" + rkStr + ")\n" +
-              dots + " · " + myPts + "/1,000 pts (" + summary.totalKm.toLocaleString("en-US") + " km)\n" +
+            const shareTag = getGlobalDailyShareTag();
+            const compactDots = state.roundOutcomes.map(o => o === "bullseye" ? "🟢" : (o === "close" ? "🟡" : "🔴")).join("");
+            const hitsWord = l === "ko" ? "정답" : l === "ja" ? "正解" : l === "zh" ? "命中" : l === "es" ? "aciertos" : "Bullseyes";
+            const kmWord = l === "ko" ? ("오차 " + summary.totalKm.toLocaleString("en-US") + " km") : (summary.totalKm.toLocaleString("en-US") + " km off");
+            const msg = "🌍 NoWayWhere? " + shareTag + "\n" +
+              compactDots + " (" + summary.bullseyes + "/" + state.activeDeck.length + " " + hitsWord + ")\n" +
+              "✈️ " + kmWord + "\n" +
               summary.url;
             if (navigator.share) {
               navigator.share({ title: "NoWayWhere?", text: msg }).catch(() => copyTextWithToast(msg, "🔗 Link copied!"));
