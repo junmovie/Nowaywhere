@@ -8453,8 +8453,10 @@
       const lime = entries.filter(e => e.outcome === "bullseye").length;
       const amber = entries.filter(e => e.outcome === "close").length;
       const rose = entries.filter(e => e.outcome === "missed" || e.outcome === "miss").length;
+      // v16.2: accuracy is fixed to pure first-try hits (excludes recovered/upgraded green countries)
+      const firstTryHits = entries.filter(e => e.outcome === "bullseye" && !e.recovered && !e.upgraded && e.status !== "recovered" && e.status !== "upgraded").length;
       const mapPct = ((played / TOTAL_ATLAS_TARGET) * 100).toFixed(1);
-      const accPct = played > 0 ? ((lime / played) * 100).toFixed(1) : null;
+      const accPct = played > 0 ? ((firstTryHits / played) * 100).toFixed(1) : null;
       const stage1Done = DAILY_DECK_IDS.slice(0, 7).flat().filter(id => {
         const c = CLUE_BY_ID[id];
         return c && m[c.targetCid];
@@ -8469,7 +8471,7 @@
       }).length;
       const curStage = stage1Done < STAGE1_TOTAL ? 1 : (stage2Done < STAGE1_TOTAL ? 2 : 3);
       const curStageDone = curStage === 1 ? stage1Done : (curStage === 2 ? stage2Done : stage3Done);
-      return { map: m, played, lime, amber, rose, mapPct, accPct, stage1Done, stage2Done, stage3Done, curStage, curStageDone };
+      return { map: m, played, lime, amber, rose, firstTryHits, mapPct, accPct, stage1Done, stage2Done, stage3Done, curStage, curStageDone };
     }
 
     function renderAtlasCanvasTo(cvs, opts) {
@@ -10361,22 +10363,26 @@
           <span id="v16ScoreLabel" class="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider">TOTAL SCORE</span>
           <span id="v16TotalScore" class="font-display text-lg font-black text-white leading-none">0 pts</span>
         </div>
-        <div class="grid grid-cols-4 gap-1 text-center">
+        <div class="grid grid-cols-5 gap-1 text-center">
           <div class="rounded-xl bg-white/[0.05] py-1 px-0.5 min-w-0">
             <div id="v16FirstTryCount" class="font-display text-sm font-black text-[#c4f82a] leading-tight">0</div>
-            <div id="v16FirstTryLbl" class="text-[9px] font-bold text-slate-400 truncate">1st Try</div>
+            <div id="v16FirstTryLbl" class="text-[8.5px] sm:text-[9px] font-bold text-slate-400 truncate">1st Try</div>
+          </div>
+          <div class="rounded-xl bg-white/[0.05] py-1 px-0.5 min-w-0">
+            <div id="v16UpgradedCount" class="font-display text-sm font-black text-yellow-300 leading-tight">0</div>
+            <div id="v16UpgradedLbl" class="text-[8.5px] sm:text-[9px] font-bold text-slate-400 truncate">Upgraded</div>
           </div>
           <div class="rounded-xl bg-white/[0.05] py-1 px-0.5 min-w-0">
             <div id="v16RecoveredCount" class="font-display text-sm font-black text-emerald-300 leading-tight">0</div>
-            <div id="v16RecoveredLbl" class="text-[9px] font-bold text-slate-400 truncate">Recovered</div>
+            <div id="v16RecoveredLbl" class="text-[8.5px] sm:text-[9px] font-bold text-slate-400 truncate">Recovered</div>
           </div>
           <div class="rounded-xl bg-white/[0.05] py-1 px-0.5 min-w-0">
             <div id="v16PickaxeCount" class="font-display text-sm font-black text-amber-300 leading-tight">0</div>
-            <div id="v16PickaxeLbl" class="text-[9px] font-bold text-slate-400 truncate">Pickaxes</div>
+            <div id="v16PickaxeLbl" class="text-[8.5px] sm:text-[9px] font-bold text-slate-400 truncate">Pickaxes</div>
           </div>
           <div class="rounded-xl bg-white/[0.05] py-1 px-0.5 min-w-0">
             <div id="v16RetryPassCount" class="font-display text-sm font-black text-sky-300 leading-tight">0</div>
-            <div id="v16RetryPassLbl" class="text-[9px] font-bold text-slate-400 truncate">Retry Pass</div>
+            <div id="v16RetryPassLbl" class="text-[8.5px] sm:text-[9px] font-bold text-slate-400 truncate">Retry Pass</div>
           </div>
         </div>
       </div>
@@ -10946,7 +10952,7 @@
       const V16_I18N = {
         en: {
           scoreLabel: "TOTAL SCORE", scoreUnit: "pts",
-          firstTry: "1st Try", recovered: "Recovered", pickaxes: "Pickaxes", retryPass: "Retry Pass",
+          firstTry: "1st Try", upgraded: "Upgraded", recovered: "Recovered", pickaxes: "Pickaxes", retryPass: "Retry Pass",
           pickaxeCta: (n) => "⛏️ Pickaxe +" + n + " earned — Mine gold in World Atlas",
           minesTitle: (d, t) => "⛏️ GOLD MINES · " + d + "/" + t,
           allMinesComplete: (n) => "🏆 All 11 gold mines complete! Extra pickaxes stay in stock: ⛏️ " + n,
@@ -10956,10 +10962,10 @@
           digAlreadyComplete: "🏆 Already a golden treasure mine!",
           pickaxeGain: (n) => "⛏️ Pickaxe +" + n + "!",
           duelBonus: "⛏️ 1v1 win bonus! Pickaxe +2 (once per day)",
-          tapRedHint: (n) => "Tap a red country or press ✨ Start to recover wrong answers (✨ " + n + " Pass)",
+          tapRedHint: (n) => "Tap a red/yellow country or press ✨ Start to recover in a chain (✨ " + n + " Pass)",
           chainActiveHint: (rec) => "🔥 Chain recovery " + rec + " in a row — press Resume to keep going! (ends on a wrong answer)",
-          noPassHint: (n) => "🔴 " + n + " red countries · Complete a gold mine to earn ✨ Retry Pass +1",
-          noRedWithPass: "✨ No wrong (red) countries to recover — your Retry Pass is saved.",
+          noPassHint: (r, y) => "🔴 " + r + " · 🟡 " + y + " · Complete a gold mine to earn ✨ Retry Pass +1",
+          noRedWithPass: "No countries left to recover — your Retry Pass is saved.",
           redChipsMore: (n) => "+" + n + " more",
           redChipsLess: "Show less",
           retryPromptTitle: (name) => "🔴 " + name + " · wrong on first try",
@@ -10970,18 +10976,20 @@
           repairRoundLabel: (rec) => rec > 0 ? ("🔥 Chain recovery " + rec + " in a row") : "✨ Chain recovery started",
           repairBanner: (name, rec) => rec > 0 ? ("🔥 Chain recovery " + rec + " in a row · " + name + " · ends on a wrong answer") : ("✨ Chain recovery · " + name + " · ends on a wrong answer"),
           repairSuccessNote: (rec) => "✅ Recovered! Marked green (+50 pts) · 🔥 Chain recovery " + rec + " in a row!",
+          upgradeSuccessNote: (rec) => "✅ Upgraded! Completed in green (+75 pts) · 🔥 Chain recovery " + rec + " in a row!",
           repairFailNote: "❌ Wrong answer — this Retry Pass ends here.",
-          repairSessionEndNote: "🏆 No red countries left — this Retry Pass session has ended.",
+          repairSessionEndNote: "🏆 No red or yellow countries left — this Retry Pass session has ended.",
           recoveredBadge: "♻️ RECOVERED · Green restored (+50 pts)",
+          upgradedBadge: "✨ CLOSE COMPLETE · Upgraded to green (+75 pts)",
           backToAtlasBtn: "🗺️ Back to World Atlas",
-          nextRedBtn: (rec) => "🔥 Next wrong-answer question → (chain " + rec + ")",
+          nextRedBtn: (rec) => "🔥 Next recovery question → (chain " + rec + ")",
           continueSessionBanner: (rec) => "🔥 Chain recovery " + rec + " in a row — resume your ongoing recovery session!",
           openAtlasBtn: "🗺️ Open World Atlas",
           noPassToast: "✨ No Retry Pass — complete a gold mine to earn +1!"
         },
         ko: {
           scoreLabel: "총점", scoreUnit: "점",
-          firstTry: "1트 정답", recovered: "복구", pickaxes: "곡괭이", retryPass: "복구권",
+          firstTry: "1트 정답", upgraded: "승격", recovered: "복구", pickaxes: "곡괭이", retryPass: "복구권",
           pickaxeCta: (n) => "⛏️ 곡괭이 +" + n + " 획득 — World Atlas에서 금광 캐기",
           minesTitle: (d, t) => "⛏️ 금광 · " + d + "/" + t,
           allMinesComplete: (n) => "🏆 11개 금광 전부 완성! 추가 곡괭이는 보관 중: ⛏️ " + n,
@@ -10991,10 +10999,10 @@
           digAlreadyComplete: "🏆 이미 완성된 황금 보물 광산이에요!",
           pickaxeGain: (n) => "⛏️ 곡괭이 +" + n + " 획득!",
           duelBonus: "⛏️ 1v1 승리 보너스! 곡괭이 +2 (하루 최대 1회)",
-          tapRedHint: (n) => "빨간 나라를 탭하거나 ✨ 오답 복구 시작을 누르면 틀린 나라들을 연속 복구할 수 있어요 (보유 ✨ " + n + ")",
+          tapRedHint: (n) => "빨간·노란 나라를 탭하거나 ✨ 오답 복구 시작을 누르면 연속 복구할 수 있어요 (보유 ✨ " + n + ")",
           chainActiveHint: (rec) => "🔥 연쇄 복구 " + rec + "연속 중 — 이어서 계속 도전할 수 있어요! (틀리면 종료)",
-          noPassHint: (n) => "🔴 빨간 나라 " + n + "개 · 금광을 완성하면 ✨ 복구권 +1 획득!",
-          noRedWithPass: "복구할 오답 나라가 없어요 (보관 중)",
+          noPassHint: (r, y) => "🔴 " + r + " · 🟡 " + y + " · 금광을 완성하면 ✨ 복구권 +1 획득!",
+          noRedWithPass: "복구할 나라가 없어요 (보관 중)",
           redChipsMore: (n) => "+" + n + " 더보기",
           redChipsLess: "접기",
           retryPromptTitle: (name) => "🔴 " + name + " · 1트 오답",
@@ -11005,18 +11013,20 @@
           repairRoundLabel: (rec) => rec > 0 ? ("🔥 연쇄 복구 " + rec + "연속 중") : "✨ 연쇄 복구 시작",
           repairBanner: (name, rec) => rec > 0 ? ("🔥 연쇄 복구 " + rec + "연속 중 · " + name + " · 틀리면 종료") : ("✨ 연쇄 복구 시작 · " + name + " · 틀리면 종료"),
           repairSuccessNote: (rec) => "✅ 복구 성공! 지도에 초록색으로 복구됐어요 (+50점) · 🔥 연쇄 복구 " + rec + "연속 중!",
+          upgradeSuccessNote: (rec) => "✅ 승격 성공! 지도에 초록색으로 완성됐어요 (+75점) · 🔥 연쇄 복구 " + rec + "연속 중!",
           repairFailNote: "❌ 오답 — 이번 복구권은 여기서 종료됩니다.",
-          repairSessionEndNote: "🏆 남은 빨간 나라가 없어 이번 복구권 세션이 종료됐어요.",
+          repairSessionEndNote: "🏆 남은 빨간·노란 나라가 없어 이 복구권 세션이 종료됐어요.",
           recoveredBadge: "♻️ 복구 성공 · 초록색 복원 (+50점)",
+          upgradedBadge: "✨ 근접 완성 · 초록색 승격 (+75점)",
           backToAtlasBtn: "🗺️ World Atlas로 돌아가기",
-          nextRedBtn: (rec) => "🔥 다음 오답 문제 → (연쇄 " + rec + "연속)",
+          nextRedBtn: (rec) => "🔥 다음 복구 문제 → (연쇄 " + rec + "연속)",
           continueSessionBanner: (rec) => "🔥 연쇄 복구 " + rec + "연속 중 — 진행 중인 복구 세션을 이어서 도전하세요!",
           openAtlasBtn: "🗺️ World Atlas 열기",
           noPassToast: "✨ 복구권이 없어요 — 금광을 완성하면 +1 획득!"
         },
         ja: {
           scoreLabel: "合計スコア", scoreUnit: "pt",
-          firstTry: "一発正解", recovered: "復旧", pickaxes: "つるはし", retryPass: "復旧券",
+          firstTry: "一発正解", upgraded: "昇格", recovered: "復旧", pickaxes: "つるはし", retryPass: "復旧券",
           pickaxeCta: (n) => "⛏️ つるはし +" + n + " 獲得 — World Atlasで金鉱を掘ろう",
           minesTitle: (d, t) => "⛏️ 金鉱 · " + d + "/" + t,
           allMinesComplete: (n) => "🏆 11の金鉱すべて完了！残ったつるはしは保管中: ⛏️ " + n,
@@ -11026,10 +11036,10 @@
           digAlreadyComplete: "🏆 すでに黄金の宝物鉱山です！",
           pickaxeGain: (n) => "⛏️ つるはし +" + n + "！",
           duelBonus: "⛏️ 1v1 勝利ボーナス！つるはし +2（1日1回まで）",
-          tapRedHint: (n) => "赤い国をタップするか✨間違い国復旧を開始を押すと連続復旧できます（所持 ✨ " + n + "）",
+          tapRedHint: (n) => "赤・黄色の国をタップするか✨間違い国復旧を開始を押すと連続復旧できます（所持 ✨ " + n + "）",
           chainActiveHint: (rec) => "🔥 連続復旧 " + rec + "連続中 — 「続ける」を押して再開できます！（間違えると終了）",
-          noPassHint: (n) => "🔴 赤い国 " + n + "か国 · 金鉱を完成させると ✨ 復旧券 +1",
-          noRedWithPass: "✨ 復旧できる間違い国がありません（復旧券は保管中）",
+          noPassHint: (r, y) => "🔴 " + r + " · 🟡 " + y + " · 金鉱を完成させると ✨ 復旧券 +1",
+          noRedWithPass: "復旧できる国がありません（保管中）",
           redChipsMore: (n) => "+" + n + " もっと見る",
           redChipsLess: "折りたたむ",
           retryPromptTitle: (name) => "🔴 " + name + " · 初回不正解",
@@ -11040,18 +11050,20 @@
           repairRoundLabel: (rec) => rec > 0 ? ("🔥 連続復旧 " + rec + "連続中") : "✨ 連続復旧スタート",
           repairBanner: (name, rec) => rec > 0 ? ("🔥 連続復旧 " + rec + "連続中 · " + name + " · 間違えると終了") : ("✨ 連続復旧 · " + name + " · 間違えると終了"),
           repairSuccessNote: (rec) => "✅ 復旧成功！地図が緑になりました（+50点）· 🔥 連続復旧 " + rec + "連続中！",
+          upgradeSuccessNote: (rec) => "✅ 昇格成功！地図で緑に完成しました（+75点）· 🔥 連続復旧 " + rec + "連続中！",
           repairFailNote: "❌ 不正解 — この復旧券はここで終了です。",
-          repairSessionEndNote: "🏆 残りの赤い国が0になったため、この復旧券セッションは終了しました。",
+          repairSessionEndNote: "🏆 残りの赤・黄色の国が0になったため、この復旧券セッションは終了しました。",
           recoveredBadge: "♻️ 復旧成功 · 緑に復元（+50点）",
+          upgradedBadge: "✨ 惜しい→完成 · 緑に昇格（+75点）",
           backToAtlasBtn: "🗺️ World Atlasに戻る",
-          nextRedBtn: (rec) => "🔥 次の間違い問題へ →（連続 " + rec + "）",
+          nextRedBtn: (rec) => "🔥 次の復旧問題へ →（連続 " + rec + "）",
           continueSessionBanner: (rec) => "🔥 連続復旧 " + rec + "連続中 — 進行中の復旧セッションを続けましょう！",
           openAtlasBtn: "🗺️ World Atlasを開く",
           noPassToast: "✨ 復旧券がありません — 金鉱を完成させると +1 獲得！"
         },
         zh: {
           scoreLabel: "总分", scoreUnit: "分",
-          firstTry: "一次答对", recovered: "恢复", pickaxes: "镐子", retryPass: "恢复券",
+          firstTry: "一次答对", upgraded: "升级", recovered: "恢复", pickaxes: "镐子", retryPass: "恢复券",
           pickaxeCta: (n) => "⛏️ 获得镐子 +" + n + " — 去 World Atlas 挖金矿",
           minesTitle: (d, t) => "⛏️ 金矿 · " + d + "/" + t,
           allMinesComplete: (n) => "🏆 11座金矿全部完成！剩余镐子已保管：⛏️ " + n,
@@ -11061,10 +11073,10 @@
           digAlreadyComplete: "🏆 已经是黄金宝藏矿了！",
           pickaxeGain: (n) => "⛏️ 获得镐子 +" + n + "！",
           duelBonus: "⛏️ 1v1 获胜奖励！镐子 +2（每天最多1次）",
-          tapRedHint: (n) => "点击红色国家或按✨开始错题恢复，即可连续恢复错题（持有 ✨ " + n + "）",
+          tapRedHint: (n) => "点击红色/黄色国家或按✨开始错题恢复，即可连续恢复（持有 ✨ " + n + "）",
           chainActiveHint: (rec) => "🔥 连续恢复 " + rec + " 连胜中 — 按继续即可接着挑战！（答错即结束）",
-          noPassHint: (n) => "🔴 红色国家 " + n + " 个 · 完成金矿即可获得 ✨ 恢复券 +1",
-          noRedWithPass: "没有可恢复的错题国家（恢复券保管中）",
+          noPassHint: (r, y) => "🔴 " + r + " · 🟡 " + y + " · 完成金矿即可获得 ✨ 恢复券 +1",
+          noRedWithPass: "没有可恢复的国家（保管中）",
           redChipsMore: (n) => "+" + n + " 更多",
           redChipsLess: "收起",
           retryPromptTitle: (name) => "🔴 " + name + " · 首次答错",
@@ -11075,18 +11087,20 @@
           repairRoundLabel: (rec) => rec > 0 ? ("🔥 连续恢复 " + rec + " 连胜中") : "✨ 连续恢复开始",
           repairBanner: (name, rec) => rec > 0 ? ("🔥 连续恢复 " + rec + " 连胜中 · " + name + " · 答错即结束") : ("✨ 连续恢复 · " + name + " · 答错即结束"),
           repairSuccessNote: (rec) => "✅ 恢复成功！地图已恢复绿色（+50分）· 🔥 连续恢复 " + rec + " 连胜中！",
+          upgradeSuccessNote: (rec) => "✅ 升级成功！地图上已完成绿色（+75分）· 🔥 连续恢复 " + rec + " 连胜中！",
           repairFailNote: "❌ 答错 — 这张恢复券到此结束。",
-          repairSessionEndNote: "🏆 没有剩余红色国家，本次恢复券会话结束。",
+          repairSessionEndNote: "🏆 没有剩余的红色/黄色国家，本次恢复券会话结束。",
           recoveredBadge: "♻️ 恢复成功 · 绿色复原（+50分）",
+          upgradedBadge: "✨ 接近完成 · 升级为绿色（+75分）",
           backToAtlasBtn: "🗺️ 返回 World Atlas",
-          nextRedBtn: (rec) => "🔥 下一道错题 →（连续 " + rec + "）",
+          nextRedBtn: (rec) => "🔥 下一道恢复题 →（连续 " + rec + "）",
           continueSessionBanner: (rec) => "🔥 连续恢复 " + rec + " 连胜中 — 继续进行中的恢复会话！",
           openAtlasBtn: "🗺️ 打开 World Atlas",
           noPassToast: "✨ 没有恢复券 — 完成金矿即可获得 +1！"
         },
         es: {
           scoreLabel: "PUNTOS TOTALES", scoreUnit: "pts",
-          firstTry: "1er Acierto", recovered: "Recuperado", pickaxes: "Picos", retryPass: "Pase Reintento",
+          firstTry: "1er Acierto", upgraded: "Mejorado", recovered: "Recuperado", pickaxes: "Picos", retryPass: "Pase Reintento",
           pickaxeCta: (n) => "⛏️ Pico +" + n + " ganado — Mina oro en World Atlas",
           minesTitle: (d, t) => "⛏️ MINAS DE ORO · " + d + "/" + t,
           allMinesComplete: (n) => "🏆 ¡Las 11 minas de oro completas! Picos extra guardados: ⛏️ " + n,
@@ -11096,10 +11110,10 @@
           digAlreadyComplete: "🏆 ¡Ya es una mina de tesoro dorada!",
           pickaxeGain: (n) => "⛏️ ¡Pico +" + n + "!",
           duelBonus: "⛏️ ¡Bono de victoria 1v1! Pico +2 (una vez al día)",
-          tapRedHint: (n) => "Toca un país rojo o pulsa ✨ Iniciar para recuperar los fallos (✨ " + n + " Pase)",
+          tapRedHint: (n) => "Toca un país rojo/amarillo o pulsa ✨ Iniciar para recuperar en cadena (✨ " + n + " Pase)",
           chainActiveHint: (rec) => "🔥 Cadena de recuperación " + rec + " seguidos — ¡pulsa Continuar! (termina si fallas)",
-          noPassHint: (n) => "🔴 " + n + " países rojos · Completa una mina de oro para ganar ✨ Pase +1",
-          noRedWithPass: "✨ No hay países rojos que recuperar — tu pase de reintento queda guardado.",
+          noPassHint: (r, y) => "🔴 " + r + " · 🟡 " + y + " · Completa una mina de oro para ganar ✨ Pase +1",
+          noRedWithPass: "No hay países por recuperar — tu Pase de reintento queda guardado.",
           redChipsMore: (n) => "+" + n + " más",
           redChipsLess: "Ver menos",
           retryPromptTitle: (name) => "🔴 " + name + " · fallo en el primer intento",
@@ -11110,11 +11124,13 @@
           repairRoundLabel: (rec) => rec > 0 ? ("🔥 Cadena de recuperación " + rec + " seguidos") : "✨ Recuperación en cadena iniciada",
           repairBanner: (name, rec) => rec > 0 ? ("🔥 Recuperación " + rec + " seguidos · " + name + " · termina si fallas") : ("✨ Recuperación · " + name + " · termina si fallas"),
           repairSuccessNote: (rec) => "✅ ¡Recuperado! En verde (+50 pts) · 🔥 ¡Cadena de " + rec + " seguidos!",
+          upgradeSuccessNote: (rec) => "✅ ¡Mejorado! Completado en verde (+75 pts) · 🔥 ¡Cadena de " + rec + " seguidos!",
           repairFailNote: "❌ Respuesta incorrecta — este pase de reintento termina aquí.",
-          repairSessionEndNote: "🏆 No quedan países rojos — esta sesión de reintento ha terminado.",
+          repairSessionEndNote: "🏆 No quedan países rojos ni amarillos — esta sesión de reintento ha terminado.",
           recoveredBadge: "♻️ RECUPERADO · Verde restaurado (+50 pts)",
+          upgradedBadge: "✨ CASI COMPLETO · Ascendido a verde (+75 pts)",
           backToAtlasBtn: "🗺️ Volver a World Atlas",
-          nextRedBtn: (rec) => "🔥 Siguiente pregunta fallada → (cadena " + rec + ")",
+          nextRedBtn: (rec) => "🔥 Siguiente pregunta a recuperar → (cadena " + rec + ")",
           continueSessionBanner: (rec) => "🔥 Cadena de recuperación " + rec + " seguidos — ¡continúa tu sesión en curso!",
           openAtlasBtn: "🗺️ Abrir World Atlas",
           noPassToast: "✨ Sin pase de reintento — ¡completa una mina para ganar +1!"
@@ -11123,7 +11139,7 @@
 
       let v16SelectedRedCid = null;
       let v16RedChipsExpanded = false;
-      let v16Repair = { active: false, current: null, snapshot: null, lastOutcome: null };
+      let v16Repair = { active: false, current: null, snapshot: null, lastOutcome: null, lastKind: null };
       let origBuildOfficialAtlasMap = null;
 
       function v16Lang() {
@@ -11241,6 +11257,7 @@
             const rec = map[cid];
             if (!rec) return;
             if (v.countryStatus[cid] === "recovered") return;
+            if (v.countryStatus[cid] === "upgraded") return;
             if (!v.countryStatus[cid] && rec.outcome === "bullseye") {
               v.countryStatus[cid] = "firstTry";
               changed = true;
@@ -11253,20 +11270,26 @@
       function v16GetScoreStats(effMapArg) {
         const map = effMapArg || ((typeof buildOfficialAtlasMap === "function") ? buildOfficialAtlasMap() : {});
         const v = v16Load();
-        let firstTry = 0, recovered = 0, red = 0, amber = 0;
+        let firstTry = 0, upgraded = 0, recovered = 0, red = 0, amber = 0;
         Object.keys(map).forEach(function (cid) {
           const rec = map[cid];
           if (!rec) return;
           if (rec.outcome === "bullseye") {
-            const status = v.countryStatus[cid] === "recovered" ? "recovered" : "firstTry";
-            if (status === "recovered") recovered++; else firstTry++;
+            const cs = v.countryStatus[cid];
+            const status = (rec.status === "upgraded" || cs === "upgraded") ? "upgraded" :
+              ((rec.status === "recovered" || rec.recovered || cs === "recovered") ? "recovered" : "firstTry");
+            if (status === "upgraded") upgraded++;
+            else if (status === "recovered") recovered++;
+            else firstTry++;
           } else if (rec.outcome === "missed" || rec.outcome === "miss") {
             red++;
           } else if (rec.outcome === "close") {
             amber++;
           }
         });
-        return { score: firstTry * 100 + recovered * 50, firstTry: firstTry, recovered: recovered, green: firstTry + recovered, red: red, amber: amber };
+        const total = firstTry + upgraded + recovered + red + amber;
+        const accPct = total > 0 ? ((firstTry / total) * 100).toFixed(1) : null;
+        return { score: firstTry * 100 + upgraded * 75 + recovered * 50, firstTry: firstTry, upgraded: upgraded, recovered: recovered, green: firstTry + upgraded + recovered, red: red, amber: amber, total: total, accPct: accPct };
       }
 
       function v16AddPickaxe(n) {
@@ -11324,11 +11347,22 @@
         wrap.innerHTML = html;
       }
 
-      function v16GetRedCids() {
+      function v16GetTargets() {
         try {
           const eff = buildOfficialAtlasMap();
-          return Object.keys(eff).filter(function (cid) { return eff[cid] && eff[cid].outcome === "missed"; });
-        } catch (e) { return []; }
+          const reds = [], yellows = [];
+          Object.keys(eff).forEach(function (cid) {
+            const rec = eff[cid];
+            if (!rec) return;
+            if (rec.outcome === "missed" || rec.outcome === "miss") reds.push(cid);
+            else if (rec.outcome === "close") yellows.push(cid);
+          });
+          return { reds: reds, yellows: yellows, all: reds.concat(yellows) };
+        } catch (e) { return { reds: [], yellows: [], all: [] }; }
+      }
+
+      function v16GetRedCids() {
+        return v16GetTargets().reds;
       }
 
       function v16RenderRetryArea(v) {
@@ -11339,10 +11373,13 @@
         const startBtn = document.getElementById("v16RetryStartBtn");
         if (!hint || !chips || !startBtn) return;
 
-        const redCids = v16GetRedCids();
+        const targets = v16GetTargets();
+        const redCids = targets.reds;
+        const yellowCids = targets.yellows;
+        const allCids = targets.all;
         const hasPass = (Number(v.retryPasses) || 0) > 0;
         let sess = v.activeRetrySession || { active: false, recovered: 0 };
-        if (sess.active && redCids.length === 0) {
+        if (sess.active && allCids.length === 0) {
           sess.active = false;
           v.activeRetrySession = sess;
           v16Save(v);
@@ -11351,7 +11388,7 @@
 
         const toggleBtn = document.getElementById("v16RetryChipsToggle");
 
-        if (redCids.length === 0 && !active) {
+        if (allCids.length === 0 && !active) {
           startBtn.classList.add("hidden");
           chips.innerHTML = "";
           chips.classList.remove("max-h-28", "overflow-y-auto", "pr-0.5");
@@ -11369,7 +11406,7 @@
         area.classList.remove("hidden");
         if (active) hint.textContent = v16T("chainActiveHint", sess.recovered || 0);
         else if (hasPass) hint.textContent = v16T("tapRedHint", v.retryPasses);
-        else hint.textContent = v16T("noPassHint", redCids.length);
+        else hint.textContent = v16T("noPassHint", redCids.length, yellowCids.length);
 
         if (active || hasPass) {
           startBtn.classList.remove("hidden");
@@ -11378,27 +11415,31 @@
           startBtn.classList.add("hidden");
         }
 
-        const RED_CHIP_LIMIT = 6;
-        if (redCids.length <= RED_CHIP_LIMIT) v16RedChipsExpanded = false;
-        const expanded = redCids.length > RED_CHIP_LIMIT && v16RedChipsExpanded;
-        const shownCids = (redCids.length > RED_CHIP_LIMIT && !expanded) ? redCids.slice(0, RED_CHIP_LIMIT) : redCids;
+        const CHIP_LIMIT = 6;
+        if (allCids.length <= CHIP_LIMIT) v16RedChipsExpanded = false;
+        const expanded = allCids.length > CHIP_LIMIT && v16RedChipsExpanded;
+        const shownCids = (allCids.length > CHIP_LIMIT && !expanded) ? allCids.slice(0, CHIP_LIMIT) : allCids;
         let html = "";
         shownCids.forEach(function (cid) {
+          const isYellow = yellowCids.indexOf(cid) >= 0;
           const c = state.countryById && state.countryById[cid];
           const nm = c && typeof cName === "function" ? cName(c) : cid;
           const clickable = active || hasPass;
-          html += '<button id="v16RedChip_' + cid + '" type="button" data-cid="' + v16Esc(cid) + '" class="v16-red-chip tactile-btn px-2 py-1 rounded-lg text-[10px] font-extrabold ' +
-            (clickable ? "bg-rose-500/20 text-rose-100 border border-rose-400/50 hover:bg-rose-500/30" : "bg-white/5 text-slate-300 border border-white/10") +
-            '">🔴 ' + v16Esc(nm) + (clickable ? " ✨" : "") + "</button>";
+          const inactiveCls = "bg-white/5 text-slate-300 border border-white/10";
+          const cls = isYellow
+            ? (clickable ? "bg-amber-400/20 text-amber-100 border border-amber-300/50 hover:bg-amber-400/30" : inactiveCls)
+            : (clickable ? "bg-rose-500/20 text-rose-100 border border-rose-400/50 hover:bg-rose-500/30" : inactiveCls);
+          html += '<button id="v16RedChip_' + cid + '" type="button" data-cid="' + v16Esc(cid) + '" class="v16-red-chip' + (isYellow ? " v16-yellow-chip" : "") + ' tactile-btn px-2 py-1 rounded-lg text-[10px] font-extrabold ' + cls + '">' +
+            (isYellow ? "🟡 " : "🔴 ") + v16Esc(nm) + (clickable ? " ✨" : "") + "</button>";
         });
         chips.innerHTML = html;
         chips.classList.toggle("max-h-28", expanded);
         chips.classList.toggle("overflow-y-auto", expanded);
         chips.classList.toggle("pr-0.5", expanded);
         if (toggleBtn) {
-          if (redCids.length > RED_CHIP_LIMIT) {
+          if (allCids.length > CHIP_LIMIT) {
             toggleBtn.classList.remove("hidden");
-            toggleBtn.textContent = expanded ? v16T("redChipsLess") : v16T("redChipsMore", redCids.length - RED_CHIP_LIMIT);
+            toggleBtn.textContent = expanded ? v16T("redChipsLess") : v16T("redChipsMore", allCids.length - CHIP_LIMIT);
             toggleBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
           } else {
             toggleBtn.classList.add("hidden");
@@ -11418,6 +11459,8 @@
           setTxt("v16TotalScore", stats.score.toLocaleString("en-US") + " " + v16T("scoreUnit"));
           setTxt("v16FirstTryCount", String(stats.firstTry));
           setTxt("v16FirstTryLbl", v16T("firstTry"));
+          setTxt("v16UpgradedCount", String(stats.upgraded));
+          setTxt("v16UpgradedLbl", v16T("upgraded"));
           setTxt("v16RecoveredCount", String(stats.recovered));
           setTxt("v16RecoveredLbl", v16T("recovered"));
           setTxt("v16PickaxeCount", String(v.pickaxes));
@@ -11474,8 +11517,8 @@
         const v = v16Load();
         const sess = v.activeRetrySession || { active: false, recovered: 0 };
         if (!v16Repair.active && sess.active) {
-          const reds = v16GetRedCids();
-          if (reds.length === 0) {
+          const tgs = v16GetTargets();
+          if (tgs.all.length === 0) {
             sess.active = false;
             v.activeRetrySession = sess;
             v16Save(v);
@@ -11484,7 +11527,7 @@
         if (v16Repair.active) {
           b.classList.remove("hidden"); b.classList.add("flex");
           if (btn) btn.classList.add("hidden");
-          if (v16Repair.lastOutcome === "correct") txt.textContent = v16T("repairSuccessNote", sess.recovered || 0);
+          if (v16Repair.lastOutcome === "correct") txt.textContent = v16T(v16Repair.lastKind === "close" ? "upgradeSuccessNote" : "repairSuccessNote", sess.recovered || 0);
           else if (v16Repair.lastOutcome === "wrong") txt.textContent = v16T("repairFailNote");
           else if (v16Repair.lastOutcome === "correct_nored") txt.textContent = v16T("repairSessionEndNote");
           else {
@@ -11511,6 +11554,7 @@
             const setTxt = function (id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; };
             setTxt("v16ScoreLabel", v16T("scoreLabel"));
             setTxt("v16FirstTryLbl", v16T("firstTry"));
+            setTxt("v16UpgradedLbl", v16T("upgraded"));
             setTxt("v16RecoveredLbl", v16T("recovered"));
             setTxt("v16PickaxeLbl", v16T("pickaxes"));
             setTxt("v16RetryPassLbl", v16T("retryPass"));
@@ -11632,10 +11676,11 @@
             v16ShowToast(v16T("noPassToast"));
             return false;
           }
-          const redCids = v16GetRedCids();
+          const targets = v16GetTargets();
+          const allCids = targets.all;
           let cid = preferredCid ? String(preferredCid) : null;
           if (!cid) {
-            if (redCids.length === 0) {
+            if (allCids.length === 0) {
               if (sess.active) {
                 sess.active = false;
                 v.activeRetrySession = sess;
@@ -11645,8 +11690,8 @@
               v16ShowToast(v16T("noRedWithPass"));
               return false;
             }
-            cid = redCids[0];
-          } else if (redCids.indexOf(cid) < 0) {
+            cid = targets.reds[0] || targets.yellows[0];
+          } else if (allCids.indexOf(cid) < 0) {
             return false;
           }
           v16StartRepair(cid);
@@ -11669,7 +11714,8 @@
           let best = null, bestDist = 9999;
           Object.keys(eff).forEach(function (cid) {
             const rec = eff[cid];
-            if (!rec || rec.outcome !== "missed") return;
+            if (!rec) return;
+            if (rec.outcome !== "missed" && rec.outcome !== "miss" && rec.outcome !== "close") return;
             const c = state.countryById && state.countryById[cid];
             if (!c) return;
             let hit = false;
@@ -11778,7 +11824,7 @@
           let eff = {};
           try { eff = buildOfficialAtlasMap(); } catch (e) { eff = {}; }
           const rec = eff[cid];
-          if (!rec || rec.outcome !== "missed") return;
+          if (!rec || (rec.outcome !== "missed" && rec.outcome !== "miss" && rec.outcome !== "close")) return;
           let clue = (rec.clueId && typeof CLUE_BY_ID !== "undefined" && CLUE_BY_ID[rec.clueId]) ? CLUE_BY_ID[rec.clueId] : null;
           if (!clue && typeof ALL_CLUES !== "undefined") {
             clue = ALL_CLUES.find(function (c) { return String(c.targetCid) === String(cid); }) || null;
@@ -11796,8 +11842,9 @@
           if (!v16Repair.snapshot) v16Repair.snapshot = v16TakeSnapshot();
 
           v16Repair.active = true;
-          v16Repair.current = { cid: cid, clueId: clue.id };
+          v16Repair.current = { cid: cid, clueId: clue.id, kind: rec.outcome === "close" ? "close" : "missed" };
           v16Repair.lastOutcome = null;
+          v16Repair.lastKind = null;
           v16SelectedRedCid = null;
 
           resetRoundBoard();
@@ -11841,36 +11888,41 @@
           const note = v16EnsureRepairNoteEl();
           const nextBtn = document.getElementById("btnNextRound");
           const badge = document.getElementById("revealOutcomeBadge");
+          let kind = "missed";
+          try {
+            const effNow = buildOfficialAtlasMap();
+            const cur = effNow[cid];
+            if ((cur && cur.outcome === "close") || (v16Repair.current && v16Repair.current.kind === "close")) kind = "close";
+          } catch (e) {}
+          v16Repair.lastKind = kind;
 
           if (isCorrect) {
-            v.countryStatus[cid] = "recovered";
+            v.countryStatus[cid] = kind === "close" ? "upgraded" : "recovered";
             sess.recovered = (Number(sess.recovered) || 0) + 1;
             v16Save(v);
-            let redsLeft = [];
-            try {
-              const eff = buildOfficialAtlasMap();
-              redsLeft = Object.keys(eff).filter(function (k) { return eff[k] && eff[k].outcome === "missed"; });
-            } catch (e) { redsLeft = []; }
-            if (redsLeft.length === 0) {
+            const tgsLeft = v16GetTargets();
+            const remain = tgsLeft.all.length;
+            const successNote = v16T(kind === "close" ? "upgradeSuccessNote" : "repairSuccessNote", sess.recovered);
+            if (remain === 0) {
               sess.active = false;
               v.activeRetrySession = sess;
               v16Save(v);
               v16Repair.lastOutcome = "correct_nored";
               if (note) {
                 note.className = "mt-2 mb-1 rounded-xl px-2.5 py-2 text-[11px] font-extrabold leading-snug bg-emerald-400/15 border border-emerald-400/45 text-emerald-200";
-                note.textContent = v16T("repairSuccessNote", sess.recovered) + " " + v16T("repairSessionEndNote");
+                note.textContent = successNote + " " + v16T("repairSessionEndNote");
               }
               if (nextBtn) nextBtn.textContent = v16T("backToAtlasBtn");
             } else {
               v16Repair.lastOutcome = "correct";
               if (note) {
                 note.className = "mt-2 mb-1 rounded-xl px-2.5 py-2 text-[11px] font-extrabold leading-snug bg-emerald-400/15 border border-emerald-400/45 text-emerald-200";
-                note.textContent = v16T("repairSuccessNote", sess.recovered);
+                note.textContent = successNote;
               }
               if (nextBtn) nextBtn.textContent = v16T("nextRedBtn", sess.recovered);
             }
-            if (badge) badge.textContent = v16T("recoveredBadge");
-            try { if (typeof trackEvent === "function") trackEvent("retry_pass_recovered", { streak: sess.recovered }); } catch (e) {}
+            if (badge) badge.textContent = v16T(kind === "close" ? "upgradedBadge" : "recoveredBadge");
+            try { if (typeof trackEvent === "function") trackEvent(kind === "close" ? "retry_pass_upgraded" : "retry_pass_recovered", { streak: sess.recovered }); } catch (e) {}
           } else {
             sess.active = false;
             v.activeRetrySession = sess;
@@ -11896,6 +11948,7 @@
         v16Repair.active = false;
         v16Repair.current = null;
         v16Repair.lastOutcome = null;
+        v16Repair.lastKind = null;
         v16Repair.snapshot = null;
         v16RemoveRepairNote();
         if (snap) v16RestoreSnapshot(snap);
@@ -11909,10 +11962,10 @@
           const v = v16Load();
           const sess = v.activeRetrySession || { active: false, recovered: 0 };
           if (outcome === "bullseye" && sess.active) {
-            // Survival chain auto-advances to the next wrong (red) country question
-            const reds = v16GetRedCids();
-            if (reds.length > 0) {
-              v16StartRepair(reds[0]);
+            // Survival chain auto-advances: red (missed) first, then yellow (close)
+            const targets = v16GetTargets();
+            if (targets.all.length > 0) {
+              v16StartRepair(targets.reds[0] || targets.yellows[0]);
               return;
             }
             sess.active = false;
@@ -12067,6 +12120,10 @@
                   map[cid].outcome = "bullseye";
                   map[cid].status = "recovered";
                   map[cid].recovered = true;
+                } else if (v.countryStatus[cid] === "upgraded") {
+                  map[cid].outcome = "bullseye";
+                  map[cid].status = "upgraded";
+                  map[cid].upgraded = true;
                 } else if (map[cid].outcome === "bullseye") {
                   map[cid].status = "firstTry";
                 }
@@ -12214,6 +12271,7 @@
         save: v16Save,
         digMine: v16DigMine,
         startRepair: v16StartRepair,
+        getTargets: v16GetTargets,
         getScoreStats: v16GetScoreStats,
         refresh: v16RefreshAllLocalizedUI,
         repairState: function () { return { active: v16Repair.active, current: v16Repair.current, lastOutcome: v16Repair.lastOutcome, hasSnapshot: Boolean(v16Repair.snapshot) }; }
