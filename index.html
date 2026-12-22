@@ -6537,6 +6537,20 @@
       return "https://" + dom;
     }
 
+    // Scheme-qualified public URL for copy/share TEXTS (e.g. "https://nowaywhere.vercel.app")
+    // so KakaoTalk / messengers / SNS auto-link the last line. Keeps "https://" single (no double prefix).
+    function getPublicShareDisplayUrl() {
+      let host = "";
+      try {
+        host = String((typeof getPublicDisplayHost === "function" ? getPublicDisplayHost() : "") || "").trim();
+      } catch (e) { host = ""; }
+      host = host.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+      if (!host) {
+        host = String((window.NOWAYWHERE_CONFIG && window.NOWAYWHERE_CONFIG.brandDomain) || "nowaywhere.vercel.app").replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+      }
+      return "https://" + host;
+    }
+
     // Safe Microsoft Clarity Funnel Event Hook (zero throw if Clarity isn't loaded)
     function trackEvent(eventName, meta) {
       try {
@@ -7791,7 +7805,7 @@
       const icons = state.roundOutcomes.map(o => o === "bullseye" ? "🟢" : (o === "close" ? "🟡" : "🔴")).join("");
       const shareTag = getGlobalDailyShareTag();
       const url = encodeChallengeUrl();
-      const host = (typeof getPublicDisplayHost === "function" ? getPublicDisplayHost() : "nowaywhere.vercel.app");
+      const host = (typeof getPublicShareDisplayUrl === "function" ? getPublicShareDisplayUrl() : "https://nowaywhere.vercel.app");
       const l = state.lang || "en";
       const hitsLbl = l === "ko"
         ? `(${bullseyes}/${state.activeDeck.length} 정답)`
