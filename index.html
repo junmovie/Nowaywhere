@@ -27,6 +27,46 @@
   <meta name="twitter:image:alt" content="NoWayWhere? — 5 Daily Plot-Twist Map Clues" />
   <script>
     // =========================================================================
+    // NoWayWhere? Owner Tracking Opt-Out (?notrack=1 / ?notrack=0)
+    //   ?notrack=1 → localStorage['nww_notrack'] = '1' (this browser excluded)
+    //   ?notrack=0 → remove localStorage['nww_notrack'] (tracking restored)
+    // Wrapped in try/catch for sandboxed iframes where localStorage throws.
+    // =========================================================================
+    (function initNoTrackFlag() {
+      var KEY = "nww_notrack";
+      var flag = false; // persistent owner flag (?notrack=1 / nww_notrack)
+      var mode = null; // "on" | "off" | "carry" | null
+      try {
+        var q = null;
+        var search = (window.location && window.location.search) || "";
+        try { q = new URLSearchParams(search).get("notrack"); } catch (e) { q = null; }
+        if (q === "1") {
+          flag = true;
+          mode = "on";
+          try { localStorage.setItem(KEY, "1"); } catch (e) {}
+        } else if (q === "0") {
+          flag = false;
+          mode = "off";
+          try { localStorage.removeItem(KEY); } catch (e) {}
+        } else {
+          try { flag = (localStorage.getItem(KEY) === "1"); } catch (e) { flag = false; }
+          if (flag) mode = "carry";
+        }
+      } catch (e) { flag = false; }
+      // Automation browsers (Playwright/Puppeteer/etc.) are excluded at runtime only:
+      // never stored in localStorage and no user toast.
+      var isWebdriver = false;
+      try { isWebdriver = (navigator && navigator.webdriver === true); } catch (e) { isWebdriver = false; }
+      window.__NWW_NOTRACK_KEY = KEY;
+      window.__NWW_NOTRACK_FLAG = flag;
+      window.__NWW_WEBDRIVER = isWebdriver;
+      window.__NWW_NOTRACK_MODE = mode;
+      // Effective exclusion flag used by Clarity + Vercel Analytics
+      window.__NWW_NOTRACK = flag || isWebdriver;
+    })();
+  </script>
+  <script>
+    // =========================================================================
     // NoWayWhere? Zero-Cost Production Config (Vercel + Clarity + Supabase)
     // Paste your free IDs here after deploying; works 100% standalone if blank!
     // =========================================================================
@@ -42,6 +82,8 @@
     }, window.NOWAYWHERE_CONFIG || {});
 
     (function initClarityIfConfigured() {
+      // Owner tracking opt-out (?notrack=1): never load Microsoft Clarity in this browser.
+      if (window.__NWW_NOTRACK) return;
       var cid = (window.NOWAYWHERE_CONFIG && window.NOWAYWHERE_CONFIG.clarityProjectId || "").trim();
       if (!cid) return;
       try {
@@ -6498,6 +6540,7 @@
     // Safe Microsoft Clarity Funnel Event Hook (zero throw if Clarity isn't loaded)
     function trackEvent(eventName, meta) {
       try {
+        if (window.__NWW_NOTRACK) return;
         if (typeof window.clarity === "function") {
           window.clarity("event", eventName);
           if (meta && typeof meta === "object") {
@@ -10881,6 +10924,7 @@
 
       function trackEvent(name) {
         try {
+          if (window.__NWW_NOTRACK) return;
           if (typeof window.clarity === "function") window.clarity("event", name);
         } catch (e) {}
       }
@@ -13082,6 +13126,94 @@
       window.addEventListener("load", v18BootHud);
     })();
   </script>
-  <script defer src="/_vercel/insights/script.js"></script>
+  <script>
+    // =========================================================================
+    // Owner tracking opt-out notice (?notrack=1 / ?notrack=0)
+    // One toast + one console log per page load while excluded / on release.
+    // =========================================================================
+    (function initNoTrackNotice() {
+      var flag = Boolean(window.__NWW_NOTRACK_FLAG);
+      var webdriver = Boolean(window.__NWW_WEBDRIVER);
+      var notrack = Boolean(window.__NWW_NOTRACK);
+      var mode = window.__NWW_NOTRACK_MODE || null;
+      if (!notrack && mode !== "off") return;
+      var done = false;
+      function show() {
+        if (done) return;
+        done = true;
+        var lang = "en";
+        try {
+          var saved = localStorage.getItem("pinpoint_lang_choice_v1");
+          if (saved) lang = saved;
+          else {
+            var nav = String(navigator.language || "").toLowerCase();
+            if (nav.indexOf("ko") === 0) lang = "ko";
+            else if (nav.indexOf("ja") === 0) lang = "ja";
+            else if (nav.indexOf("zh") === 0) lang = "zh";
+            else if (nav.indexOf("es") === 0) lang = "es";
+          }
+        } catch (e) {}
+        var onMsg = {
+          ko: "🚫 추적 제외 켜짐 (Analytics·Clarity OFF)",
+          en: "🚫 Tracking excluded (Analytics & Clarity OFF)",
+          ja: "🚫 計測対象外（Analytics・Clarity OFF）",
+          zh: "🚫 已排除统计（Analytics·Clarity OFF）",
+          es: "🚫 Seguimiento excluido (Analytics y Clarity OFF)"
+        };
+        var offMsg = {
+          ko: "✅ 추적 제외 해제 (Analytics·Clarity ON)",
+          en: "✅ Tracking exclusion off (Analytics & Clarity ON)",
+          ja: "✅ 計測対象外を解除（Analytics・Clarity ON）",
+          zh: "✅ 已解除统计排除（Analytics·Clarity ON）",
+          es: "✅ Exclusión desactivada (Analytics y Clarity ON)"
+        };
+        var msg = notrack ? (onMsg[lang] || onMsg.en) : (offMsg[lang] || offMsg.en);
+        // Webdriver: console log only (runtime exclusion, nothing stored, no user toast).
+        // ?notrack=1 / stored flag: toast + console. ?notrack=0: release toast + console (real browsers only).
+        var showToast = flag || (mode === "off" && !webdriver);
+        try {
+          if (webdriver) console.info("[NoWayWhere] navigator.webdriver detected — automated browser excluded from tracking at runtime (nww_notrack not stored): Vercel Analytics and Microsoft Clarity are disabled.");
+          if (flag) console.info("[NoWayWhere] notrack=1 (" + (mode || "active") + ") — tracking excluded in this browser: Vercel Analytics and Microsoft Clarity are disabled.");
+          else if (mode === "off") console.info("[NoWayWhere] notrack=0 — tracking exclusion flag cleared (nww_notrack removed)" + (webdriver ? "; still excluded at runtime because navigator.webdriver is true." : ": Vercel Analytics and Microsoft Clarity load normally."));
+        } catch (e) {}
+        if (!showToast) return;
+        try {
+          if (typeof showToastMsg === "function") showToastMsg(msg);
+          else {
+            var t = document.getElementById("toastMsg");
+            if (t) {
+              t.textContent = msg;
+              t.classList.remove("hidden");
+              setTimeout(function () { t.classList.add("hidden"); }, 3000);
+            }
+          }
+        } catch (e) {}
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show);
+      else show();
+      window.addEventListener("load", function () { if (!done) show(); });
+    })();
+
+    // =========================================================================
+    // Vercel Web Analytics
+    // When notrack is active: beforeSend returns null AND the insights script
+    // itself is never requested (zero /_vercel/insights/* network traffic).
+    // =========================================================================
+    (function initVercelAnalytics() {
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+      try {
+        window.va("beforeSend", function (event) {
+          return window.__NWW_NOTRACK ? null : event;
+        });
+      } catch (e) {}
+      if (window.__NWW_NOTRACK) return;
+      try {
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "/_vercel/insights/script.js";
+        (document.head || document.documentElement).appendChild(s);
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>
