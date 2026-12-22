@@ -4,6 +4,7 @@
   <meta name="alldle-verify" content="sF0iJ64ivaPR727rv8fydIkVkE5k01tT">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1E1B4B" />
   <title>NoWayWhere? — 5-Round Global Plot-Twist Map Game</title>
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
@@ -58,14 +59,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" /></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" /></noscript>
   <style>
     :root {
-      --bg-deep: #090b10;
+      --bg-deep: #1E1B4B;
       --card-bg: #111520;
-      --neon-lime: #c4f82a;
-      --coral-pop: #ff4d6d;
+      --neon-lime: #FACC15;
+      --coral-pop: #EF4444;
       --violet-pop: #8b5cf6;
     }
     html, body {
@@ -105,7 +106,7 @@
       cursor: pointer;
     }
     .country-targeted {
-      fill: rgba(196, 248, 42, 0.44) !important;
+      fill: rgba(250, 204, 21, 0.44) !important;
       stroke: #e9ff9c !important;
       stroke-width: 1.4px !important;
     }
@@ -159,6 +160,218 @@
     .v16-dust { position: absolute; width: var(--sz, 4px); height: var(--sz, 4px); border-radius: 9999px; background: radial-gradient(circle at 30% 30%, #fff7b2, #fbbf24 55%, #b45309); box-shadow: 0 0 6px rgba(251,191,36,0.9); pointer-events: none; transform: translate(-50%, -50%); animation: v16DustFloat 0.62s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
     #v16MineOverlay, #v16MinePins, #v16DustLayer { pointer-events: none; }
     #v16MineOverlay .v16-mine-pin { pointer-events: auto; }
+
+    /* =========================================================================
+       v18 · GAME-SHOW UI TONE-UP (Indigo Stage / Gold Push / Cream Atlas)
+       Pure visual layer — game logic & live config untouched.
+       ========================================================================= */
+    :root {
+      --bg-deep: #1E1B4B;
+      --bg-mid: #312E81;
+      --card-bg: rgba(30, 27, 75, 0.86);
+      --neon-lime: #FACC15;
+      --coral-pop: #F97316;
+      --violet-pop: #8b5cf6;
+      --v18-ink: #1E1B4B;
+      --v18-gold: #FACC15;
+      --v18-gold-deep: #F59E0B;
+      --v18-gold-light: #FDE047;
+      --v18-cream: #F5EFE0;
+      --v18-coral: #F97316;
+      --v18-coral-deep: #C2410C;
+      --v18-emerald: #22C55E;
+      --v18-red: #EF4444;
+      --v18-ocean-1: #2B7A9E;
+      --v18-ocean-2: #38A3C7;
+      --v18-slate: #64748B;
+    }
+    html { background: #1E1B4B !important; }
+    html, body {
+      font-family: 'Outfit', 'Plus Jakarta Sans', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif !important;
+      background-color: #1E1B4B !important;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.085) 1.15px, transparent 1.25px),
+        radial-gradient(rgba(250, 204, 21, 0.085) 1.15px, transparent 1.25px),
+        radial-gradient(1100px 560px at 12% -8%, rgba(249, 115, 22, 0.20) 0%, rgba(249, 115, 22, 0) 62%),
+        radial-gradient(900px 520px at 100% 0%, rgba(250, 204, 21, 0.14) 0%, rgba(250, 204, 21, 0) 58%),
+        radial-gradient(700px 500px at 50% 110%, rgba(56, 163, 199, 0.18) 0%, rgba(56, 163, 199, 0) 60%),
+        linear-gradient(160deg, #1E1B4B 0%, #312E81 52%, #1E1B4B 100%) !important;
+      background-size: 18px 18px, 36px 36px, auto, auto, auto, auto !important;
+      background-attachment: fixed !important;
+      background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
+    }
+    .font-display {
+      font-family: 'Fredoka', 'Outfit', 'Plus Jakarta Sans', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', sans-serif !important;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(49, 46, 129, 0.88) 0%, rgba(30, 27, 75, 0.96) 100%) !important;
+      border-color: rgba(250, 204, 21, 0.24) !important;
+      box-shadow: 0 5px 0 rgba(17, 14, 48, 0.55), 0 18px 38px rgba(0, 0, 0, 0.32) !important;
+    }
+
+    /* --- 3D Push Buttons (Jackbox / Gartic Phone chunky feel) --- */
+    .tactile-btn {
+      border: 3px solid var(--v18-ink) !important;
+      box-shadow: 0 5px 0 var(--v18-ink) !important;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease, background-color 0.15s ease !important;
+    }
+    .tactile-btn:active {
+      transform: translateY(3px) !important;
+      box-shadow: 0 2px 0 var(--v18-ink) !important;
+    }
+    .v16-mine-bar.tactile-btn { border-width: 2px !important; box-shadow: 0 3px 0 var(--v18-ink) !important; }
+    .v16-mine-bar.tactile-btn:active { transform: translateY(2px) !important; box-shadow: 0 1px 0 var(--v18-ink) !important; }
+
+    /* Main action buttons: amber-gold push gradient */
+    #btnConfirmGuess, #btnNextRound, #btnCopyEmojiText, #btnSaveAtlasCert, #btnCopyAtlasCert, #btnReopenResult {
+      background-image: linear-gradient(180deg, #FDE047 0%, #FACC15 45%, #F59E0B 100%) !important;
+      background-color: #FACC15 !important;
+      color: #1E1B4B !important;
+      border: 3px solid #1E1B4B !important;
+      box-shadow: 0 5px 0 #1E1B4B, 0 10px 22px rgba(245, 158, 11, 0.35) !important;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    #btnConfirmGuess:hover, #btnNextRound:hover, #btnCopyEmojiText:hover, #btnSaveAtlasCert:hover, #btnCopyAtlasCert:hover, #btnReopenResult:hover {
+      filter: brightness(1.05) saturate(1.05);
+    }
+    #btnConfirmGuess:active, #btnNextRound:active, #btnCopyEmojiText:active, #btnSaveAtlasCert:active, #btnCopyAtlasCert:active, #btnReopenResult:active {
+      transform: translateY(3px) !important;
+      box-shadow: 0 2px 0 #1E1B4B, 0 4px 10px rgba(245, 158, 11, 0.28) !important;
+    }
+
+    /* --- 5-round star/dot progress pips --- */
+    .v18-pips { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+    .v18-pip {
+      width: 24px; height: 24px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Fredoka', 'Outfit', sans-serif; font-weight: 700; font-size: 11px;
+      border: 2px solid rgba(250, 204, 21, 0.42);
+      background: rgba(255, 255, 255, 0.07);
+      color: rgba(253, 230, 138, 0.55);
+      line-height: 1; flex: 0 0 auto;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .v18-pip-link { display: inline-block; width: 12px; height: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); flex: 0 0 auto; }
+    .v18-pip-link-done { background: linear-gradient(90deg, #FACC15, #22C55E); }
+    .v18-pip-cur {
+      background: linear-gradient(180deg, #FDE047, #F59E0B);
+      border-color: #1E1B4B;
+      color: #1E1B4B;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.35), 0 2px 0 #1E1B4B;
+      animation: v18PipPulse 1.3s ease-in-out infinite;
+    }
+    .v18-pip-bullseye { background: #22C55E; border-color: #14532D; color: #fff; box-shadow: 0 2px 0 #14532D; }
+    .v18-pip-close { background: #F59E0B; border-color: #78350F; color: #fff; box-shadow: 0 2px 0 #78350F; }
+    .v18-pip-miss { background: #EF4444; border-color: #7F1D1D; color: #fff; box-shadow: 0 2px 0 #7F1D1D; }
+    @keyframes v18PipPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.32), 0 2px 0 #1E1B4B; }
+      50% { box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.52), 0 2px 0 #1E1B4B; }
+    }
+    @media (max-width: 639px) {
+      .v18-pip { width: 21px; height: 21px; font-size: 10px; border-width: 2px; }
+      .v18-pip-link { width: 7px; }
+    }
+
+    /* --- Gold score badge in HUD --- */
+    .v18-score-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 3px 8px; border-radius: 999px;
+      background: linear-gradient(180deg, #FDE047 0%, #FACC15 48%, #F59E0B 100%);
+      border: 2px solid #1E1B4B;
+      box-shadow: 0 3px 0 #1E1B4B, 0 0 14px rgba(250, 204, 21, 0.30);
+      color: #1E1B4B; font-family: 'Fredoka', 'Outfit', sans-serif; font-weight: 700;
+      font-size: 11px; line-height: 1.1; white-space: nowrap; flex: 0 0 auto;
+    }
+    .v18-score-badge .v18-score-unit { font-size: 9px; opacity: 0.82; font-weight: 700; }
+    #headerStreakPill { background: rgba(249, 115, 22, 0.20) !important; border-color: #1E1B4B !important; color: #FDE68A !important; }
+    #headerStreakPill #headerLifesaverTxt { color: #7DD3FC !important; }
+
+    /* --- Atlas World Map = game-board card --- */
+    #mapBoard {
+      border: 4px solid var(--v18-cream) !important;
+      border-radius: 1rem !important;
+      box-shadow: 0 7px 0 #1E1B4B, 0 22px 44px rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(30, 27, 75, 0.45) !important;
+      background: linear-gradient(160deg, #2B7A9E 0%, #38A3C7 52%, #2B7A9E 100%) !important;
+    }
+    #mapStage {
+      background: linear-gradient(160deg, #2B7A9E 0%, #38A3C7 52%, #2B7A9E 100%) !important;
+    }
+    #mapBoard [class*="bg-slate-950"] { background-color: rgba(30, 27, 75, 0.92) !important; }
+    #mapSvg .country-path { stroke: #64748B; }
+    #mapSvg:not(.v18-map-locked) .country-path:hover { fill: #FDBA74 !important; stroke: #C2410C !important; stroke-width: 1.1px !important; }
+    #mapSvg .country-path.country-targeted {
+      fill: #F97316 !important;
+      stroke: #7C2D12 !important;
+      stroke-width: 1.6px !important;
+    }
+    #mapSvg .micro-dot { filter: drop-shadow(0 0 1.5px rgba(30, 27, 75, 0.95)); }
+    @keyframes v18TargetPulse {
+      0%, 100% { stroke-width: 1.7px; fill-opacity: 0.46; }
+      50% { stroke-width: 4.4px; fill-opacity: 0.82; }
+    }
+    #mapSvg .v18-correct-pulse { animation: v18TargetPulse 0.85s ease-in-out 2; }
+    #mapSvg .v18-wrong-pulse { animation: v18TargetPulse 0.85s ease-in-out 1; }
+
+    /* Confetti layer for the correct reveal */
+    #v18ConfettiLayer { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+    .v18-confetto {
+      position: absolute; width: 9px; height: 14px; border-radius: 2px;
+      transform: translate(-50%, -50%);
+      animation: v18ConfettiFly var(--dur, 950ms) cubic-bezier(0.16, 0.8, 0.3, 1) forwards;
+    }
+    @keyframes v18ConfettiFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6) rotate(0deg); }
+      72% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -160px) + var(--fall, 120px))) scale(1) rotate(var(--rot, 300deg)); }
+    }
+
+    /* Reveal card outcome skins (emerald / amber / red) */
+    .v18-reveal-correct { border: 2px solid #22C55E !important; background: rgba(34, 197, 94, 0.16) !important; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22), 0 0 26px rgba(34, 197, 94, 0.30) !important; }
+    .v18-reveal-close { border: 2px solid #F59E0B !important; background: rgba(245, 158, 11, 0.15) !important; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18) !important; }
+    .v18-reveal-miss { border: 2px solid #EF4444 !important; background: rgba(239, 68, 68, 0.14) !important; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16) !important; }
+    .v18-badge-correct { color: #86EFAC !important; }
+    .v18-badge-close { color: #FCD34D !important; }
+    .v18-badge-miss { color: #FCA5A5 !important; }
+
+    /* Lock-in dock */
+    #confirmDock > div {
+      background: linear-gradient(180deg, rgba(49, 46, 129, 0.97), rgba(30, 27, 75, 0.98)) !important;
+      border: 3px solid var(--v18-gold) !important;
+      box-shadow: 0 5px 0 #1E1B4B, 0 14px 28px rgba(0, 0, 0, 0.4) !important;
+    }
+    #reticleCountryPill { font-family: 'Fredoka', 'Outfit', 'Noto Sans KR', sans-serif; }
+
+    /* Result / Atlas modal backdrop + hero card */
+    #resultModal, #atlasModal, #poolModal, #submitFactModal, #duelIntroModal { background-color: rgba(19, 16, 56, 0.86) !important; }
+    #personaHeroCard {
+      background: linear-gradient(145deg, #4338CA 0%, #312E81 46%, #1E1B4B 100%) !important;
+      border-color: rgba(250, 204, 21, 0.5) !important;
+      box-shadow: 0 6px 0 #17153A, 0 20px 40px rgba(0, 0, 0, 0.35) !important;
+    }
+    #resultModal .max-w-lg, #atlasModal .max-w-lg, #poolModal .max-w-md, #submitFactModal .max-w-md, #duelIntroModal .max-w-md {
+      border-color: rgba(250, 204, 21, 0.5) !important;
+    }
+    /* Gold mine pins stay crisp on the bright teal atlas */
+    .v16-mine-pin {
+      border: 1.5px solid #1E1B4B !important;
+      box-shadow: 0 0 0 1.5px rgba(245, 239, 224, 0.95), 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 10px rgba(250, 204, 21, 0.55) !important;
+    }
+    .v16-mine-pin.v16-complete { border-color: #1E1B4B !important; box-shadow: 0 0 0 1.5px #FEF08A, 0 0 14px rgba(250, 204, 21, 0.95) !important; }
+    #atlasMapCanvas, #v9ResAtlasMiniCanvas, #v9ReviewMapCanvas { background: #2B7A9E; }
+    button:focus-visible { outline: 3px solid #FDE047; outline-offset: 2px; }
+
+    /* Mobile compact push buttons so the map board stays roomy & nothing overflows */
+    @media (max-width: 639px) {
+      .tactile-btn { border-width: 2px !important; box-shadow: 0 3px 0 var(--v18-ink) !important; }
+      .tactile-btn:active { transform: translateY(2px) !important; box-shadow: 0 1px 0 var(--v18-ink) !important; }
+      #btnConfirmGuess, #btnNextRound, #btnCopyEmojiText, #btnSaveAtlasCert, #btnCopyAtlasCert {
+        border-width: 3px !important;
+        box-shadow: 0 5px 0 #1E1B4B !important;
+      }
+      #langOpt_en, #langOpt_ko, #langOpt_ja, #langOpt_zh, #langOpt_es { padding-top: 2px !important; padding-bottom: 2px !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -168,17 +381,20 @@
     <header class="glass-card rounded-3xl border border-white/10 px-3 sm:px-4 py-2.5 flex flex-col gap-2 shadow-xl">
       <div id="headerTopRow" class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl sm:rounded-2xl bg-[#c4f82a] text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shadow-[0_0_18px_rgba(196,248,42,0.35)] shrink-0">
+          <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl sm:rounded-2xl bg-[#FACC15] text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shadow-[0_0_18px_rgba(250,204,21,0.35)] shrink-0">
             ✦
           </div>
           <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <span class="font-display font-bold tracking-tight text-[15px] sm:text-lg text-white whitespace-nowrap shrink-0">NoWay<span class="text-[#c4f82a]">Where?</span></span>
-            <span id="setBadge" class="font-display px-1.5 sm:px-2 py-0.5 rounded-full text-[9.5px] sm:text-[10px] font-bold bg-[#c4f82a]/15 text-[#c4f82a] border border-[#c4f82a]/35 whitespace-nowrap shrink-0">DAILY #01</span>
+            <span class="font-display font-bold tracking-tight text-[15px] sm:text-lg text-white whitespace-nowrap shrink-0">NoWay<span class="text-[#FACC15]">Where?</span></span>
+            <span id="setBadge" class="font-display px-1.5 sm:px-2 py-0.5 rounded-full text-[9.5px] sm:text-[10px] font-bold bg-[#FACC15]/15 text-[#FACC15] border border-[#FACC15]/35 whitespace-nowrap shrink-0">DAILY #01</span>
           </div>
         </div>
 
-        <!-- 5-Round Pips (Desktop) -->
-        <div id="roundPips" class="hidden md:flex items-center gap-1.5"></div>
+        <!-- 5-Round Pips + Gold Score Badge (Desktop HUD) -->
+        <div class="hidden md:flex items-center gap-2">
+          <div id="roundPips" class="v18-pips"></div>
+          <div id="v18ScoreBadge" class="v18-score-badge" title="Total Score">⭐ <span id="v18ScoreVal">0</span><span class="v18-score-unit" id="v18ScoreUnit">pts</span></div>
+        </div>
 
         <!-- Utility Buttons -->
         <div class="flex items-center gap-1.5 shrink-0">
@@ -191,15 +407,15 @@
             <span id="headerLifesaverTxt" class="hidden text-sky-300">🛟 0</span>
           </button>
 
-          <button id="btnOpenSubmitFact" type="button" title="Submit a Plot-Twist Fact" class="tactile-btn px-2.5 py-1.5 rounded-xl bg-[#c4f82a]/15 hover:bg-[#c4f82a]/25 border border-[#c4f82a]/40 text-xs font-extrabold text-[#c4f82a] flex items-center gap-1">
+          <button id="btnOpenSubmitFact" type="button" title="Submit a Plot-Twist Fact" class="tactile-btn px-2.5 py-1.5 rounded-xl bg-[#FACC15]/15 hover:bg-[#FACC15]/25 border border-[#FACC15]/40 text-xs font-extrabold text-[#FACC15] flex items-center gap-1">
             <span>💡</span>
             <span id="lblSubmitFactBtn">+Fact</span>
           </button>
-          <button id="btnOpenPool" type="button" title="World Map Collection & Stages" class="tactile-btn px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-[#c4f82a]/15 hover:bg-[#c4f82a]/25 border border-[#c4f82a]/45 text-[10.5px] sm:text-xs font-extrabold text-[#c4f82a] flex items-center gap-1 shadow-[0_0_12px_rgba(196,248,42,0.16)] shrink-0">
+          <button id="btnOpenPool" type="button" title="World Map Collection & Stages" class="tactile-btn px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-[#FACC15]/15 hover:bg-[#FACC15]/25 border border-[#FACC15]/45 text-[10.5px] sm:text-xs font-extrabold text-[#FACC15] flex items-center gap-1 shadow-[0_0_12px_rgba(250,204,21,0.16)] shrink-0">
             <span>🗺️</span>
             <span id="headerPoolCount" class="font-display">0/35</span>
           </button>
-          <button id="btnReopenResult" type="button" title="View Results" class="hidden tactile-btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-[#c4f82a] text-slate-950 text-[10.5px] sm:text-xs font-extrabold shrink-0">📊<span id="lblReopenResultTxt" class="hidden sm:inline ml-1">Results</span></button>
+          <button id="btnReopenResult" type="button" title="View Results" class="hidden tactile-btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-[#FACC15] text-slate-950 text-[10.5px] sm:text-xs font-extrabold shrink-0">📊<span id="lblReopenResultTxt" class="hidden sm:inline ml-1">Results</span></button>
           <button id="btnSound" type="button" title="Toggle sound" class="tactile-btn w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs flex items-center justify-center shrink-0">
             <span id="soundIcon">🔊</span>
           </button>
@@ -210,7 +426,7 @@
       <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
         <div class="flex items-center gap-1 overflow-x-auto no-scrollbar w-full">
           <span class="text-xs px-1.5 text-slate-400 font-bold shrink-0">🌐</span>
-          <button id="langOpt_en" type="button" class="tactile-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-[#c4f82a] text-slate-950 shrink-0">EN</button>
+          <button id="langOpt_en" type="button" class="tactile-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-[#FACC15] text-slate-950 shrink-0">EN</button>
           <button id="langOpt_ko" type="button" class="tactile-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/15 text-slate-200 border border-white/10 shrink-0">한국어</button>
           <button id="langOpt_ja" type="button" class="tactile-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/15 text-slate-200 border border-white/10 shrink-0">日本語</button>
           <button id="langOpt_zh" type="button" class="tactile-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/15 text-slate-200 border border-white/10 shrink-0">中文</button>
@@ -220,32 +436,35 @@
     </header>
 
     <!-- Cumulative World Map Progress Strip (Zero text cutoff on 360px mobile & desktop!) -->
-    <button id="liveAtlasBanner" type="button" class="w-full glass-card rounded-2xl border border-[#c4f82a]/30 hover:border-[#c4f82a]/65 px-3 py-2 flex flex-col gap-1 text-left transition shadow-lg group">
+    <button id="liveAtlasBanner" type="button" class="w-full glass-card rounded-2xl border border-[#FACC15]/30 hover:border-[#FACC15]/65 px-3 py-2 flex flex-col gap-1 text-left transition shadow-lg group">
       <div class="flex items-center justify-between gap-2 w-full">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="text-sm shrink-0">🌍</span>
-          <span id="liveAtlasStageTag" class="font-display text-[10.5px] sm:text-[11px] font-black text-[#c4f82a] uppercase tracking-wider shrink-0">STAGE 1 · 0/35</span>
+          <span id="liveAtlasStageTag" class="font-display text-[10.5px] sm:text-[11px] font-black text-[#FACC15] uppercase tracking-wider shrink-0">STAGE 1 · 0/35</span>
           <span class="hidden sm:inline text-slate-500 text-xs shrink-0">·</span>
           <span id="liveAtlasDescDesktop" class="hidden sm:inline text-xs font-semibold text-slate-200 truncate">Light 5 countries daily to fill your World Map &amp; unlock Stage 2!</span>
         </div>
-        <span id="liveAtlasCta" class="font-display px-2 py-0.5 rounded-lg bg-[#c4f82a]/15 group-hover:bg-[#c4f82a]/25 border border-[#c4f82a]/40 text-[10px] font-extrabold text-[#c4f82a] shrink-0">🗺️ Atlas ›</span>
+        <span id="liveAtlasCta" class="font-display px-2 py-0.5 rounded-lg bg-[#FACC15]/15 group-hover:bg-[#FACC15]/25 border border-[#FACC15]/40 text-[10px] font-extrabold text-[#FACC15] shrink-0">🗺️ Atlas ›</span>
       </div>
       <div id="liveAtlasDesc" class="sm:hidden text-[11px] font-semibold text-slate-200 leading-snug">Light 5 countries daily to fill your World Map &amp; unlock Stage 2!</div>
       <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-0.5">
-        <div id="liveAtlasBarFill" class="h-full rounded-full bg-gradient-to-r from-[#c4f82a] to-emerald-400 transition-all duration-500" style="width: 3%"></div>
+        <div id="liveAtlasBarFill" class="h-full rounded-full bg-gradient-to-r from-[#FACC15] to-emerald-400 transition-all duration-500" style="width: 3%"></div>
       </div>
     </button>
 
-    <!-- Mobile Round Pips Strip -->
-    <div class="flex md:hidden items-center justify-between px-1">
-      <div id="roundPipsMobile" class="flex items-center gap-1.5"></div>
-      <div class="font-display text-xs font-bold text-slate-400">
-        <span id="lblTotalMobile">Error</span>: <strong id="mobileTotalKm" class="text-[#c4f82a]">0 km</strong>
+    <!-- Mobile Round Pips Strip + Gold Score Badge -->
+    <div class="flex md:hidden items-center justify-between gap-2 px-1">
+      <div id="roundPipsMobile" class="v18-pips"></div>
+      <div class="flex items-center gap-1.5 min-w-0">
+        <div id="v18ScoreBadgeMobile" class="v18-score-badge" title="Total Score">⭐ <span id="v18ScoreValM">0</span><span class="v18-score-unit" id="v18ScoreUnitM">pts</span></div>
+        <div class="font-display text-[11px] font-bold text-slate-300 whitespace-nowrap">
+          <span id="lblTotalMobile">Error</span>: <strong id="mobileTotalKm" class="text-[#FACC15]">0 km</strong>
+        </div>
       </div>
     </div>
 
     <!-- v15 Day-1 First-Visit 1-Line Onboarding Strip (auto-hides for returning players) -->
-    <div id="v15OnboardingStrip" class="hidden items-center justify-between gap-2 px-3 py-1.5 rounded-2xl bg-[#c4f82a]/[0.09] border border-[#c4f82a]/30 text-[11px] sm:text-xs font-bold text-slate-100">
+    <div id="v15OnboardingStrip" class="hidden items-center justify-between gap-2 px-3 py-1.5 rounded-2xl bg-[#FACC15]/[0.09] border border-[#FACC15]/30 text-[11px] sm:text-xs font-bold text-slate-100">
       <div class="flex items-center gap-2 min-w-0">
         <span class="shrink-0">🧭</span>
         <span id="v15OnboardingText" class="leading-snug truncate sm:whitespace-normal">5 daily plot-twist origins — every round paints your permanent 233-country World Atlas!</span>
@@ -267,7 +486,7 @@
         <div class="flex flex-col gap-3">
           <div class="flex items-center justify-between gap-2">
             <span id="roundCounterLabel" class="font-display text-[11px] font-bold tracking-wider text-slate-400 uppercase">ROUND 1 / 5</span>
-            <span id="roundModeChip" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#c4f82a]/15 text-[#c4f82a] border border-[#c4f82a]/35">✦ Everyday Culture</span>
+            <span id="roundModeChip" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FACC15]/15 text-[#FACC15] border border-[#FACC15]/35">✦ Everyday Culture</span>
           </div>
 
           <!-- Collectible Vinyl-Sticker Clue Card -->
@@ -290,14 +509,14 @@
           </div>
 
           <!-- Post-Guess Reveal Card -->
-          <div id="revealCard" class="hidden rounded-2xl p-3.5 border border-[#c4f82a]/50 bg-[#c4f82a]/10 anim-up">
-            <div id="revealOutcomeBadge" class="font-display text-xs font-bold text-[#c4f82a] mb-1"></div>
-            <div id="revealTrapPill" class="hidden inline-flex items-center gap-1.5 mb-2 px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#ff4d6d]/20 text-rose-200 border border-[#ff4d6d]/45"></div>
+          <div id="revealCard" class="hidden rounded-2xl p-3.5 border border-[#FACC15]/50 bg-[#FACC15]/10 anim-up">
+            <div id="revealOutcomeBadge" class="font-display text-xs font-bold text-[#FACC15] mb-1"></div>
+            <div id="revealTrapPill" class="hidden inline-flex items-center gap-1.5 mb-2 px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#EF4444]/20 text-rose-200 border border-[#EF4444]/45"></div>
             <div id="v14RarityBadge" class="hidden inline-flex items-center gap-1.5 mb-2 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border"></div>
             <button id="v15AtlasRoundPill" type="button" class="hidden inline-flex items-center gap-1.5 mb-2 px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-200 border border-emerald-400/40 cursor-pointer transition"></button>
             <h3 id="revealTitle" class="text-sm sm:text-base font-extrabold text-white mb-1"></h3>
             <p id="revealTakeaway" class="text-xs text-slate-200 leading-relaxed"></p>
-            <button id="btnNextRound" type="button" class="tactile-btn mt-3 w-full py-3 px-4 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#c4f82a] hover:bg-[#d2ff4d] text-slate-950 shadow-[0_6px_20px_rgba(196,248,42,0.28)]">
+            <button id="btnNextRound" type="button" class="tactile-btn mt-3 w-full py-3 px-4 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#FACC15] hover:bg-[#d2ff4d] text-slate-950 shadow-[0_6px_20px_rgba(250,204,21,0.28)]">
               Next Round →
             </button>
           </div>
@@ -305,17 +524,17 @@
 
         <!-- Easy 1-Line Instruction -->
         <div id="preGuessGuide" class="rounded-2xl px-3.5 py-2.5 bg-white/[0.03] border border-white/10 text-xs text-slate-300">
-          <span id="guideText">Slide map under <strong class="text-[#c4f82a]">+ Crosshair</strong> (or tap any country), then press <strong class="text-[#c4f82a]">Lock In</strong>.</span>
+          <span id="guideText">Slide map under <strong class="text-[#FACC15]">+ Crosshair</strong> (or tap any country), then press <strong class="text-[#FACC15]">Lock In</strong>.</span>
         </div>
       </section>
 
       <!-- Right Column: 233-Country Precision World Map -->
-      <section class="lg:col-span-8 glass-card rounded-3xl border border-white/10 relative overflow-hidden min-h-[385px] sm:min-h-[480px] flex flex-col shadow-2xl">
+      <section id="mapBoard" class="lg:col-span-8 glass-card rounded-2xl border-4 border-[#F5EFE0] relative overflow-hidden min-h-[385px] sm:min-h-[480px] flex flex-col shadow-2xl">
 
         <!-- Top Bar: Quick Continent Zoom + Instant Country Search (for Singapore / Micro-states!) + Status Pill -->
         <div class="absolute top-2.5 left-2.5 right-2.5 z-20 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
           <div class="flex items-center gap-1 bg-slate-950/90 backdrop-blur-md p-1 rounded-2xl border border-white/10 shadow-lg pointer-events-auto overflow-x-auto no-scrollbar max-w-full">
-            <button id="btnRegionWorld" type="button" class="tactile-btn px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#c4f82a] text-slate-950 shrink-0">World</button>
+            <button id="btnRegionWorld" type="button" class="tactile-btn px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#FACC15] text-slate-950 shrink-0">World</button>
             <button id="btnRegionEurope" type="button" class="tactile-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-200 hover:bg-white/10 shrink-0">Europe</button>
             <button id="btnRegionAsia" type="button" class="tactile-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-200 hover:bg-white/10 shrink-0">Asia</button>
             <button id="btnRegionOceania" type="button" class="tactile-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-200 hover:bg-white/10 shrink-0">Oceania</button>
@@ -326,12 +545,12 @@
           <div class="flex items-center gap-1.5 pointer-events-auto">
             <!-- Instant 233-Country Finder (handles micro-states & colloquialisms like 싱가폴 -> 싱가포르!) -->
             <div class="relative">
-              <div class="flex items-center bg-slate-950/92 backdrop-blur-md border border-[#c4f82a]/45 rounded-2xl px-2.5 py-1 shadow-lg">
+              <div class="flex items-center bg-slate-950/92 backdrop-blur-md border border-[#FACC15]/45 rounded-2xl px-2.5 py-1 shadow-lg">
                 <span class="text-[11px] mr-1.5">🔍</span>
                 <input id="countrySearchInput" type="text" autocomplete="off" placeholder="Find country (e.g. Singapore)" class="bg-transparent text-[11px] sm:text-xs font-bold text-white placeholder-slate-400 focus:outline-none w-36 sm:w-44" />
                 <button id="btnClearCountrySearch" type="button" class="hidden ml-1 text-[11px] font-black text-slate-400 hover:text-white">✕</button>
               </div>
-              <div id="countrySearchDropdown" class="hidden absolute right-0 mt-1.5 w-56 max-h-52 overflow-y-auto rounded-2xl bg-slate-950/98 border border-[#c4f82a]/45 shadow-2xl p-1 z-50"></div>
+              <div id="countrySearchDropdown" class="hidden absolute right-0 mt-1.5 w-56 max-h-52 overflow-y-auto rounded-2xl bg-slate-950/98 border border-[#FACC15]/45 shadow-2xl p-1 z-50"></div>
             </div>
 
             <div id="mapHoverPill" class="hidden sm:block px-3 py-1 rounded-full bg-slate-950/85 backdrop-blur-md border border-white/10 text-[11px] sm:text-xs font-bold text-slate-100 shadow-lg">
@@ -341,17 +560,17 @@
         </div>
 
         <!-- SVG Map Stage -->
-        <div id="mapStage" class="relative flex-1 w-full h-full flex items-center justify-center bg-[#070a12]">
+        <div id="mapStage" class="relative flex-1 w-full h-full flex items-center justify-center bg-[#2B7A9E]">
           <svg id="mapSvg" viewBox="0 0 960 500" class="w-full h-full block"></svg>
 
           <!-- Dead-Center Precision Crosshair (+) -->
           <div id="mapCrosshair" class="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
-            <div id="reticleCountryPill" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-12 px-3 py-0.5 rounded-full bg-slate-950/92 border border-[#c4f82a]/60 text-[11px] font-extrabold text-[#c4f82a] shadow-lg whitespace-nowrap">
+            <div id="reticleCountryPill" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-12 px-3 py-0.5 rounded-full bg-slate-950/92 border border-[#FACC15]/60 text-[11px] font-extrabold text-[#FACC15] shadow-lg whitespace-nowrap">
               🎯 Drag map to aim
             </div>
-            <div class="reticle-ring absolute left-1/2 top-1/2 w-11 h-11 rounded-full border-[1.5px] border-[#c4f82a]/85 shadow-[0_0_18px_rgba(196,248,42,0.35)]">
-              <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-[1.5px] bg-[#c4f82a]"></div>
-              <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-4 w-[1.5px] bg-[#c4f82a]"></div>
+            <div class="reticle-ring absolute left-1/2 top-1/2 w-11 h-11 rounded-full border-[1.5px] border-[#FACC15]/85 shadow-[0_0_18px_rgba(250,204,21,0.35)]">
+              <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-[1.5px] bg-[#FACC15]"></div>
+              <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-4 w-[1.5px] bg-[#FACC15]"></div>
               <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-white shadow"></div>
             </div>
           </div>
@@ -366,16 +585,16 @@
 
         <!-- Floating Lock-In Dock -->
         <div id="confirmDock" class="hidden absolute bottom-3 left-3 right-28 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-20 anim-up">
-          <div class="bg-slate-950/95 border border-[#c4f82a]/70 rounded-2xl px-3.5 py-2 shadow-2xl flex items-center justify-between sm:justify-center gap-2.5 sm:gap-3.5">
+          <div class="bg-slate-950/95 border border-[#FACC15]/70 rounded-2xl px-3.5 py-2 shadow-2xl flex items-center justify-between sm:justify-center gap-2.5 sm:gap-3.5">
             <div class="min-w-0">
-              <div id="lblSelectedHeader" class="text-[10px] font-extrabold text-[#c4f82a] uppercase tracking-wider">Target Locked</div>
+              <div id="lblSelectedHeader" class="text-[10px] font-extrabold text-[#FACC15] uppercase tracking-wider">Target Locked</div>
               <div id="selectedCountryLabel" class="text-xs sm:text-sm font-black text-white truncate">Taiwan</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button id="btnCancelSelect" type="button" class="tactile-btn px-2.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-slate-300">
                 ✕
               </button>
-              <button id="btnConfirmGuess" type="button" class="tactile-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#c4f82a] hover:bg-[#d2ff4d] text-slate-950 shadow-[0_4px_16px_rgba(196,248,42,0.35)]">
+              <button id="btnConfirmGuess" type="button" class="tactile-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#FACC15] hover:bg-[#d2ff4d] text-slate-950 shadow-[0_4px_16px_rgba(250,204,21,0.35)]">
                 Lock In ✓
               </button>
             </div>
@@ -391,14 +610,14 @@
       <!-- Top Row -->
       <div class="flex items-center justify-between mb-2.5">
         <div class="flex items-center gap-2">
-          <span id="resultKicker" class="font-display text-[11px] font-extrabold text-[#c4f82a] tracking-widest uppercase">TODAY'S RESULT</span>
+          <span id="resultKicker" class="font-display text-[11px] font-extrabold text-[#FACC15] tracking-widest uppercase">TODAY'S RESULT</span>
           <span id="resCountdownBadge" class="text-[11px] font-bold text-slate-400">Next <strong id="resNextCountdown" class="text-slate-200 font-display">--:--:--</strong></span>
         </div>
         <button id="btnCloseResult" type="button" class="tactile-btn w-7 h-7 rounded-full bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-300 flex items-center justify-center">✕</button>
       </div>
 
       <!-- 1. Fun Single Result Card (Persona + Top % Ranking + Score vs Average) -->
-      <div id="personaHeroCard" class="relative rounded-3xl p-4 overflow-hidden border border-[#c4f82a]/35 shadow-2xl mb-3" style="background: linear-gradient(145deg, #1b2548 0%, #10162b 58%, #090c18 100%);">
+      <div id="personaHeroCard" class="relative rounded-3xl p-4 overflow-hidden border border-[#FACC15]/35 shadow-2xl mb-3" style="background: linear-gradient(145deg, #4338CA 0%, #312E81 46%, #1E1B4B 100%);">
         <div class="absolute inset-0 dot-matrix opacity-35 pointer-events-none"></div>
 
         <!-- Avatar + Fun Title + Top % Badge -->
@@ -406,7 +625,7 @@
           <div id="personaAvatarBox" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0 p-1.5 shadow-lg"></div>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1.5 mb-1">
-              <span id="v9TopPctPill" class="font-display inline-block px-2.5 py-0.5 rounded-full text-[11px] font-black bg-[#c4f82a] text-slate-950">TOP 15%</span>
+              <span id="v9TopPctPill" class="font-display inline-block px-2.5 py-0.5 rounded-full text-[11px] font-black bg-[#FACC15] text-slate-950">TOP 15%</span>
               <span id="resultPercentileBadge" class="hidden"></span>
               <span id="v9RoundDots" class="text-xs tracking-widest"></span>
             </div>
@@ -417,14 +636,14 @@
 
         <!-- My Score vs Participants Average Score -->
         <div class="relative z-10 grid grid-cols-2 gap-2 mt-3">
-          <div class="rounded-2xl bg-black/40 border border-[#c4f82a]/45 px-3 py-2.5">
-            <div id="lblV9MyScore" class="text-[10px] font-extrabold text-[#c4f82a] uppercase tracking-wider">MY SCORE</div>
+          <div class="rounded-2xl bg-black/40 border border-[#FACC15]/45 px-3 py-2.5">
+            <div id="lblV9MyScore" class="text-[10px] font-extrabold text-[#FACC15] uppercase tracking-wider">MY SCORE</div>
             <div class="flex items-baseline gap-1.5 mt-0.5">
               <span id="v9MyPoints" class="font-display text-2xl font-black text-white">0</span>
               <span class="text-[11px] font-bold text-slate-400">/ 1,000</span>
             </div>
             <div class="text-[11px] font-bold text-slate-300 mt-0.5">
-              🎯 <span id="resultBullseyeCount">0 / 5</span> · <span id="resultTotalKm" class="text-[#c4f82a]">0 km</span>
+              🎯 <span id="resultBullseyeCount">0 / 5</span> · <span id="resultTotalKm" class="text-[#FACC15]">0 km</span>
             </div>
           </div>
 
@@ -441,12 +660,12 @@
         <!-- Visual Comparison Bar -->
         <div class="relative z-10 mt-2.5 rounded-xl bg-black/35 border border-white/10 px-3 py-2">
           <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold mb-1">
-            <span id="v9VsAvgVerdict" class="text-[#c4f82a] truncate">Above average!</span>
+            <span id="v9VsAvgVerdict" class="text-[#FACC15] truncate">Above average!</span>
             <span id="v9RankLine" class="text-slate-300 font-display whitespace-nowrap shrink-0">Rank Tier</span>
           </div>
           <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden relative">
             <div id="v9AvgMarker" class="absolute top-0 bottom-0 w-0.5 bg-amber-300 z-10" style="left:54%" title="Players Average"></div>
-            <div id="v9MyScoreBar" class="h-full rounded-full bg-[#c4f82a] transition-all duration-500" style="width:60%"></div>
+            <div id="v9MyScoreBar" class="h-full rounded-full bg-[#FACC15] transition-all duration-500" style="width:60%"></div>
           </div>
         </div>
       </div>
@@ -454,7 +673,7 @@
       <!-- 1v1 Duel Verdict (only shown when opened via friend's challenge link) -->
       <div id="duelSummaryBox" class="hidden mb-3 p-2.5 rounded-2xl bg-violet-500/15 border border-violet-400/35 text-xs">
         <div class="flex items-center justify-between font-extrabold mb-1.5">
-          <span id="duelVerdict" class="text-[#c4f82a]">🏆 YOU WIN!</span>
+          <span id="duelVerdict" class="text-[#FACC15]">🏆 YOU WIN!</span>
           <span id="duelScoreLine" class="font-display text-white">0 km vs 12,400 km</span>
         </div>
         <div id="duelRoundChips" class="flex flex-wrap items-center gap-1"></div>
@@ -469,7 +688,7 @@
           </div>
           <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-black/30">
             <span id="lblV9TotalPlayers" class="text-[11px] font-bold text-slate-400">Total Players</span>
-            <span id="v9TotalPlayersVal" class="font-display text-sm font-black text-[#c4f82a]">—</span>
+            <span id="v9TotalPlayersVal" class="font-display text-sm font-black text-[#FACC15]">—</span>
           </div>
         </div>
 
@@ -480,7 +699,7 @@
             <div id="lblStatPlayed" class="text-[10px] font-bold text-slate-400">Played</div>
           </div>
           <div class="rounded-xl bg-black/30 py-2 px-1">
-            <div id="v9StatMyAvg" class="font-display text-base font-black text-[#c4f82a]">0</div>
+            <div id="v9StatMyAvg" class="font-display text-base font-black text-[#FACC15]">0</div>
             <div id="lblStatMyAvg" class="text-[10px] font-bold text-slate-400">My Avg</div>
           </div>
           <div class="rounded-xl bg-black/30 py-2 px-1">
@@ -497,28 +716,28 @@
 
         <!-- Compact Live Top 5 Ranking List (Zero Login, works even with 1-3 players!) -->
         <div id="v9TopRankersWrap" class="hidden mt-2.5 pt-2.5 border-t border-white/10">
-          <div id="lblV9TopRankersHdr" class="text-[10px] font-extrabold text-[#c4f82a] uppercase tracking-wider mb-1.5">🏆 TODAY'S LIVE TOP 5</div>
+          <div id="lblV9TopRankersHdr" class="text-[10px] font-extrabold text-[#FACC15] uppercase tracking-wider mb-1.5">🏆 TODAY'S LIVE TOP 5</div>
           <div id="v9TopRankersList" class="space-y-1 text-xs"></div>
         </div>
       </div>
 
       <!-- 2.5 Cumulative World Map Collection Progress Card (누적 세계지도 도감 & 스테이지 진급 현황) -->
-      <div id="v9CumulativeAtlasCard" class="rounded-2xl p-3 bg-gradient-to-br from-[#c4f82a]/[0.08] via-white/[0.04] to-emerald-400/[0.06] border border-[#c4f82a]/35 mb-3">
+      <div id="v9CumulativeAtlasCard" class="rounded-2xl p-3 bg-gradient-to-br from-[#FACC15]/[0.08] via-white/[0.04] to-emerald-400/[0.06] border border-[#FACC15]/35 mb-3">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span id="lblV9CumAtlasHdr" class="text-[11px] font-extrabold text-[#c4f82a] uppercase tracking-wider">🌍 MY WORLD MAP ATLAS · STAGE 1</span>
-          <span id="v9CumAtlasCount" class="font-display px-2 py-0.5 rounded-full text-[10px] font-black bg-[#c4f82a] text-slate-950">0 / 35</span>
+          <span id="lblV9CumAtlasHdr" class="text-[11px] font-extrabold text-[#FACC15] uppercase tracking-wider">🌍 MY WORLD MAP ATLAS · STAGE 1</span>
+          <span id="v9CumAtlasCount" class="font-display px-2 py-0.5 rounded-full text-[10px] font-black bg-[#FACC15] text-slate-950">0 / 35</span>
         </div>
         <div id="v17ResultScoreRow" class="flex items-center justify-between gap-2 flex-nowrap mb-2 px-2.5 py-1.5 rounded-xl bg-black/35 border border-amber-400/30">
           <span id="v17ResultScoreLabel" class="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider truncate min-w-0">TOTAL SCORE</span>
           <div class="flex items-center justify-end gap-1.5 shrink-0 flex-nowrap">
             <span id="v17ResultTotalScore" class="font-display text-sm font-black text-white leading-none whitespace-nowrap">0 pts</span>
-            <span id="v17ResultRankBadge" class="hidden items-center whitespace-nowrap text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#c4f82a]/15 border border-[#c4f82a]/45 text-[#c4f82a] leading-none">🏆 GLOBAL #1</span>
+            <span id="v17ResultRankBadge" class="hidden items-center whitespace-nowrap text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#FACC15]/15 border border-[#FACC15]/45 text-[#FACC15] leading-none">🏆 GLOBAL #1</span>
           </div>
         </div>
         <div class="w-full h-2 rounded-full bg-black/45 border border-white/10 overflow-hidden mb-2">
-          <div id="v9CumAtlasBar" class="h-full rounded-full bg-gradient-to-r from-[#c4f82a] to-emerald-400 transition-all duration-500" style="width: 4%"></div>
+          <div id="v9CumAtlasBar" class="h-full rounded-full bg-gradient-to-r from-[#FACC15] to-emerald-400 transition-all duration-500" style="width: 4%"></div>
         </div>
-        <div class="rounded-xl overflow-hidden bg-[#070b15] border border-white/15 mb-2 cursor-pointer" id="v9ResAtlasMiniWrap">
+        <div class="rounded-xl overflow-hidden bg-[#2B7A9E] border-2 border-[#F5EFE0] mb-2 cursor-pointer" id="v9ResAtlasMiniWrap">
           <canvas id="v9ResAtlasMiniCanvas" width="840" height="360" class="w-full h-auto block"></canvas>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] mb-2.5">
@@ -532,7 +751,7 @@
           </div>
           <div id="v15MilestoneNext" class="text-[10px] font-semibold text-slate-300"></div>
         </div>
-        <button id="btnV9OpenFullAtlas" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#c4f82a]/18 hover:bg-[#c4f82a]/28 text-[#c4f82a] border border-[#c4f82a]/45 flex items-center justify-center gap-1.5">
+        <button id="btnV9OpenFullAtlas" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#FACC15]/18 hover:bg-[#FACC15]/28 text-[#FACC15] border border-[#FACC15]/45 flex items-center justify-center gap-1.5">
           <span id="lblV9OpenFullAtlas">🗺️ View Full World Atlas &amp; Certificate</span>
         </button>
       </div>
@@ -548,7 +767,7 @@
           <span id="lblV9ReviewMap" class="text-[11px] font-extrabold text-white uppercase tracking-wider">🗺️ 5-ROUND REVIEW MAP</span>
           <div id="v9ReviewFilterRow" class="flex items-center gap-1"></div>
         </div>
-        <div class="rounded-2xl overflow-hidden bg-[#070b15] border border-white/15 mb-2.5">
+        <div class="rounded-2xl overflow-hidden bg-[#2B7A9E] border-2 border-[#F5EFE0] mb-2.5">
           <canvas id="v9ReviewMapCanvas" width="840" height="420" class="w-full h-auto block"></canvas>
         </div>
         <!-- 5-Question Answer & Distance Breakdown -->
@@ -558,7 +777,7 @@
       <!-- 4. Clean 2+1 Share Row: Emoji Dots Text vs Card Image + 1v1 Share -->
       <div class="space-y-2">
         <div class="grid grid-cols-2 gap-2">
-          <button id="btnCopyEmojiText" type="button" class="tactile-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-black bg-[#c4f82a] hover:bg-[#d5ff4a] text-slate-950 shadow-[0_6px_20px_rgba(196,248,42,0.28)]">
+          <button id="btnCopyEmojiText" type="button" class="tactile-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-black bg-[#FACC15] hover:bg-[#d5ff4a] text-slate-950 shadow-[0_6px_20px_rgba(250,204,21,0.28)]">
             🟢 Copy Emoji Score
           </button>
           <button id="btnCopyCardImage" type="button" class="tactile-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-white/12 hover:bg-white/20 text-white border border-white/20">
@@ -577,14 +796,14 @@
         </button>
         <div id="remindDrawer" class="hidden mt-2 rounded-2xl p-3 bg-black/35 border border-white/10 space-y-2">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-            <a id="btnGoogleCalRemind" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=NoWayWhere%3F+Daily+5-Round+Map+Game&details=Today%27s+5+new+origin+plot-twist+clues+are+live%3A+https%3A%2F%2Fnowaywhere.vercel.app&location=https%3A%2F%2Fnowaywhere.vercel.app&recur=RRULE%3AFREQ%3DDAILY" target="_blank" rel="noopener noreferrer" class="tactile-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold cursor-pointer bg-[#c4f82a]/20 hover:bg-[#c4f82a]/30 text-[#c4f82a] border border-[#c4f82a]/40 flex items-center justify-center gap-1.5">
+            <a id="btnGoogleCalRemind" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=NoWayWhere%3F+Daily+5-Round+Map+Game&details=Today%27s+5+new+origin+plot-twist+clues+are+live%3A+https%3A%2F%2Fnowaywhere.vercel.app&location=https%3A%2F%2Fnowaywhere.vercel.app&recur=RRULE%3AFREQ%3DDAILY" target="_blank" rel="noopener noreferrer" class="tactile-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold cursor-pointer bg-[#FACC15]/20 hover:bg-[#FACC15]/30 text-[#FACC15] border border-[#FACC15]/40 flex items-center justify-center gap-1.5">
               <span id="lblRemindGcalBtn">📆 Google Calendar (1-Tap)</span>
             </a>
             <button id="btnDownloadDailyIcs" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold cursor-pointer bg-white/10 hover:bg-white/15 text-slate-100 border border-white/15 flex items-center justify-center gap-1.5">
               <span id="lblRemindIcsBtn">📅 Apple / .ics Calendar</span>
             </button>
           </div>
-          <p id="remindIcsStatus" class="hidden text-[11px] font-semibold text-[#c4f82a] text-center leading-snug"></p>
+          <p id="remindIcsStatus" class="hidden text-[11px] font-semibold text-[#FACC15] text-center leading-snug"></p>
           <p id="lblRemindIcsNote" class="text-[10px] text-slate-400 text-center leading-snug">Triggers daily right after 00:00 UTC in your local time · Zero account needed</p>
           <div class="pt-2 border-t border-white/10 text-[10px] text-slate-300 text-center leading-snug">
             <span id="lblRemindHomeTip">📲 Or pin it: Safari Share → Add to Home Screen · Chrome Menu → Install app</span>
@@ -612,17 +831,17 @@
     <div class="max-w-md w-full glass-card rounded-3xl border border-white/15 p-5 shadow-2xl anim-up my-auto">
       <div class="flex items-center justify-between mb-3">
         <div>
-          <div class="font-display text-[10px] font-bold text-[#c4f82a] tracking-widest uppercase">NON-REPEATING QUEUE</div>
+          <div class="font-display text-[10px] font-bold text-[#FACC15] tracking-widest uppercase">NON-REPEATING QUEUE</div>
           <h2 id="poolModalTitle" class="text-base sm:text-lg font-extrabold text-white">Verified Clue Pool</h2>
         </div>
         <button id="btnClosePool" type="button" class="tactile-btn w-7 h-7 rounded-full bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-300 flex items-center justify-center">✕</button>
       </div>
       <p id="poolStatusText" class="text-xs text-slate-300 leading-relaxed mb-3.5"></p>
       <div class="flex flex-col gap-2">
-        <button id="btnPlayTodayDaily" type="button" class="tactile-btn w-full py-2.5 rounded-2xl text-xs font-extrabold bg-white/10 hover:bg-white/15 text-[#c4f82a] border border-[#c4f82a]/40">
+        <button id="btnPlayTodayDaily" type="button" class="tactile-btn w-full py-2.5 rounded-2xl text-xs font-extrabold bg-white/10 hover:bg-white/15 text-[#FACC15] border border-[#FACC15]/40">
           ☀️ Play Today's Official Daily Set
         </button>
-        <button id="btnJumpNextSet" type="button" class="tactile-btn w-full py-3 rounded-2xl text-xs font-extrabold bg-[#c4f82a] hover:bg-[#d2ff4d] text-slate-950">
+        <button id="btnJumpNextSet" type="button" class="tactile-btn w-full py-3 rounded-2xl text-xs font-extrabold bg-[#FACC15] hover:bg-[#d2ff4d] text-slate-950">
           Load 5 Fresh Unplayed Clues →
         </button>
         <button id="btnPoolSubmitFact" type="button" class="tactile-btn w-full py-2.5 rounded-2xl text-xs font-bold bg-violet-500/20 hover:bg-violet-500/30 text-violet-100 border border-violet-400/40">
@@ -640,7 +859,7 @@
     <div class="max-w-md w-full glass-card rounded-3xl border border-white/15 p-5 shadow-2xl anim-up my-auto">
       <div class="flex items-center justify-between mb-2.5">
         <div>
-          <div class="font-display text-[10px] font-bold text-[#c4f82a] tracking-widest uppercase">COMMUNITY CLUE LAB</div>
+          <div class="font-display text-[10px] font-bold text-[#FACC15] tracking-widest uppercase">COMMUNITY CLUE LAB</div>
           <h2 id="submitModalTitle" class="text-base sm:text-lg font-extrabold text-white">Submit a 'Wait, Where?!' Fact</h2>
         </div>
         <button id="btnCloseSubmitFact" type="button" class="tactile-btn w-7 h-7 rounded-full bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-300 flex items-center justify-center">✕</button>
@@ -652,7 +871,7 @@
       <div class="space-y-2.5">
         <div>
           <label id="lblFactPillar" for="factPillarSelect" class="block text-[11px] font-bold text-slate-300 mb-1">Category</label>
-          <select id="factPillarSelect" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-[#c4f82a]">
+          <select id="factPillarSelect" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-[#FACC15]">
             <option value="food_brand">🍔 Food, Brand or Tech Twist</option>
             <option value="law_culture">⚖️ Wild Local Law or Everyday Culture</option>
             <option value="movie_set">🎬 Iconic Movie / Series Location</option>
@@ -662,28 +881,28 @@
 
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label id="lblFactTrueCountry" for="factCountryInput" class="block text-[11px] font-bold text-[#c4f82a] mb-1">True Answer Country *</label>
-            <input id="factCountryInput" type="text" maxlength="60" placeholder="e.g. Sudan" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-[#c4f82a]" />
+            <label id="lblFactTrueCountry" for="factCountryInput" class="block text-[11px] font-bold text-[#FACC15] mb-1">True Answer Country *</label>
+            <input id="factCountryInput" type="text" maxlength="60" placeholder="e.g. Sudan" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-[#FACC15]" />
           </div>
           <div>
             <label id="lblFactTrapCountry" for="factTrapInput" class="block text-[11px] font-bold text-rose-300 mb-1">Common Wrong Guess</label>
-            <input id="factTrapInput" type="text" maxlength="60" placeholder="e.g. Egypt" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-[#c4f82a]" />
+            <input id="factTrapInput" type="text" maxlength="60" placeholder="e.g. Egypt" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-[#FACC15]" />
           </div>
         </div>
 
         <div>
           <label id="lblFactTwist" for="factTwistInput" class="block text-[11px] font-bold text-slate-300 mb-1">The Plot-Twist Fact &amp; Source Clue *</label>
-          <textarea id="factTwistInput" rows="3" maxlength="320" placeholder="What tricks everyone, and why is the true country the real answer?" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#c4f82a]"></textarea>
+          <textarea id="factTwistInput" rows="3" maxlength="320" placeholder="What tricks everyone, and why is the true country the real answer?" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FACC15]"></textarea>
         </div>
 
         <div>
           <label id="lblFactHandle" for="factHandleInput" class="block text-[11px] font-bold text-slate-400 mb-1">Your @Handle or Nickname (for credit)</label>
-          <input id="factHandleInput" type="text" maxlength="50" placeholder="e.g. @alex_maps (optional)" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#c4f82a]" />
+          <input id="factHandleInput" type="text" maxlength="50" placeholder="e.g. @alex_maps (optional)" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FACC15]" />
         </div>
 
         <div id="factFeedbackBanner" class="hidden rounded-xl px-3 py-2 text-xs font-bold"></div>
 
-        <button id="btnSubmitFactForm" type="button" class="tactile-btn w-full py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#c4f82a] hover:bg-[#d2ff4d] text-slate-950 shadow-[0_6px_20px_rgba(196,248,42,0.28)]">
+        <button id="btnSubmitFactForm" type="button" class="tactile-btn w-full py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#FACC15] hover:bg-[#d2ff4d] text-slate-950 shadow-[0_6px_20px_rgba(250,204,21,0.28)]">
           Send Plot-Twist Fact ✦
         </button>
       </div>
@@ -691,7 +910,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toastMsg" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#c4f82a] text-slate-950 text-xs font-extrabold shadow-2xl">
+  <div id="toastMsg" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#FACC15] text-slate-950 text-xs font-extrabold shadow-2xl">
     Copied!
   </div>
 
@@ -733,7 +952,7 @@
         roundOf: (i, n) => `ROUND ${i} / ${n}`,
         everydayChip: "✦ Everyday Culture",
         plotTwistChip: "⚠️ Plot-Twist Trap",
-        guideHtml: `Slide map under <strong class="text-[#c4f82a]">+ Crosshair</strong> (or tap), then press <strong class="text-[#c4f82a]">Lock In</strong>.`,
+        guideHtml: `Slide map under <strong class="text-[#FACC15]">+ Crosshair</strong> (or tap), then press <strong class="text-[#FACC15]">Lock In</strong>.`,
         countriesHint: "233 Countries · Tap to pick",
         dragToAim: "🎯 Drag map to aim",
         oceanAim: "🌊 Ocean — slide over land",
@@ -783,7 +1002,7 @@
         roundOf: (i, n) => `라운드 ${i} / ${n}`,
         everydayChip: "✦ 일상 문화 기원",
         plotTwistChip: "⚠️ 상식 반전 함정",
-        guideHtml: `지도를 밀어 <strong class="text-[#c4f82a]">+ 조준점</strong>에 나라를 맞춘 뒤 <strong class="text-[#c4f82a]">선택 완료</strong>를 누르세요.`,
+        guideHtml: `지도를 밀어 <strong class="text-[#FACC15]">+ 조준점</strong>에 나라를 맞춘 뒤 <strong class="text-[#FACC15]">선택 완료</strong>를 누르세요.`,
         countriesHint: "233개국 · 터치해서 선택",
         dragToAim: "🎯 지도를 밀어 조준",
         oceanAim: "🌊 바다 — 육지 위로 밀어주세요",
@@ -833,7 +1052,7 @@
         roundOf: (i, n) => `ROUND ${i} / ${n}`,
         everydayChip: "✦ 日常カルチャー",
         plotTwistChip: "⚠️ どんでん返し罠",
-        guideHtml: `地図を動かして <strong class="text-[#c4f82a]">+ 照準</strong> に国を合わせ、<strong class="text-[#c4f82a]">決定</strong> を押してください。`,
+        guideHtml: `地図を動かして <strong class="text-[#FACC15]">+ 照準</strong> に国を合わせ、<strong class="text-[#FACC15]">決定</strong> を押してください。`,
         countriesHint: "233カ国 · ドラッグで照準",
         dragToAim: "🎯 地図を動かして照準",
         oceanAim: "🌊 海 — 陸地へスライド",
@@ -883,7 +1102,7 @@
         roundOf: (i, n) => `第 ${i} / ${n} 题`,
         everydayChip: "✦ 日常文化起源",
         plotTwistChip: "⚠️ 反常识陷阱",
-        guideHtml: `拖动地图将国家对准 <strong class="text-[#c4f82a]">+ 准星</strong>，然后点击 <strong class="text-[#c4f82a]">确认</strong>。`,
+        guideHtml: `拖动地图将国家对准 <strong class="text-[#FACC15]">+ 准星</strong>，然后点击 <strong class="text-[#FACC15]">确认</strong>。`,
         countriesHint: "233个国家/地区 · 拖动瞄准",
         dragToAim: "🎯 拖动地图瞄准",
         oceanAim: "🌊 海洋 — 请滑向陆地",
@@ -933,7 +1152,7 @@
         roundOf: (i, n) => `RONDA ${i} / ${n}`,
         everydayChip: "✦ Cultura Cotidiana",
         plotTwistChip: "⚠️ Giro Trampa",
-        guideHtml: `Desliza el mapa bajo la <strong class="text-[#c4f82a]">+ Mira</strong> y pulsa <strong class="text-[#c4f82a]">Confirmar</strong>.`,
+        guideHtml: `Desliza el mapa bajo la <strong class="text-[#FACC15]">+ Mira</strong> y pulsa <strong class="text-[#FACC15]">Confirmar</strong>.`,
         countriesHint: "233 Países · Arrastra para apuntar",
         dragToAim: "🎯 Arrastra el mapa",
         oceanAim: "🌊 Océano — desliza a tierra",
@@ -985,10 +1204,10 @@
       navigator: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="160" height="160">
         <rect width="100" height="100" rx="26" fill="#182612"/>
         <circle cx="50" cy="52" r="28" fill="#fde047"/>
-        <rect x="20" y="38" width="60" height="16" rx="8" fill="#0f172a" stroke="#c4f82a" stroke-width="3"/>
-        <line x1="28" y1="46" x2="72" y2="46" stroke="#c4f82a" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <rect x="20" y="38" width="60" height="16" rx="8" fill="#0f172a" stroke="#FACC15" stroke-width="3"/>
+        <line x1="28" y1="46" x2="72" y2="46" stroke="#FACC15" stroke-width="2.5" stroke-dasharray="6 4"/>
         <path d="M40 65 Q50 73 60 65" stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <circle cx="80" cy="22" r="7" fill="#c4f82a"/>
+        <circle cx="80" cy="22" r="7" fill="#FACC15"/>
       </svg>`,
       mythbuster: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="160" height="160">
         <rect width="100" height="100" rx="26" fill="#231438"/>
@@ -996,8 +1215,8 @@
         <rect x="24" y="40" width="21" height="13" rx="4" fill="#0f172a"/><rect x="51" y="40" width="21" height="13" rx="4" fill="#0f172a"/>
         <line x1="45" y1="45" x2="51" y2="45" stroke="#0f172a" stroke-width="3.5"/>
         <path d="M40 64 Q49 70 58 63" stroke="#0f172a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-        <circle cx="73" cy="68" r="12" fill="none" stroke="#c4f82a" stroke-width="4"/>
-        <line x1="81" y1="77" x2="90" y2="86" stroke="#c4f82a" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="73" cy="68" r="12" fill="none" stroke="#FACC15" stroke-width="4"/>
+        <line x1="81" y1="77" x2="90" y2="86" stroke="#FACC15" stroke-width="5" stroke-linecap="round"/>
       </svg>`,
       scout: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="160" height="160">
         <rect width="100" height="100" rx="26" fill="#10263b"/>
@@ -1063,8 +1282,8 @@
     };
 
     const CLUE_SVGS = {
-      ballpoint: `<svg viewBox="0 0 120 120" class="w-full h-full"><defs><linearGradient id="bp1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0284c7"/></linearGradient></defs><rect width="120" height="120" rx="26" fill="#082f49" fill-opacity="0.35"/><g transform="rotate(-42 60 60)"><rect x="52" y="18" width="16" height="66" rx="6" fill="url(#bp1)" stroke="#e0f2fe" stroke-width="2.5"/><rect x="55" y="10" width="10" height="10" rx="3" fill="#c4f82a"/><polygon points="52,84 68,84 60,104" fill="#f8fafc"/><circle cx="60" cy="104" r="3" fill="#0284c7"/></g><path d="M36 96 Q60 112 88 92" fill="none" stroke="#c4f82a" stroke-width="4" stroke-linecap="round"/></svg>`,
-      snakesladders: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="26" fill="#4a044e" fill-opacity="0.35"/><g stroke="#f0abfc" stroke-width="4.5" stroke-linecap="round"><line x1="30" y1="98" x2="54" y2="24"/><line x1="48" y1="102" x2="72" y2="28"/><line x1="35" y1="84" x2="53" y2="88"/><line x1="40" y1="68" x2="58" y2="72"/><line x1="45" y1="52" x2="63" y2="56"/><line x1="50" y1="36" x2="68" y2="40"/></g><path d="M88 26 C102 36, 70 50, 92 66 C108 78, 66 86, 82 102" fill="none" stroke="#c4f82a" stroke-width="8" stroke-linecap="round"/><circle cx="88" cy="24" r="6" fill="#c4f82a"/></svg>`,
+      ballpoint: `<svg viewBox="0 0 120 120" class="w-full h-full"><defs><linearGradient id="bp1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0284c7"/></linearGradient></defs><rect width="120" height="120" rx="26" fill="#082f49" fill-opacity="0.35"/><g transform="rotate(-42 60 60)"><rect x="52" y="18" width="16" height="66" rx="6" fill="url(#bp1)" stroke="#e0f2fe" stroke-width="2.5"/><rect x="55" y="10" width="10" height="10" rx="3" fill="#FACC15"/><polygon points="52,84 68,84 60,104" fill="#f8fafc"/><circle cx="60" cy="104" r="3" fill="#0284c7"/></g><path d="M36 96 Q60 112 88 92" fill="none" stroke="#FACC15" stroke-width="4" stroke-linecap="round"/></svg>`,
+      snakesladders: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="26" fill="#4a044e" fill-opacity="0.35"/><g stroke="#f0abfc" stroke-width="4.5" stroke-linecap="round"><line x1="30" y1="98" x2="54" y2="24"/><line x1="48" y1="102" x2="72" y2="28"/><line x1="35" y1="84" x2="53" y2="88"/><line x1="40" y1="68" x2="58" y2="72"/><line x1="45" y1="52" x2="63" y2="56"/><line x1="50" y1="36" x2="68" y2="40"/></g><path d="M88 26 C102 36, 70 50, 92 66 C108 78, 66 86, 82 102" fill="none" stroke="#FACC15" stroke-width="8" stroke-linecap="round"/><circle cx="88" cy="24" r="6" fill="#FACC15"/></svg>`,
       rubik: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="26" fill="#1e1b4b" fill-opacity="0.45"/><g transform="translate(22 22)"><rect x="0" y="0" width="23" height="23" rx="4" fill="#ef4444"/><rect x="26" y="0" width="23" height="23" rx="4" fill="#facc15"/><rect x="52" y="0" width="23" height="23" rx="4" fill="#3b82f6"/><rect x="0" y="26" width="23" height="23" rx="4" fill="#f8fafc"/><rect x="26" y="26" width="23" height="23" rx="4" fill="#22c55e"/><rect x="52" y="26" width="23" height="23" rx="4" fill="#f97316"/><rect x="0" y="52" width="23" height="23" rx="4" fill="#f97316"/><rect x="26" y="52" width="23" height="23" rx="4" fill="#ef4444"/><rect x="52" y="52" width="23" height="23" rx="4" fill="#facc15"/></g></svg>`,
       salmonsushi: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="26" fill="#0f172a" fill-opacity="0.4"/><rect x="26" y="60" width="68" height="28" rx="14" fill="#f8fafc"/><path d="M18 62 C26 36, 94 36, 102 62 C90 70, 30 70, 18 62 Z" fill="#fb7185" stroke="#fff7ed" stroke-width="2"/><path d="M36 46 L48 64 M54 42 L66 64 M72 44 L84 62" stroke="#fed7aa" stroke-width="3.5" stroke-linecap="round"/><rect x="52" y="42" width="16" height="46" rx="3" fill="#0f172a" opacity="0.88"/></svg>`,
       orangecarrot: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect width="120" height="120" rx="26" fill="#431407" fill-opacity="0.35"/><path d="M74 36 C82 18, 98 20, 92 38 C108 34, 108 50, 88 50" fill="none" stroke="#4ade80" stroke-width="7" stroke-linecap="round"/><path d="M78 40 C92 52, 46 102, 24 100 C18 98, 62 32, 78 40 Z" fill="#f97316" stroke="#fed7aa" stroke-width="2.5"/><path d="M62 56 L70 62 M50 70 L58 76 M38 84 L44 88" stroke="#ffedd5" stroke-width="3" stroke-linecap="round"/></svg>`,
@@ -1117,7 +1336,7 @@
       wifi: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <path d="M14 40 Q50 10 86 40" stroke="#38bdf8" stroke-width="8" fill="none" stroke-linecap="round"/>
         <path d="M26 54 Q50 32 74 54" stroke="#34d399" stroke-width="8" fill="none" stroke-linecap="round"/>
-        <path d="M38 68 Q50 55 62 68" stroke="#c4f82a" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <path d="M38 68 Q50 55 62 68" stroke="#FACC15" stroke-width="8" fill="none" stroke-linecap="round"/>
         <circle cx="50" cy="81" r="7" fill="#fde047"/>
       </svg>`,
       sauna: `<svg viewBox="0 0 100 100" class="w-full h-full">
@@ -1195,13 +1414,13 @@
         <ellipse cx="67" cy="62" rx="21" ry="15" fill="#fb923c" stroke="#7c2d12" stroke-width="2.2"/>
         <ellipse cx="73" cy="60" rx="9" ry="11" fill="#ffffff"/>
         <circle cx="78" cy="58" r="2.4" fill="#1e293b"/><circle cx="73" cy="48" r="5" fill="#ea580c"/>
-        <path d="M50 38 C50 31 40 28 40 36 C40 42 50 47 50 47 C50 47 60 42 60 36 C60 28 50 31 50 38 Z" fill="#ff4d6d" stroke="#ffffff" stroke-width="1.8"/>
+        <path d="M50 38 C50 31 40 28 40 36 C40 42 50 47 50 47 C50 47 60 42 60 36 C60 28 50 31 50 38 Z" fill="#EF4444" stroke="#ffffff" stroke-width="1.8"/>
       </svg>`,
       gumban: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <rect x="20" y="36" width="58" height="28" rx="7" transform="rotate(-12 49 50)" fill="#f472b6" stroke="#831843" stroke-width="2.2"/>
         <rect x="18" y="34" width="32" height="30" rx="5" transform="rotate(-12 34 49)" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2"/>
-        <circle cx="50" cy="50" r="34" fill="none" stroke="#ff4d6d" stroke-width="8"/>
-        <line x1="26" y1="26" x2="74" y2="74" stroke="#ff4d6d" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="34" fill="none" stroke="#EF4444" stroke-width="8"/>
+        <line x1="26" y1="26" x2="74" y2="74" stroke="#EF4444" stroke-width="8" stroke-linecap="round"/>
       </svg>`,
       winterpram: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <path d="M22 54 L78 54 Q76 76 50 76 Q24 76 22 54 Z" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2.2"/>
@@ -1270,19 +1489,19 @@
       franceborder: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <rect x="14" y="22" width="32" height="56" rx="6" fill="#22c55e" stroke="#14532d" stroke-width="2"/>
         <rect x="54" y="22" width="32" height="56" rx="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
-        <line x1="50" y1="16" x2="50" y2="84" stroke="#c4f82a" stroke-width="4" stroke-dasharray="6 4"/>
+        <line x1="50" y1="16" x2="50" y2="84" stroke="#FACC15" stroke-width="4" stroke-dasharray="6 4"/>
         <circle cx="30" cy="50" r="8" fill="#facc15"/><rect x="64" y="42" width="12" height="16" fill="#ffffff"/>
-        <rect x="28" y="68" width="44" height="16" rx="8" fill="#0f172a" stroke="#c4f82a" stroke-width="2"/>
-        <text x="50" y="79" text-anchor="middle" font-size="9.5" font-weight="900" fill="#c4f82a">730 KM</text>
+        <rect x="28" y="68" width="44" height="16" rx="8" fill="#0f172a" stroke="#FACC15" stroke-width="2"/>
+        <text x="50" y="79" text-anchor="middle" font-size="9.5" font-weight="900" fill="#FACC15">730 KM</text>
       </svg>`,
       timezones: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <circle cx="50" cy="50" r="34" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
         <ellipse cx="50" cy="50" rx="16" ry="34" fill="none" stroke="#38bdf8" stroke-width="1.8"/>
         <line x1="16" y1="50" x2="84" y2="50" stroke="#38bdf8" stroke-width="1.8"/>
-        <circle cx="68" cy="30" r="15" fill="#c4f82a" stroke="#0f172a" stroke-width="2.5"/>
+        <circle cx="68" cy="30" r="15" fill="#FACC15" stroke="#0f172a" stroke-width="2.5"/>
         <line x1="68" y1="30" x2="68" y2="21" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/>
         <line x1="68" y1="30" x2="75" y2="33" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/>
-        <rect x="20" y="64" width="34" height="18" rx="6" fill="#ff4d6d"/>
+        <rect x="20" y="64" width="34" height="18" rx="6" fill="#EF4444"/>
         <text x="37" y="77" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">×12</text>
       </svg>`,
       lakes: `<svg viewBox="0 0 100 100" class="w-full h-full">
@@ -1320,7 +1539,7 @@
       bandoneon: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <rect x="14" y="28" width="18" height="46" rx="4" fill="#7c2d12" stroke="#fde68a" stroke-width="2"/>
         <rect x="68" y="28" width="18" height="46" rx="4" fill="#7c2d12" stroke="#fde68a" stroke-width="2"/>
-        <polygon points="32,31 40,27 48,31 56,27 64,31 68,29 68,73 64,71 56,75 48,71 40,75 32,71" fill="#1e293b" stroke="#c4f82a" stroke-width="1.8"/>
+        <polygon points="32,31 40,27 48,31 56,27 64,31 68,29 68,73 64,71 56,75 48,71 40,75 32,71" fill="#1e293b" stroke="#FACC15" stroke-width="1.8"/>
         <circle cx="23" cy="42" r="2.3" fill="#fef3c7"/><circle cx="23" cy="51" r="2.3" fill="#fef3c7"/><circle cx="23" cy="60" r="2.3" fill="#fef3c7"/>
         <circle cx="77" cy="42" r="2.3" fill="#fef3c7"/><circle cx="77" cy="51" r="2.3" fill="#fef3c7"/><circle cx="77" cy="60" r="2.3" fill="#fef3c7"/>
       </svg>`,
@@ -1364,12 +1583,12 @@
         <polygon points="12,24 43,24 36,46 42,64 34,82 12,82" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
         <polygon points="88,24 57,24 64,46 58,64 66,82 88,82" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
         <polygon points="43,24 57,24 64,46 58,64 66,82 34,82 42,64 36,46" fill="#38bdf8"/>
-        <path d="M20 53 L32 53 M25 48 L20 53 L25 58" stroke="#c4f82a" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <path d="M80 53 L68 53 M75 48 L80 53 L75 58" stroke="#c4f82a" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M20 53 L32 53 M25 48 L20 53 L25 58" stroke="#FACC15" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M80 53 L68 53 M75 48 L80 53 L75 58" stroke="#FACC15" stroke-width="3" fill="none" stroke-linecap="round"/>
       </svg>`,
       pnglangs: `<svg viewBox="0 0 100 100" class="w-full h-full">
-        <rect x="14" y="20" width="46" height="32" rx="10" fill="#c4f82a" stroke="#0f172a" stroke-width="2.5"/>
-        <polygon points="26,52 34,52 24,62" fill="#c4f82a"/>
+        <rect x="14" y="20" width="46" height="32" rx="10" fill="#FACC15" stroke="#0f172a" stroke-width="2.5"/>
+        <polygon points="26,52 34,52 24,62" fill="#FACC15"/>
         <rect x="40" y="44" width="46" height="32" rx="10" fill="#38bdf8" stroke="#0f172a" stroke-width="2.5"/>
         <polygon points="74,76 66,76 76,86" fill="#38bdf8"/>
         <text x="37" y="41" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">840+</text>
@@ -1401,8 +1620,8 @@
         <polygon points="14,76 38,30 56,54 70,24 88,76" fill="#6366f1" stroke="#e0e7ff" stroke-width="2.8" stroke-linejoin="round"/>
         <polygon points="38,30 31,44 45,44" fill="#ffffff"/>
         <polygon points="70,24 62,40 78,40" fill="#ffffff"/>
-        <line x1="10" y1="62" x2="90" y2="62" stroke="#c4f82a" stroke-width="3" stroke-dasharray="5,4"/>
-        <text x="50" y="88" text-anchor="middle" font-size="11" font-weight="900" fill="#c4f82a">1,400m+</text>
+        <line x1="10" y1="62" x2="90" y2="62" stroke="#FACC15" stroke-width="3" stroke-dasharray="5,4"/>
+        <text x="50" y="88" text-anchor="middle" font-size="11" font-weight="900" fill="#FACC15">1,400m+</text>
       </svg>`,
       chinchorro: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <ellipse cx="50" cy="48" rx="24" ry="30" fill="#d6d3d1" stroke="#44403c" stroke-width="3"/>
@@ -1413,11 +1632,11 @@
       </svg>`,
       robotword: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <line x1="50" y1="14" x2="50" y2="26" stroke="#94a3b8" stroke-width="3.5"/>
-        <circle cx="50" cy="13" r="4.5" fill="#c4f82a"/>
+        <circle cx="50" cy="13" r="4.5" fill="#FACC15"/>
         <rect x="24" y="26" width="52" height="46" rx="10" fill="#475569" stroke="#e2e8f0" stroke-width="3"/>
         <circle cx="38" cy="45" r="6" fill="#38bdf8"/>
         <circle cx="62" cy="45" r="6" fill="#38bdf8"/>
-        <rect x="34" y="58" width="32" height="6" rx="3" fill="#c4f82a"/>
+        <rect x="34" y="58" width="32" height="6" rx="3" fill="#FACC15"/>
       </svg>`,
       firstworldcup: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <circle cx="50" cy="34" r="16" fill="#facc15" stroke="#854d0e" stroke-width="3"/>
@@ -1435,9 +1654,9 @@
       onecountryaway: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <circle cx="20" cy="50" r="11" fill="#38bdf8" stroke="#ffffff" stroke-width="2.5"/>
         <circle cx="80" cy="50" r="11" fill="#f43f5e" stroke="#ffffff" stroke-width="2.5"/>
-        <path d="M31 46 Q50 22 69 46" stroke="#c4f82a" stroke-width="3.5" fill="none" stroke-dasharray="5,4"/>
-        <rect x="39" y="42" width="22" height="18" rx="6" fill="#c4f82a"/>
-        <text x="50" y="55" text-anchor="middle" font-size="13" font-weight="900" fill="#090b10">1</text>
+        <path d="M31 46 Q50 22 69 46" stroke="#FACC15" stroke-width="3.5" fill="none" stroke-dasharray="5,4"/>
+        <rect x="39" y="42" width="22" height="18" rx="6" fill="#FACC15"/>
+        <text x="50" y="55" text-anchor="middle" font-size="13" font-weight="900" fill="#1E1B4B">1</text>
       </svg>`,
       wildapple: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <path d="M50 28 C46 18 52 14 56 14" stroke="#78350f" stroke-width="4" fill="none" stroke-linecap="round"/>
@@ -1452,13 +1671,13 @@
         <rect x="46" y="32" width="11" height="40" rx="2" fill="#ffffff"/>
         <rect x="59" y="32" width="11" height="40" rx="2" fill="#ffffff"/>
         <rect x="72" y="32" width="8" height="40" rx="2" fill="#ffffff"/>
-        <rect x="28" y="32" width="7" height="24" rx="1.5" fill="#090b10"/>
-        <rect x="41" y="32" width="7" height="24" rx="1.5" fill="#090b10"/>
-        <rect x="67" y="32" width="7" height="24" rx="1.5" fill="#090b10"/>
+        <rect x="28" y="32" width="7" height="24" rx="1.5" fill="#1E1B4B"/>
+        <rect x="41" y="32" width="7" height="24" rx="1.5" fill="#1E1B4B"/>
+        <rect x="67" y="32" width="7" height="24" rx="1.5" fill="#1E1B4B"/>
       </svg>`,
       iqbase60: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <circle cx="50" cy="50" r="34" fill="#78350f" stroke="#fde68a" stroke-width="3.5"/>
-        <line x1="50" y1="50" x2="50" y2="26" stroke="#c4f82a" stroke-width="4" stroke-linecap="round"/>
+        <line x1="50" y1="50" x2="50" y2="26" stroke="#FACC15" stroke-width="4" stroke-linecap="round"/>
         <line x1="50" y1="50" x2="68" y2="50" stroke="#fde68a" stroke-width="3.5" stroke-linecap="round"/>
         <text x="50" y="74" text-anchor="middle" font-size="13" font-weight="900" fill="#fde68a">60·360°</text>
       </svg>`,
@@ -1478,7 +1697,7 @@
       idrunman: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <ellipse cx="34" cy="52" rx="16" ry="20" fill="#92400e" stroke="#fde68a" stroke-width="2.5"/>
         <path d="M26 42 Q34 52 42 62" stroke="#ef4444" stroke-width="3" fill="none"/>
-        <text x="51" y="56" text-anchor="middle" font-size="16" font-weight="900" fill="#c4f82a">⇄</text>
+        <text x="51" y="56" text-anchor="middle" font-size="16" font-weight="900" fill="#FACC15">⇄</text>
         <rect x="62" y="28" width="10" height="46" fill="#38bdf8" stroke="#e2e8f0" stroke-width="2"/>
         <rect x="74" y="38" width="10" height="36" fill="#64748b" stroke="#e2e8f0" stroke-width="2"/>
       </svg>`,
@@ -1493,13 +1712,13 @@
         <rect x="20" y="42" width="60" height="38" rx="8" fill="#1e293b" stroke="#94a3b8" stroke-width="2.8"/>
         <rect x="28" y="18" width="44" height="28" rx="3" fill="#fefce8" stroke="#cbd5e1" stroke-width="2"/>
         <text x="50" y="37" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a">007</text>
-        <circle cx="34" cy="58" r="4" fill="#c4f82a"/>
-        <circle cx="50" cy="58" r="4" fill="#c4f82a"/>
-        <circle cx="66" cy="58" r="4" fill="#c4f82a"/>
+        <circle cx="34" cy="58" r="4" fill="#FACC15"/>
+        <circle cx="50" cy="58" r="4" fill="#FACC15"/>
+        <circle cx="66" cy="58" r="4" fill="#FACC15"/>
       </svg>`,
       zaheart: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <path d="M50 80 C20 60 16 36 32 26 C42 20 50 30 50 34 C50 30 58 20 68 26 C84 36 80 60 50 80 Z" fill="#ef4444" stroke="#fecaca" stroke-width="2.8"/>
-        <polyline points="18,52 36,52 43,38 51,66 58,46 65,52 82,52" fill="none" stroke="#c4f82a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="18,52 36,52 43,38 51,66 58,46 65,52 82,52" fill="none" stroke="#FACC15" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`,
       crnoarmy: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <path d="M50 16 L80 28 L80 52 C80 70 66 82 50 88 C34 82 20 70 20 52 L20 28 Z" fill="#16a34a" stroke="#dcfce7" stroke-width="3"/>
@@ -1509,7 +1728,7 @@
       bouyuni: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <rect x="14" y="18" width="72" height="34" rx="6" fill="#38bdf8"/>
         <rect x="14" y="52" width="72" height="30" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
-        <line x1="50" y1="20" x2="50" y2="66" stroke="#c4f82a" stroke-width="3" stroke-dasharray="4,3"/>
+        <line x1="50" y1="20" x2="50" y2="66" stroke="#FACC15" stroke-width="3" stroke-dasharray="4,3"/>
         <rect x="40" y="20" width="20" height="8" rx="2" fill="#0f172a"/>
       </svg>`,
       grantiky: `<svg viewBox="0 0 100 100" class="w-full h-full">
@@ -1522,7 +1741,7 @@
       lkfirstpm: `<svg viewBox="0 0 100 100" class="w-full h-full">
         <rect x="26" y="44" width="48" height="38" rx="5" fill="#1e293b" stroke="#facc15" stroke-width="2.8"/>
         <circle cx="50" cy="28" r="11" fill="#fde68a"/>
-        <line x1="50" y1="44" x2="50" y2="64" stroke="#c4f82a" stroke-width="3"/>
+        <line x1="50" y1="44" x2="50" y2="64" stroke="#FACC15" stroke-width="3"/>
         <text x="50" y="76" text-anchor="middle" font-size="12" font-weight="900" fill="#facc15">1960</text>
       </svg>`,
       eeskype: `<svg viewBox="0 0 100 100" class="w-full h-full">
@@ -1533,8 +1752,8 @@
         <polygon points="56,46 68,40 68,60 56,54" fill="#ffffff"/>
       </svg>`,
       ronadia10: `<svg viewBox="0 0 100 100" class="w-full h-full">
-        <rect x="14" y="26" width="72" height="48" rx="8" fill="#090b10" stroke="#facc15" stroke-width="3.5"/>
-        <text x="50" y="58" text-anchor="middle" font-size="25" font-weight="900" fill="#c4f82a">1.00</text>
+        <rect x="14" y="26" width="72" height="48" rx="8" fill="#1E1B4B" stroke="#facc15" stroke-width="3.5"/>
+        <text x="50" y="58" text-anchor="middle" font-size="25" font-weight="900" fill="#FACC15">1.00</text>
         <text x="50" y="21" text-anchor="middle" font-size="10" font-weight="900" fill="#fde68a">PERFECT 10</text>
       </svg>`,
       btnolight: `<svg viewBox="0 0 100 100" class="w-full h-full">
@@ -1542,12 +1761,12 @@
         <circle cx="50" cy="31" r="7" fill="#ef4444" opacity="0.45"/>
         <circle cx="50" cy="50" r="7" fill="#facc15" opacity="0.45"/>
         <circle cx="50" cy="69" r="7" fill="#22c55e" opacity="0.45"/>
-        <line x1="22" y1="22" x2="78" y2="78" stroke="#c4f82a" stroke-width="5" stroke-linecap="round"/>
+        <line x1="22" y1="22" x2="78" y2="78" stroke="#FACC15" stroke-width="5" stroke-linecap="round"/>
       </svg>`,
       plpolon: `<svg viewBox="0 0 100 100" class="w-full h-full">
-        <rect x="20" y="18" width="60" height="64" rx="10" fill="#0f172a" stroke="#c4f82a" stroke-width="3.2"/>
+        <rect x="20" y="18" width="60" height="64" rx="10" fill="#0f172a" stroke="#FACC15" stroke-width="3.2"/>
         <text x="32" y="34" font-size="12" font-weight="900" fill="#94a3b8">84</text>
-        <text x="50" y="58" text-anchor="middle" font-size="26" font-weight="900" fill="#c4f82a">Po</text>
+        <text x="50" y="58" text-anchor="middle" font-size="26" font-weight="900" fill="#FACC15">Po</text>
         <text x="50" y="74" text-anchor="middle" font-size="10" font-weight="800" fill="#e2e8f0">1898</text>
       </svg>`,
       coeldorado: `<svg viewBox="0 0 100 100" class="w-full h-full">
@@ -6316,7 +6535,7 @@
       if (el) { el.classList.add("hidden"); el.textContent = ""; }
       if (!isCorrect || !hasSupabase()) return;
       supaFetch("/rest/v1/clue_country_votes?clue_id=eq." + encodeURIComponent(clueId) + "&select=vote_count,correct_count")
-        .then(r => r && r.ok ? r.json() : [])
+        .then(r => (Array.isArray(r) ? r : []))
         .then(rows => {
           if (!Array.isArray(rows) || !rows.length) return;
           let tot = 0, cor = 0;
@@ -6326,7 +6545,7 @@
           const missPct = Math.max(1, 100 - accPct);
           if (accPct > 50) return;
           const l = (state && state.lang) || "en";
-          let icon = "⚡", tier = "TRICKY", cls = "bg-[#c4f82a]/15 text-[#c4f82a] border-[#c4f82a]/40";
+          let icon = "⚡", tier = "TRICKY", cls = "bg-[#FACC15]/15 text-[#FACC15] border-[#FACC15]/40";
           if (accPct <= 15) {
             icon = "🦄"; tier = "MYTHICAL"; cls = "bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/50";
           } else if (accPct <= 30) {
@@ -6719,13 +6938,13 @@
       if (prevCid && state.countryById[prevCid]) {
         const pc = state.countryById[prevCid];
         if (pc.el) pc.el.classed("country-targeted", false);
-        if (pc.dotEl) pc.dotEl.attr("fill", "rgba(196, 248, 42, 0.85)").attr("stroke", "#090b10");
+        if (pc.dotEl) pc.dotEl.attr("fill", "#F5EFE0").attr("stroke", "#1E1B4B");
       }
       state.selectedCid = nextCid;
       if (nextCid && state.countryById[nextCid]) {
         const nc = state.countryById[nextCid];
         if (nc.el) nc.el.classed("country-targeted", true);
-        if (nc.dotEl) nc.dotEl.attr("fill", "#c4f82a").attr("stroke", "#ffffff");
+        if (nc.dotEl) nc.dotEl.attr("fill", "#F97316").attr("stroke", "#FFFFFF");
       }
 
       const reticlePill = document.getElementById("reticleCountryPill");
@@ -6735,7 +6954,7 @@
       if (country) {
         const disp = cName(country);
         reticlePill.textContent = "🎯 " + disp;
-        reticlePill.className = "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-12 px-3 py-0.5 rounded-full bg-[#c4f82a] text-slate-950 text-xs font-extrabold shadow-xl whitespace-nowrap";
+        reticlePill.className = "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-12 px-3 py-0.5 rounded-full bg-[#FACC15] text-slate-950 text-xs font-extrabold shadow-xl whitespace-nowrap";
         document.getElementById("selectedCountryLabel").textContent = disp;
         hoverPill.textContent = "📍 " + disp;
         dock.classList.remove("hidden");
@@ -6771,20 +6990,27 @@
 
       zoomLayer = svg.append("g").attr("id", "zoomLayer");
 
+      // v18 Atlas ocean gradient (bright teal-blue stage sea)
+      const v18Defs = svg.append("defs");
+      const v18OceanGrad = v18Defs.append("linearGradient").attr("id", "v18OceanGrad").attr("x1", "0").attr("y1", "0").attr("x2", "0").attr("y2", "1");
+      v18OceanGrad.append("stop").attr("offset", "0%").attr("stop-color", "#38A3C7");
+      v18OceanGrad.append("stop").attr("offset", "55%").attr("stop-color", "#2E8DB4");
+      v18OceanGrad.append("stop").attr("offset", "100%").attr("stop-color", "#2B7A9E");
+
       zoomLayer.append("path")
         .attr("d", pathGen({ type: "Sphere" }))
-        .attr("fill", "#080c17")
-        .attr("stroke", "rgba(196, 248, 42, 0.20)")
-        .attr("stroke-width", 1.0);
+        .attr("fill", "url(#v18OceanGrad)")
+        .attr("stroke", "rgba(245, 239, 224, 0.55)")
+        .attr("stroke-width", 1.2);
 
       const grat = d3.geoGraticule().step([20, 20]);
       zoomLayer.append("path")
         .attr("d", pathGen(grat()))
         .attr("fill", "none")
-        .attr("stroke", "rgba(148, 163, 184, 0.07)")
-        .attr("stroke-width", 0.5);
+        .attr("stroke", "rgba(245, 239, 224, 0.16)")
+        .attr("stroke-width", 0.55);
 
-      const shades = ["#151e32", "#19243c", "#131b2e", "#1c2842", "#172137"];
+      const shades = ["#F5EFE0", "#EFE7D2", "#F8F3E7", "#EAE0C7", "#F2EAD7"];
       const landGroup = zoomLayer.append("g").attr("id", "landGroup");
 
       countries.forEach((c, idx) => {
@@ -6793,8 +7019,8 @@
         const pathEl = landGroup.append("path")
           .attr("d", c.dStr)
           .attr("fill", shades[idx % shades.length])
-          .attr("stroke", "rgba(226, 232, 240, 0.22)")
-          .attr("stroke-width", 0.55)
+          .attr("stroke", "#64748B")
+          .attr("stroke-width", 0.6)
           .attr("stroke-linejoin", "round")
           .attr("vector-effect", "non-scaling-stroke")
           .attr("class", "country-path")
@@ -6861,10 +7087,10 @@
           .attr("class", "micro-dot")
           .attr("cx", c.projCenter[0])
           .attr("cy", c.projCenter[1])
-          .attr("r", 3.4)
-          .attr("fill", "rgba(196, 248, 42, 0.85)")
-          .attr("stroke", "#090b10")
-          .attr("stroke-width", 0.9)
+          .attr("r", 3.9)
+          .attr("fill", "#F5EFE0")
+          .attr("stroke", "#1E1B4B")
+          .attr("stroke-width", 1.35)
           .style("pointer-events", "none");
         c.dotEl = dot;
 
@@ -6872,12 +7098,12 @@
           const lbl = microLabelGroup.append("text")
             .attr("x", c.projCenter[0] + 4.2)
             .attr("y", c.projCenter[1] + 1.5)
-            .attr("fill", "#e9ff9c")
-            .attr("stroke", "#05070d")
-            .attr("stroke-width", 2.2)
+            .attr("fill", "#FFF8DB")
+            .attr("stroke", "#1E1B4B")
+            .attr("stroke-width", 2.6)
             .attr("paint-order", "stroke")
-            .attr("font-size", "4.8px")
-            .attr("font-weight", "800")
+            .attr("font-size", "5.2px")
+            .attr("font-weight", "900")
             .style("cursor", "pointer")
             .style("opacity", currentZoomK >= 2.0 ? 1 : 0)
             .text(cName(c))
@@ -6898,8 +7124,8 @@
           const cssPerSvg = getMapCssPerSvg();
           const uiComp = 1 / Math.max(0.40, Math.min(1.0, cssPerSvg));
           const scalePow = Math.pow(Math.max(1, currentZoomK), 0.78);
-          const dotR = (3.4 * uiComp) / scalePow;
-          const dotSW = (0.9 * uiComp) / scalePow;
+          const dotR = (3.9 * uiComp) / scalePow;
+          const dotSW = (1.35 * uiComp) / scalePow;
           const hitR = (14.0 * uiComp) / Math.max(1, currentZoomK);
           zoomLayer.select("#microGroup").selectAll("circle.micro-dot").attr("r", dotR).attr("stroke-width", dotSW);
           zoomLayer.select("#microGroup").selectAll("circle.micro-hit").attr("r", hitR);
@@ -6928,7 +7154,7 @@
         const el = document.getElementById(id);
         if (!el) return;
         el.className = id === activeRegionBtnId
-          ? "tactile-btn px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#c4f82a] text-slate-950 shrink-0"
+          ? "tactile-btn px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#FACC15] text-slate-950 shrink-0"
           : "tactile-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-200 hover:bg-white/10 shrink-0";
       });
     }
@@ -6951,6 +7177,7 @@
       if (!fxGroup) return;
       fxGroup.selectAll("*").remove();
       if (!state.revealPins) return;
+      try { document.getElementById("mapSvg").classList.add("v18-map-locked"); } catch (e) {}
 
       const { chosen, target, trap, ghost, distKm, clue } = state.revealPins;
       const ct = clueText(clue);
@@ -6959,13 +7186,13 @@
       const invK = uiComp / Math.pow(Math.max(1, currentZoomK), 0.82);
 
       if (trap && trap.cid !== target.cid && trap.cid !== chosen.cid && trap.dStr) {
-        fxGroup.append("path").attr("d", trap.dStr).attr("fill", "rgba(251, 146, 60, 0.34)").attr("stroke", "#fb923c").attr("stroke-width", 1.4 * invK);
+        fxGroup.append("path").attr("d", trap.dStr).attr("fill", "rgba(249, 115, 22, 0.36)").attr("stroke", "#F97316").attr("stroke-width", 1.4 * invK);
       }
       if (chosen.cid !== target.cid && chosen.dStr) {
-        fxGroup.append("path").attr("d", chosen.dStr).attr("fill", "rgba(255, 77, 109, 0.44)").attr("stroke", "#fda4af").attr("stroke-width", 1.5 * invK);
+        fxGroup.append("path").attr("class", "v18-wrong-pulse").attr("d", chosen.dStr).attr("fill", "rgba(239, 68, 68, 0.52)").attr("stroke", "#FCA5A5").attr("stroke-width", 1.6 * invK);
       }
       if (target.dStr) {
-        fxGroup.append("path").attr("d", target.dStr).attr("fill", "rgba(196, 248, 42, 0.46)").attr("stroke", "#e9ff9c").attr("stroke-width", 1.7 * invK);
+        fxGroup.append("path").attr("class", "v18-correct-pulse").attr("d", target.dStr).attr("fill", "rgba(34, 197, 94, 0.58)").attr("stroke", "#16A34A").attr("stroke-width", 1.9 * invK);
       }
 
       const [x1, y1] = chosen.projCenter;
@@ -6977,7 +7204,7 @@
         const my = (ty + y2) / 2 - Math.min(55, Math.max(18, Math.hypot(x2 - tx, y2 - ty) * 0.18));
         fxGroup.append("path")
           .attr("d", `M ${tx.toFixed(1)} ${ty.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`)
-          .attr("fill", "none").attr("stroke", "#fb923c").attr("stroke-width", 1.5 * invK)
+          .attr("fill", "none").attr("stroke", "#F97316").attr("stroke-width", 1.5 * invK)
           .attr("stroke-dasharray", `${4 * invK},${3.5 * invK}`);
       }
 
@@ -6988,12 +7215,12 @@
         const my = (y1 + y2) / 2 - lift;
         fxGroup.append("path")
           .attr("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`)
-          .attr("fill", "none").attr("stroke", "#c4f82a").attr("stroke-width", 2.0 * invK)
+          .attr("fill", "none").attr("stroke", "#F97316").attr("stroke-width", 2.2 * invK)
           .attr("class", "miss-arc-line");
 
         const apexX = 0.25 * x1 + 0.5 * mx + 0.25 * x2;
         const apexY = 0.25 * y1 + 0.5 * my + 0.25 * y2;
-        drawMapPill(apexX, apexY, distKm.toLocaleString("en-US") + " km", "#090d16", "#c4f82a", "#e9ff9c", invK);
+        drawMapPill(apexX, apexY, distKm.toLocaleString("en-US") + " km", "rgba(30,27,75,0.96)", "#FACC15", "#FEF9C3", invK);
       }
 
       const placedPills = [];
@@ -7001,7 +7228,7 @@
         const r = 7.2 * invK;
         fxGroup.append("circle").attr("cx", px).attr("cy", py).attr("r", r).attr("fill", dotFill).attr("stroke", dotStroke).attr("stroke-width", 1.5 * invK);
         fxGroup.append("text").attr("x", px).attr("y", py + 3.0 * invK).attr("text-anchor", "middle")
-          .attr("fill", dotFill === "#c4f82a" ? "#090b10" : "#ffffff").attr("font-size", (8.8 * invK) + "px").attr("font-weight", "900").text(icon);
+          .attr("fill", dotFill === "#22C55E" ? "#052E16" : "#ffffff").attr("font-size", (8.8 * invK) + "px").attr("font-weight", "900").text(icon);
 
         let ly = preferAbove ? (py - 17 * invK) : (py + 18 * invK);
         const minSep = 19 * invK;
@@ -7026,16 +7253,16 @@
       }
 
       const originLbl = chosen.cid === target.cid ? T().bullseyePin(cName(target)) : T().originPin(cName(target));
-      drawPinWithPill(x2, y2, "★", "#c4f82a", "#ffffff", originLbl, "rgba(12,18,10,0.95)", "#c4f82a", "#e9ff9c", true);
+      drawPinWithPill(x2, y2, "★", "#22C55E", "#FFFFFF", originLbl, "rgba(6,78,59,0.96)", "#22C55E", "#D1FAE5", true);
 
       if (chosen.cid !== target.cid) {
         const fellForTrap = trap && chosen.cid === trap.cid;
         const yourLbl = fellForTrap ? T().youTrapPin(trapLabel) : T().youPin(cName(chosen));
-        drawPinWithPill(x1, y1, "✕", "#ff4d6d", "#ffe4e6", yourLbl, "rgba(88,12,32,0.94)", "#fda4af", "#ffe4e6", false);
+        drawPinWithPill(x1, y1, "✕", "#EF4444", "#FEE2E2", yourLbl, "rgba(127,29,29,0.95)", "#FCA5A5", "#FEE2E2", false);
       }
 
       if (trap && trap.cid !== target.cid && trap.cid !== chosen.cid) {
-        drawPinWithPill(trap.projCenter[0], trap.projCenter[1], "!", "#ea580c", "#ffedd5", T().trapPin(trapLabel), "rgba(92,32,12,0.95)", "#fdba74", "#ffedd5", true);
+        drawPinWithPill(trap.projCenter[0], trap.projCenter[1], "!", "#F97316", "#FFEDD5", T().trapPin(trapLabel), "rgba(124,45,18,0.95)", "#FDBA74", "#FFEDD5", true);
       }
 
       if (ghost && ghost.country) {
@@ -7120,16 +7347,16 @@
       const trapPill = document.getElementById("revealTrapPill");
 
       if (outcome === "bullseye") {
-        card.className = "rounded-2xl p-3.5 border border-[#c4f82a]/60 bg-[#c4f82a]/12 anim-up";
-        badge.className = "font-display text-xs font-bold text-[#c4f82a] mb-1";
+        card.className = "rounded-2xl p-3.5 anim-up v18-reveal-correct";
+        badge.className = "font-display text-xs font-extrabold mb-1 v18-badge-correct";
         badge.textContent = T().bullseyeBadge;
       } else if (outcome === "close") {
-        card.className = "rounded-2xl p-3.5 border border-sky-400/55 bg-sky-500/12 anim-up";
-        badge.className = "font-display text-xs font-bold text-sky-300 mb-1";
+        card.className = "rounded-2xl p-3.5 anim-up v18-reveal-close";
+        badge.className = "font-display text-xs font-extrabold mb-1 v18-badge-close";
         badge.textContent = T().closeBadge(distKm.toLocaleString("en-US"), cName(target));
       } else {
-        card.className = "rounded-2xl p-3.5 border border-[#ff4d6d]/45 bg-[#ff4d6d]/10 anim-up";
-        badge.className = "font-display text-xs font-bold text-rose-300 mb-1";
+        card.className = "rounded-2xl p-3.5 anim-up v18-reveal-miss";
+        badge.className = "font-display text-xs font-extrabold mb-1 v18-badge-miss";
         badge.textContent = T().missBadge(cName(chosen), distKm.toLocaleString("en-US"));
       }
 
@@ -7241,7 +7468,7 @@
         const opt = document.getElementById("langOpt_" + code);
         if (opt) {
           opt.className = code === state.lang
-            ? "tactile-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-[#c4f82a] text-slate-950 shadow-[0_0_12px_rgba(196,248,42,0.35)] shrink-0"
+            ? "tactile-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-[#FACC15] text-slate-950 shadow-[0_0_12px_rgba(250,204,21,0.35)] shrink-0"
             : "tactile-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/15 text-slate-200 border border-white/10 shrink-0";
         }
       });
@@ -7336,10 +7563,10 @@
       const chip = document.getElementById("roundModeChip");
       if (state.roundIdx === state.activeDeck.length - 1 || clue.isPlotTwist) {
         chip.textContent = t.plotTwistChip;
-        chip.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#ff4d6d]/20 text-rose-200 border border-[#ff4d6d]/45";
+        chip.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#EF4444]/20 text-rose-200 border border-[#EF4444]/45";
       } else {
         chip.textContent = t.everydayChip;
-        chip.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#c4f82a]/15 text-[#c4f82a] border border-[#c4f82a]/35";
+        chip.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FACC15]/15 text-[#FACC15] border border-[#FACC15]/35";
       }
 
       document.getElementById("clueCardBg").style.background = clue.bg;
@@ -7354,28 +7581,36 @@
       const wrap = document.getElementById(containerId);
       if (!wrap) return;
       wrap.innerHTML = "";
+      wrap.classList.add("v18-pips");
       state.roundOutcomes.forEach((res, idx) => {
         const d = document.createElement("div");
         const isCur = idx === state.roundIdx && !state.roundLocked;
-        let cls = "font-display w-6 h-6 sm:w-7 sm:h-7 rounded-xl text-[11px] font-bold flex items-center justify-center border transition ";
-        let txt = String(idx + 1);
+        let cls = "v18-pip ";
+        let txt = "★";
         if (res === "bullseye") {
-          cls += "bg-[#c4f82a] text-slate-950 border-[#c4f82a] shadow";
+          cls += "v18-pip-bullseye";
           txt = "🎯";
         } else if (res === "close") {
-          cls += "bg-sky-500/25 text-sky-200 border-sky-400/50";
+          cls += "v18-pip-close";
           txt = "📍";
         } else if (res === "missed") {
-          cls += "bg-[#ff4d6d]/20 text-rose-200 border-[#ff4d6d]/45";
+          cls += "v18-pip-miss";
           txt = "✕";
         } else if (isCur) {
-          cls += "bg-white/15 text-[#c4f82a] border-[#c4f82a]";
+          cls += "v18-pip-cur";
+          txt = String(idx + 1);
         } else {
-          cls += "bg-white/5 text-slate-500 border-white/10";
+          cls += "v18-pip-upcoming";
+          txt = "★";
         }
         d.className = cls;
         d.textContent = txt;
         wrap.appendChild(d);
+        if (idx < state.roundOutcomes.length - 1) {
+          const link = document.createElement("span");
+          link.className = "v18-pip-link" + (res !== "pending" ? " v18-pip-link-done" : "");
+          wrap.appendChild(link);
+        }
       });
     }
 
@@ -7403,11 +7638,12 @@
       if (state.selectedCid && state.countryById[state.selectedCid]) {
         const pc = state.countryById[state.selectedCid];
         if (pc.el) pc.el.classed("country-targeted", false);
-        if (pc.dotEl) pc.dotEl.attr("fill", "rgba(196, 248, 42, 0.85)").attr("stroke", "#090b10");
+        if (pc.dotEl) pc.dotEl.attr("fill", "#F5EFE0").attr("stroke", "#1E1B4B");
       }
       state.selectedCid = null;
       state.roundLocked = false;
       state.revealPins = null;
+      try { document.getElementById("mapSvg").classList.remove("v18-map-locked"); } catch (e) {}
       if (fxGroup) fxGroup.selectAll("*").remove();
 
       document.getElementById("revealCard").classList.add("hidden");
@@ -7416,7 +7652,7 @@
       document.getElementById("mapCrosshair").classList.remove("hidden");
       const rp = document.getElementById("reticleCountryPill");
       rp.textContent = T().dragToAim;
-      rp.className = "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-12 px-3 py-0.5 rounded-full bg-slate-950/92 border border-[#c4f82a]/60 text-[11px] font-extrabold text-[#c4f82a] shadow-lg whitespace-nowrap";
+      rp.className = "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-12 px-3 py-0.5 rounded-full bg-slate-950/92 border border-[#FACC15]/60 text-[11px] font-extrabold text-[#FACC15] shadow-lg whitespace-nowrap";
       document.getElementById("mapHoverPill").textContent = T().countriesHint;
 
       jumpToRegionPreset(0, 20, 1.0, "btnRegionWorld");
@@ -7575,7 +7811,7 @@
         left.className = "font-bold text-slate-100 truncate pr-2";
         left.textContent = ct.ct + " → " + (targC ? cName(targC) : "");
         const right = document.createElement("span");
-        right.className = km === 0 ? "font-display font-bold text-[#c4f82a] shrink-0" : "font-display font-semibold text-slate-400 shrink-0";
+        right.className = km === 0 ? "font-display font-bold text-[#FACC15] shrink-0" : "font-display font-semibold text-slate-400 shrink-0";
         right.textContent = km === 0 ? "🎯 0 km" : ((pickC ? cName(pickC) : "?") + " · " + km.toLocaleString("en-US") + " km");
         row.appendChild(left);
         row.appendChild(right);
@@ -7590,7 +7826,7 @@
         const vEl = document.getElementById("duelVerdict");
         if (myKm < frKm) {
           vEl.textContent = t.youWin(fName);
-          vEl.className = "text-[#c4f82a]";
+          vEl.className = "text-[#FACC15]";
         } else if (myKm > frKm) {
           vEl.textContent = t.friendWins(fName);
           vEl.className = "text-rose-300";
@@ -7611,9 +7847,9 @@
           const win = myD < frD;
           const tie = myD === frD;
           sp.className = "font-display px-2 py-0.5 rounded-lg text-[10px] font-bold " +
-            (win ? "bg-[#c4f82a]/20 text-[#c4f82a] border border-[#c4f82a]/40" :
+            (win ? "bg-[#FACC15]/20 text-[#FACC15] border border-[#FACC15]/40" :
              tie ? "bg-white/10 text-slate-200 border border-white/20" :
-                   "bg-[#ff4d6d]/20 text-rose-200 border border-[#ff4d6d]/40");
+                   "bg-[#EF4444]/20 text-rose-200 border border-[#EF4444]/40");
           sp.textContent = "R" + (idx + 1) + " " + (win ? "WIN" : (tie ? "TIE" : "LOSE"));
           chips.appendChild(sp);
         });
@@ -7649,7 +7885,7 @@
         rows.forEach((r, i) => {
           const item = document.createElement("div");
           item.className = r.me
-            ? "font-display flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#c4f82a]/20 border border-[#c4f82a]/50 font-bold text-[#c4f82a]"
+            ? "font-display flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#FACC15]/20 border border-[#FACC15]/50 font-bold text-[#FACC15]"
             : "font-display flex items-center justify-between px-3 py-1.5 rounded-xl bg-black/35 text-slate-300";
           const l = document.createElement("span");
           l.textContent = "#" + (i + 1) + "  " + r.name;
@@ -7803,21 +8039,21 @@
         const ctx = cvs.getContext("2d");
 
         const bg = ctx.createLinearGradient(0, 0, W, H);
-        bg.addColorStop(0, "#192346");
-        bg.addColorStop(0.55, "#0d1224");
-        bg.addColorStop(1, "#070911");
+        bg.addColorStop(0, "#312E81");
+        bg.addColorStop(0.55, "#1E1B4B");
+        bg.addColorStop(1, "#17153A");
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);
 
-        // Outer neon frame
-        ctx.strokeStyle = "rgba(196, 248, 42, 0.55)";
+        // Outer gold frame
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.7)";
         ctx.lineWidth = 4;
         ctx.strokeRect(52, 52, W - 104, H - 104);
 
         // Brand pill
-        ctx.fillStyle = "#c4f82a";
+        ctx.fillStyle = "#FACC15";
         ctx.fillRect(96, 110, 330, 54);
-        ctx.fillStyle = "#090b10";
+        ctx.fillStyle = "#1E1B4B";
         ctx.font = "900 28px 'Space Grotesk', sans-serif";
         ctx.fillText("✦ NoWayWhere?  ·  " + getGlobalDailyShareTag(), 120, 147);
 
@@ -7825,7 +8061,7 @@
         ctx.drawImage(avatarImg, 96, 210, 210, 210);
 
         // Percentile & Archetype Name
-        ctx.fillStyle = "#c4f82a";
+        ctx.fillStyle = "#FACC15";
         ctx.font = "800 30px 'Space Grotesk', sans-serif";
         ctx.fillText(summary.persona.pct, 340, 265);
 
@@ -7840,10 +8076,10 @@
           ctx.fillText(summary.persona.desc.slice(48, 96), 96, 520);
         }
 
-        // Big Neon Score Block
-        ctx.fillStyle = "rgba(9, 12, 22, 0.88)";
+        // Big Gold Score Block
+        ctx.fillStyle = "rgba(17, 14, 48, 0.88)";
         ctx.fillRect(96, 575, W - 192, 210);
-        ctx.strokeStyle = "rgba(196, 248, 42, 0.5)";
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.65)";
         ctx.lineWidth = 3;
         ctx.strokeRect(96, 575, W - 192, 210);
 
@@ -7851,7 +8087,7 @@
         ctx.font = "800 26px 'Space Grotesk', sans-serif";
         ctx.fillText(T().sumError.toUpperCase(), 136, 636);
 
-        ctx.fillStyle = "#c4f82a";
+        ctx.fillStyle = "#FACC15";
         ctx.font = "900 86px 'Space Grotesk', sans-serif";
         ctx.fillText(summary.totalKm.toLocaleString("en-US") + " km", 136, 738);
 
@@ -7869,9 +8105,9 @@
           const pick = state.countryById[state.roundPicks[idx]];
           const km = Number(state.roundKm[idx]) || 0;
 
-          ctx.fillStyle = "rgba(15, 21, 36, 0.86)";
+          ctx.fillStyle = "rgba(30, 27, 75, 0.86)";
           ctx.fillRect(96, y, W - 192, 142);
-          ctx.strokeStyle = km === 0 ? "rgba(196, 248, 42, 0.6)" : "rgba(255, 255, 255, 0.12)";
+          ctx.strokeStyle = km === 0 ? "rgba(34, 197, 94, 0.75)" : "rgba(255, 255, 255, 0.14)";
           ctx.lineWidth = 2;
           ctx.strokeRect(96, y, W - 192, 142);
 
@@ -7883,7 +8119,7 @@
           ctx.font = "600 27px 'Plus Jakarta Sans', 'Noto Sans KR', sans-serif";
           ctx.fillText("★ " + (targ ? cName(targ) : ""), 132, y + 108);
 
-          ctx.fillStyle = km === 0 ? "#c4f82a" : "#fda4af";
+          ctx.fillStyle = km === 0 ? "#FACC15" : "#fda4af";
           ctx.font = "800 33px 'Space Grotesk', 'Noto Sans KR', sans-serif";
           const rTxt = km === 0 ? "🎯 0 km" : ((pick ? cName(pick) : "") + " · " + km.toLocaleString("en-US") + " km");
           ctx.textAlign = "right";
@@ -7894,7 +8130,7 @@
 
         const hostLbl = getPublicDisplayHost();
         const handleLbl = (window.NOWAYWHERE_CONFIG && window.NOWAYWHERE_CONFIG.socialHandle) || "@playnowaywhere";
-        ctx.fillStyle = "#c4f82a";
+        ctx.fillStyle = "#FACC15";
         ctx.font = "800 32px 'Space Grotesk', sans-serif";
         ctx.fillText("Play free → " + hostLbl + "   " + handleLbl, 96, H - 102);
 
@@ -8077,7 +8313,7 @@
         matches.forEach(c => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white hover:bg-[#c4f82a]/20 hover:text-[#c4f82a] flex items-center justify-between transition";
+          btn.className = "w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-white hover:bg-[#FACC15]/20 hover:text-[#FACC15] flex items-center justify-between transition";
           const primary = cName(c);
           const sub = state.lang === "en" ? "" : c.enName;
           const sp1 = document.createElement("span");
@@ -8280,7 +8516,7 @@
         const t = T();
 
         if (!trueCountry || !twistText) {
-          banner.className = "rounded-xl px-3 py-2 text-xs font-bold bg-[#ff4d6d]/20 text-rose-200 border border-[#ff4d6d]/45";
+          banner.className = "rounded-xl px-3 py-2 text-xs font-bold bg-[#EF4444]/20 text-rose-200 border border-[#EF4444]/45";
           banner.textContent = t.submitMissing || "Please enter both True Country and Plot-Twist Fact.";
           banner.classList.remove("hidden");
           return;
@@ -8320,7 +8556,7 @@
         document.getElementById("factCountryInput").value = "";
         document.getElementById("factTrapInput").value = "";
         document.getElementById("factTwistInput").value = "";
-        banner.className = "rounded-xl px-3 py-2 text-xs font-extrabold bg-[#c4f82a]/20 text-[#c4f82a] border border-[#c4f82a]/50";
+        banner.className = "rounded-xl px-3 py-2 text-xs font-extrabold bg-[#FACC15]/20 text-[#FACC15] border border-[#FACC15]/50";
         banner.textContent = t.submitThanks || "Saved! Thanks for feeding the NoWayWhere? clue vault.";
         banner.classList.remove("hidden");
         playTone("bullseye");
@@ -8490,9 +8726,11 @@
       const ctx = cvs.getContext("2d");
       ctx.clearRect(0, 0, W, H);
 
+      // v18 Atlas ocean (teal-blue) + cream land + emerald/amber/red lit countries
       const bg = ctx.createLinearGradient(0, 0, W, H);
-      bg.addColorStop(0, "#0b1224");
-      bg.addColorStop(1, "#0f1c36");
+      bg.addColorStop(0, "#38A3C7");
+      bg.addColorStop(0.55, "#2E8DB4");
+      bg.addColorStop(1, "#2B7A9E");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
@@ -8503,39 +8741,39 @@
       });
       const pathGen = d3.geoPath(proj, ctx);
       const atlasMap = typeof buildOfficialAtlasMap === 'function' ? buildOfficialAtlasMap() : loadAtlasMap();
+      const v18OutcomeColor = (o) => o === "bullseye" ? "#22C55E" : (o === "close" ? "#F59E0B" : "#EF4444");
 
       state.countries.forEach(c => {
         const rec = atlasMap[c.cid];
         ctx.beginPath();
         pathGen(c.feature);
         if (rec) {
-          ctx.fillStyle = rec.outcome === "bullseye" ? "#c4f82a" : (rec.outcome === "close" ? "#facc15" : "#f43f5e");
-          ctx.strokeStyle = "#090b10";
+          ctx.fillStyle = v18OutcomeColor(rec.outcome);
+          ctx.strokeStyle = "#1E1B4B";
           ctx.lineWidth = 0.8;
         } else {
-          ctx.fillStyle = "rgba(148,163,184,0.18)";
-          ctx.strokeStyle = "rgba(148,163,184,0.28)";
-          ctx.lineWidth = 0.4;
+          ctx.fillStyle = "#F5EFE0";
+          ctx.strokeStyle = "#64748B";
+          ctx.lineWidth = 0.45;
         }
         ctx.fill();
         ctx.stroke();
       });
 
-      // Tiny glowing beacons for small states (like Singapore) that have been played
+      // Visible beacons for ALL small island states (cream dot + deep indigo ring when unvisited, outcome color when lit)
+      const microR = Math.max(2.8, H * 0.0074);
       state.countries.forEach(c => {
-        const rec = atlasMap[c.cid];
-        if (!rec) return;
+        if (!c.isMicro) return;
         const xy = proj(c.center);
         if (!xy) return;
-        if (c.cid === "702" || c.cid === "344" || c.cid === "446" || c.cid === "470" || c.cid === "492") {
-          ctx.beginPath();
-          ctx.arc(xy[0], xy[1], 5, 0, Math.PI * 2);
-          ctx.fillStyle = rec.outcome === "bullseye" ? "#c4f82a" : (rec.outcome === "close" ? "#facc15" : "#f43f5e");
-          ctx.fill();
-          ctx.strokeStyle = "#090b10";
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-        }
+        const rec = atlasMap[c.cid];
+        ctx.beginPath();
+        ctx.arc(xy[0], xy[1], rec ? microR * 1.45 : microR, 0, Math.PI * 2);
+        ctx.fillStyle = rec ? v18OutcomeColor(rec.outcome) : "#F5EFE0";
+        ctx.fill();
+        ctx.strokeStyle = "#1E1B4B";
+        ctx.lineWidth = Math.max(1.0, microR * 0.42);
+        ctx.stroke();
       });
     }
 
@@ -8546,41 +8784,50 @@
       cvs.width = W; cvs.height = H;
       const ctx = cvs.getContext("2d");
 
+      // v18 Indigo-Gold gameshow certificate stage
       const bg = ctx.createLinearGradient(0, 0, W, H);
-      bg.addColorStop(0, "#0b1224");
-      bg.addColorStop(0.55, "#111a33");
-      bg.addColorStop(1, "#090e1c");
+      bg.addColorStop(0, "#1E1B4B");
+      bg.addColorStop(0.52, "#312E81");
+      bg.addColorStop(1, "#17153A");
       ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+      const certDots = ctx.createRadialGradient(90, 80, 0, 90, 80, 620);
+      certDots.addColorStop(0, "rgba(249,115,22,0.18)");
+      certDots.addColorStop(1, "rgba(249,115,22,0)");
+      ctx.fillStyle = certDots;
       ctx.fillRect(0, 0, W, H);
 
       // Frame
-      ctx.strokeStyle = "rgba(196,248,42,0.45)";
+      ctx.strokeStyle = "rgba(250,204,21,0.7)";
       ctx.lineWidth = 6;
       ctx.strokeRect(42, 42, W - 84, H - 84);
+      ctx.strokeStyle = "rgba(245,239,224,0.35)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(58, 58, W - 116, H - 116);
 
       const isCompleteStage1 = stats.stage1Done >= STAGE1_TOTAL;
       const isCompleteAll = stats.played >= TOTAL_ATLAS_TARGET;
       const badgeTxt = isCompleteAll ? "WORLD ATLAS 100% MASTER" : (isCompleteStage1 ? "STAGE 1 COMPLETE · CERTIFICATE" : "WORLD ATLAS PROGRESS");
 
-      ctx.fillStyle = "#c4f82a";
-      ctx.font = "800 28px 'Space Grotesk', sans-serif";
+      ctx.fillStyle = "#FACC15";
+      ctx.font = "700 28px 'Fredoka', 'Outfit', sans-serif";
       ctx.fillText("✦ " + badgeTxt, 88, 122);
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "900 72px 'Space Grotesk', sans-serif";
-      ctx.fillText("NoWayWhere?", 88, 206);
+      ctx.font = "700 76px 'Fredoka', 'Outfit', sans-serif";
+      ctx.fillText("NoWayWhere?", 88, 212);
 
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "700 30px 'Space Grotesk', sans-serif";
-      ctx.fillText("1 Country = 1 Clue · World Map Atlas", 88, 256);
+      ctx.fillStyle = "#C7D2FE";
+      ctx.font = "700 30px 'Outfit', 'Fredoka', sans-serif";
+      ctx.fillText("1 Country = 1 Clue · World Map Atlas", 88, 262);
 
       // Draw World Map inside card
       const mapCvs = document.createElement("canvas");
       mapCvs.width = 920; mapCvs.height = 460;
       renderAtlasCanvasTo(mapCvs);
       ctx.drawImage(mapCvs, 80, 305, 920, 460);
-      ctx.strokeStyle = "rgba(255,255,255,0.16)";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#F5EFE0";
+      ctx.lineWidth = 5;
       ctx.strokeRect(80, 305, 920, 460);
 
       // v17: 3 stat boxes (MAP COMPLETED · ACCURACY · TOTAL SCORE) + Global Rank
@@ -8610,14 +8857,14 @@
       const certBoxX = [80, 392, 704];
       const certBoxW = 296;
       certBoxX.forEach(function (bx, i) {
-        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        ctx.fillStyle = "rgba(255,255,255,0.07)";
         ctx.fillRect(bx, 810, certBoxW, 210);
-        ctx.strokeStyle = i === 0 ? "rgba(196,248,42,0.4)" : (i === 2 ? "rgba(251,191,36,0.45)" : "rgba(255,255,255,0.18)");
+        ctx.strokeStyle = i === 0 ? "rgba(34,197,94,0.65)" : (i === 2 ? "rgba(250,204,21,0.65)" : "rgba(245,239,224,0.35)");
         ctx.lineWidth = 3;
         ctx.strokeRect(bx, 810, certBoxW, 210);
       });
 
-      const certFontStack = "'Space Grotesk', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', sans-serif";
+      const certFontStack = "'Fredoka', 'Outfit', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', sans-serif";
       const fitCertFont = function (text, maxW, basePx, weight) {
         let px = basePx;
         while (px > 16) {
@@ -8628,24 +8875,24 @@
         return ctx.font;
       };
 
-      ctx.fillStyle = "#94a3b8";
+      ctx.fillStyle = "#C7D2FE";
       ctx.font = "800 21px " + certFontStack;
       ctx.fillText(certL.map, certBoxX[0] + 22, 862);
       ctx.fillText(certL.acc, certBoxX[1] + 22, 862);
       fitCertFont(certL.total, certBoxW - 40, 21, "800");
       ctx.fillText(certL.total, certBoxX[2] + 22, 862);
 
-      ctx.font = "900 68px 'Space Grotesk', sans-serif";
-      ctx.fillStyle = "#c4f82a";
+      ctx.font = "700 68px 'Fredoka', 'Outfit', sans-serif";
+      ctx.fillStyle = "#4ADE80";
       ctx.fillText(stats.mapPct + "%", certBoxX[0] + 22, 946);
       ctx.fillStyle = "#ffffff";
       ctx.fillText(stats.accPct !== null ? (stats.accPct + "%") : "—", certBoxX[1] + 22, 946);
       const certScoreTxt = certScore.toLocaleString("en-US");
-      fitCertFont(certScoreTxt, certBoxW - 44, 62, "900");
-      ctx.fillStyle = "#fbbf24";
+      fitCertFont(certScoreTxt, certBoxW - 44, 62, "700");
+      ctx.fillStyle = "#FACC15";
       ctx.fillText(certScoreTxt, certBoxX[2] + 22, 946);
 
-      ctx.fillStyle = "#cbd5e1";
+      ctx.fillStyle = "#E0E7FF";
       const certCountriesTxt = certL.countries(stats.played);
       fitCertFont(certCountriesTxt, certBoxW - 40, 21, "700");
       ctx.fillText(certCountriesTxt, certBoxX[0] + 22, 994);
@@ -8660,16 +8907,19 @@
       const grade = accNum >= 70 ? "GOLD EXPLORER" : (accNum >= 40 ? "SILVER NAVIGATOR" : "BRONZE ROOKIE");
       const rankPrefix = certRank !== null ? ("GLOBAL #" + certRank + " · ") : "";
       const rankLineTxt = rankPrefix + grade + " · STAGE " + stats.curStage + ": " + stats.curStageDone + "/" + STAGE1_TOTAL;
-      ctx.fillStyle = "rgba(196,248,42,0.12)";
+      ctx.fillStyle = "rgba(250,204,21,0.14)";
       ctx.fillRect(80, 1060, 920, 100);
-      ctx.fillStyle = "#c4f82a";
+      ctx.strokeStyle = "rgba(250,204,21,0.5)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(80, 1060, 920, 100);
+      ctx.fillStyle = "#FEF08A";
       fitCertFont(rankLineTxt, 860, 32, "800");
       ctx.textAlign = "center";
       ctx.fillText(rankLineTxt, W / 2, 1122);
       ctx.textAlign = "left";
 
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "700 26px 'Space Grotesk', sans-serif";
+      ctx.fillStyle = "#C7D2FE";
+      ctx.font = "700 26px 'Outfit', 'Fredoka', sans-serif";
       ctx.fillText("Play free → " + getPublicDisplayHost() + "   @playnowaywhere", 88, 1252);
 
       return cvs;
@@ -8760,12 +9010,12 @@
           const done1 = stats.stage1Done >= 35;
           pill.className = "rounded-xl py-1.5 text-[10px] font-extrabold " + (done1
             ? "bg-emerald-400/20 border border-emerald-400/60 text-emerald-300"
-            : "bg-[#c4f82a]/20 border border-[#c4f82a]/60 text-[#c4f82a]");
+            : "bg-[#FACC15]/20 border border-[#FACC15]/60 text-[#FACC15]");
           pill.textContent = (done1 ? "✓ S1" : ("S1·" + stats.stage1Done + "/35"));
         } else if (s === 2) {
           const unlocked2 = stats.stage1Done >= 35 || stats.stage2Done > 0;
           pill.className = "rounded-xl py-1.5 text-[10px] font-extrabold " + (unlocked2
-            ? "bg-[#c4f82a]/20 border border-[#c4f82a]/60 text-[#c4f82a]"
+            ? "bg-[#FACC15]/20 border border-[#FACC15]/60 text-[#FACC15]"
             : "bg-white/[0.06] border border-white/15 text-slate-300");
           pill.textContent = unlocked2 ? ("S2·" + stats.stage2Done + "/35") : "🔒 S2";
         } else {
@@ -8799,8 +9049,8 @@
           const dKey = stageDates[slot];
           const isTodayDone = (dKey === spec.dateKey);
           btn.className = "rounded-xl py-2 text-[10px] font-extrabold border " + (isTodayDone
-            ? "bg-[#c4f82a]/25 border-[#c4f82a] text-[#c4f82a] ring-1 ring-[#c4f82a]/50"
-            : "bg-[#c4f82a]/15 border-[#c4f82a]/45 text-[#c4f82a]");
+            ? "bg-[#FACC15]/25 border-[#FACC15] text-[#FACC15] ring-1 ring-[#FACC15]/50"
+            : "bg-[#FACC15]/15 border-[#FACC15]/45 text-[#FACC15]");
           btn.innerHTML = "DAY " + dayNumLabel + "<div class='text-[9px] font-bold'>✓ 5/5</div>";
           btn.addEventListener("click", () => {
             if (isTodayDone) {
@@ -9262,8 +9512,8 @@
           .attr("y", c.projCenter[1])
           .attr("text-anchor", "middle")
           .attr("dominant-baseline", "central")
-          .attr("fill", c.isMicro ? "#e9ff9c" : "#f8fafc")
-          .attr("stroke", "#050811")
+          .attr("fill", "#1E1B4B")
+          .attr("stroke", "#F5EFE0")
           .attr("paint-order", "stroke")
           .attr("font-weight", "800")
           .attr("class", "country-dyn-lbl")
@@ -9307,8 +9557,8 @@
           });
         h.rectEl = g.append("rect")
           .attr("x", -54).attr("y", -11).attr("width", 108).attr("height", 22).attr("rx", 11)
-          .attr("fill", "rgba(9, 13, 24, 0.88)")
-          .attr("stroke", "rgba(196, 248, 42, 0.65)")
+          .attr("fill", "rgba(30, 27, 75, 0.92)")
+          .attr("stroke", "rgba(250, 204, 21, 0.75)")
           .attr("stroke-width", 1.2);
         h.txtEl = g.append("text")
           .attr("x", 0).attr("y", 0.5)
@@ -9459,7 +9709,7 @@
         placed.push({ x0, x1, y0, y1 });
         el.attr("font-size", svgFontSize)
           .attr("stroke-width", svgStrokeW)
-          .attr("fill", isSelected ? "#c4f82a" : (c.isMicro ? "#e9ff9c" : "#f8fafc"))
+          .attr("fill", isSelected ? "#C2410C" : "#1E1B4B")
           .style("display", "inline")
           .style("opacity", isSelected ? 1 : 0.96);
       }
@@ -9475,8 +9725,9 @@
       ctx.clearRect(0, 0, W, H);
 
       const bg = ctx.createLinearGradient(0, 0, W, H);
-      bg.addColorStop(0, "#080d1a");
-      bg.addColorStop(1, "#0d172e");
+      bg.addColorStop(0, "#38A3C7");
+      bg.addColorStop(0.55, "#2E8DB4");
+      bg.addColorStop(1, "#2B7A9E");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
@@ -9533,19 +9784,34 @@
         ctx.beginPath();
         pGen(c.feature);
         if (hiTarg.has(c.cid)) {
-          ctx.fillStyle = "rgba(196, 248, 42, 0.34)";
-          ctx.strokeStyle = "#c4f82a";
-          ctx.lineWidth = 1.4;
+          ctx.fillStyle = "rgba(34, 197, 94, 0.62)";
+          ctx.strokeStyle = "#16A34A";
+          ctx.lineWidth = 1.6;
         } else if (hiPick.has(c.cid)) {
-          ctx.fillStyle = "rgba(255, 77, 109, 0.34)";
-          ctx.strokeStyle = "#fb7185";
-          ctx.lineWidth = 1.3;
+          ctx.fillStyle = "rgba(239, 68, 68, 0.58)";
+          ctx.strokeStyle = "#EF4444";
+          ctx.lineWidth = 1.5;
         } else {
-          ctx.fillStyle = "rgba(148, 163, 184, 0.14)";
-          ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+          ctx.fillStyle = "#F5EFE0";
+          ctx.strokeStyle = "#64748B";
           ctx.lineWidth = 0.5;
         }
         ctx.fill();
+        ctx.stroke();
+      });
+
+      // Small island states: visible dots (cream + deep indigo ring)
+      state.countries.forEach(c => {
+        if (!c.isMicro) return;
+        const xy = proj(c.center);
+        if (!xy) return;
+        const isT = hiTarg.has(c.cid), isP = hiPick.has(c.cid);
+        ctx.beginPath();
+        ctx.arc(xy[0], xy[1], isT || isP ? 4.2 : 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = isT ? "#22C55E" : (isP ? "#EF4444" : "#F5EFE0");
+        ctx.fill();
+        ctx.strokeStyle = "#1E1B4B";
+        ctx.lineWidth = 1.3;
         ctx.stroke();
       });
 
@@ -9571,7 +9837,7 @@
           ctx.beginPath();
           ctx.moveTo(p1[0], p1[1]);
           ctx.quadraticCurveTo(mx, my, p2[0], p2[1]);
-          ctx.strokeStyle = km <= 1600 ? "#facc15" : "#fb7185";
+          ctx.strokeStyle = km <= 1600 ? "#F59E0B" : "#EF4444";
           ctx.lineWidth = 2.6;
           ctx.setLineDash([7, 5]);
           ctx.stroke();
@@ -9580,10 +9846,10 @@
           // Your wrong pick pin
           ctx.beginPath();
           ctx.arc(p1[0], p1[1], 11, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff4d6d";
+          ctx.fillStyle = "#EF4444";
           ctx.fill();
           ctx.lineWidth = 2;
-          ctx.strokeStyle = "#ffffff";
+          ctx.strokeStyle = "#1E1B4B";
           ctx.stroke();
           ctx.fillStyle = "#ffffff";
           ctx.font = "900 12px 'Space Grotesk', sans-serif";
@@ -9597,9 +9863,9 @@
             const dTxt = "+" + km.toLocaleString("en-US") + " km";
             ctx.font = "800 13px 'Space Grotesk', sans-serif";
             const tw = ctx.measureText(dTxt).width + 16;
-            ctx.fillStyle = "rgba(9, 13, 24, 0.92)";
+            ctx.fillStyle = "rgba(30, 27, 75, 0.95)";
             ctx.fillRect(ax - tw / 2, ay - 11, tw, 22);
-            ctx.strokeStyle = km <= 1600 ? "#facc15" : "#fb7185";
+            ctx.strokeStyle = km <= 1600 ? "#FACC15" : "#FCA5A5";
             ctx.lineWidth = 1.2;
             ctx.strokeRect(ax - tw / 2, ay - 11, tw, 22);
             ctx.fillStyle = "#ffffff";
@@ -9610,12 +9876,12 @@
         // True answer pin
         ctx.beginPath();
         ctx.arc(p2[0], p2[1], 12, 0, Math.PI * 2);
-        ctx.fillStyle = "#c4f82a";
+        ctx.fillStyle = "#22C55E";
         ctx.fill();
-        ctx.lineWidth = 2.2;
-        ctx.strokeStyle = "#090b10";
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = "#FFFFFF";
         ctx.stroke();
-        ctx.fillStyle = "#090b10";
+        ctx.fillStyle = "#052E16";
         ctx.font = "900 12px 'Space Grotesk', sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -9625,21 +9891,21 @@
           ctx.font = "800 14px 'Space Grotesk', sans-serif";
           const ansLbl = "★ " + cName(targ);
           const aw = ctx.measureText(ansLbl).width + 18;
-          ctx.fillStyle = "rgba(12, 20, 12, 0.92)";
+          ctx.fillStyle = "rgba(6, 78, 59, 0.95)";
           ctx.fillRect(p2[0] - aw / 2, p2[1] - 36, aw, 22);
-          ctx.strokeStyle = "#c4f82a";
+          ctx.strokeStyle = "#22C55E";
           ctx.strokeRect(p2[0] - aw / 2, p2[1] - 36, aw, 22);
-          ctx.fillStyle = "#e9ff9c";
+          ctx.fillStyle = "#D1FAE5";
           ctx.fillText(ansLbl, p2[0], p2[1] - 25);
 
           if (p1 && pick && pick.cid !== targ.cid) {
             const myLbl = "✕ " + cName(pick);
             const mw = ctx.measureText(myLbl).width + 18;
-            ctx.fillStyle = "rgba(68, 12, 28, 0.92)";
+            ctx.fillStyle = "rgba(127, 29, 29, 0.95)";
             ctx.fillRect(p1[0] - mw / 2, p1[1] + 15, mw, 22);
-            ctx.strokeStyle = "#fb7185";
+            ctx.strokeStyle = "#FCA5A5";
             ctx.strokeRect(p1[0] - mw / 2, p1[1] + 15, mw, 22);
-            ctx.fillStyle = "#ffe4e6";
+            ctx.fillStyle = "#FEE2E2";
             ctx.fillText(myLbl, p1[0], p1[1] + 26);
           }
         }
@@ -9681,14 +9947,14 @@
         const ctx = cvs.getContext("2d");
 
         const bg = ctx.createLinearGradient(0, 0, W, H);
-        bg.addColorStop(0, "#172243");
-        bg.addColorStop(0.55, "#0d1428");
-        bg.addColorStop(1, "#070b15");
+        bg.addColorStop(0, "#312E81");
+        bg.addColorStop(0.55, "#1E1B4B");
+        bg.addColorStop(1, "#17153A");
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);
 
         // Outer neon frame
-        ctx.strokeStyle = "rgba(196, 248, 42, 0.5)";
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.5)";
         ctx.lineWidth = 5;
         drawRoundRect(ctx, 40, 40, W - 80, H - 80, 28);
         ctx.stroke();
@@ -9705,17 +9971,17 @@
         // Header
         ctx.textAlign = "left";
         ctx.textBaseline = "alphabetic";
-        ctx.fillStyle = "#c4f82a";
+        ctx.fillStyle = "#FACC15";
         ctx.font = "900 32px 'Space Grotesk', sans-serif";
         ctx.fillText("✦ NoWayWhere?  ·  " + getGlobalDailyShareTag(), 88, 118, 904);
 
         // Top % pill (auto-sized to text)
         ctx.font = "900 28px 'Space Grotesk', sans-serif";
         const topW = Math.max(210, Math.min(560, ctx.measureText(topTxt).width + 52));
-        ctx.fillStyle = "#c4f82a";
+        ctx.fillStyle = "#FACC15";
         drawRoundRect(ctx, 88, 154, topW, 54, 12);
         ctx.fill();
-        ctx.fillStyle = "#090b10";
+        ctx.fillStyle = "#1E1B4B";
         ctx.fillText(topTxt, 88 + 26, 191);
 
         // Avatar + Persona Title
@@ -9737,14 +10003,14 @@
         drawRoundRect(ctx, 556, boxY, boxW, boxH, 20);
         ctx.fill();
         ctx.lineWidth = 3;
-        ctx.strokeStyle = "rgba(196,248,42,0.55)";
+        ctx.strokeStyle = "rgba(250,204,21,0.55)";
         drawRoundRect(ctx, 88, boxY, boxW, boxH, 20);
         ctx.stroke();
         ctx.strokeStyle = "rgba(255,255,255,0.18)";
         drawRoundRect(ctx, 556, boxY, boxW, boxH, 20);
         ctx.stroke();
 
-        ctx.fillStyle = "#c4f82a";
+        ctx.fillStyle = "#FACC15";
         ctx.font = "800 22px 'Space Grotesk', sans-serif";
         ctx.fillText(l === "ko" ? "내 스코어" : "MY SCORE", 122, 496, 368);
         ctx.fillStyle = "#94a3b8";
@@ -9756,7 +10022,7 @@
         ctx.fillStyle = "#cbd5e1";
         ctx.fillText(cr.avgPts + " / 1000", 590, 566, 368);
 
-        ctx.fillStyle = "#c4f82a";
+        ctx.fillStyle = "#FACC15";
         ctx.font = "700 24px 'Space Grotesk', sans-serif";
         ctx.fillText("🎯 " + summary.bullseyes + "/5  ·  " + summary.totalKm.toLocaleString("en-US") + " km", 122, 618, 368);
         ctx.fillStyle = "#94a3b8";
@@ -9764,10 +10030,10 @@
 
         // Spoiler-Free 5-Round Score Breakdown Panel (replaces spoiler world map!)
         const panelX = 88, panelY = 690, panelW = 904, panelH = 540;
-        ctx.fillStyle = "rgba(8, 12, 24, 0.72)";
+        ctx.fillStyle = "rgba(17, 14, 48, 0.78)";
         drawRoundRect(ctx, panelX, panelY, panelW, panelH, 22);
         ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.16)";
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
         ctx.lineWidth = 2.5;
         drawRoundRect(ctx, panelX, panelY, panelW, panelH, 22);
         ctx.stroke();
@@ -9778,7 +10044,7 @@
         ctx.font = "800 24px 'Space Grotesk', sans-serif";
         ctx.fillText(l === "ko" ? "라운드별 결과" : "ROUND BREAKDOWN", panelX + 36, panelY + 54);
         ctx.textAlign = "right";
-        ctx.fillStyle = "#c4f82a";
+        ctx.fillStyle = "#FACC15";
         ctx.font = "700 21px 'Space Grotesk', sans-serif";
         ctx.fillText(l === "ko" ? "🔒 스포일러 없음 · 정답 비공개" : "🔒 SPOILER-FREE · NO ANSWERS SHOWN", panelX + panelW - 36, panelY + 54);
 
@@ -9797,7 +10063,7 @@
           const ratio = Math.max(0, Math.min(1, pts / 200));
           const y = rowStartY + i * rowGap;
 
-          const color = out === "bullseye" ? "#4ade80" : (out === "close" ? "#facc15" : "#f87171");
+          const color = out === "bullseye" ? "#22C55E" : (out === "close" ? "#F59E0B" : "#EF4444");
           const badge = out === "bullseye" ? "🟢" : (out === "close" ? "🟡" : "🔴");
 
           // Row subtle container
@@ -9848,7 +10114,7 @@
 
         // Centered Footer (always comfortably inside the outer frame)
         ctx.textAlign = "center";
-        ctx.fillStyle = "#c4f82a";
+        ctx.fillStyle = "#FACC15";
         ctx.font = "800 26px 'Space Grotesk', sans-serif";
         ctx.fillText(
           (l === "ko" ? "오늘의 5문제 도전하기 → " : "Play today's 5 clues → ") + getPublicDisplayHost() + "  ·  " + socialHandle,
@@ -9871,11 +10137,11 @@
     // -------------------------------------------------------------------------
     (function wireV9SimpleEdition() {
       // 1. Update guide text in UI_I18N to match Option B tap-to-zoom/select
-      if (UI_I18N.en) UI_I18N.en.guideHtml = 'Tap a <strong class="text-[#c4f82a]">Continent</strong> to zoom in &amp; tap any country (or search above).';
-      if (UI_I18N.ko) UI_I18N.ko.guideHtml = '지도 위 <strong class="text-[#c4f82a]">대륙 이름</strong>을 눌러 확대하고 나라를 터치하세요 (또는 위 검색창 입력).';
-      if (UI_I18N.ja) UI_I18N.ja.guideHtml = '地図上の<strong class="text-[#c4f82a]">大陸名</strong>をタップして拡大し、国を選んでください（上の検索も可）。';
-      if (UI_I18N.zh) UI_I18N.zh.guideHtml = '点击地图上的<strong class="text-[#c4f82a]">大洲名称</strong>放大并轻触国家（也可在上方直接搜索）。';
-      if (UI_I18N.es) UI_I18N.es.guideHtml = 'Toca un <strong class="text-[#c4f82a]">continente</strong> para acercar y elige el país (o búscalo arriba).';
+      if (UI_I18N.en) UI_I18N.en.guideHtml = 'Tap a <strong class="text-[#FACC15]">Continent</strong> to zoom in &amp; tap any country (or search above).';
+      if (UI_I18N.ko) UI_I18N.ko.guideHtml = '지도 위 <strong class="text-[#FACC15]">대륙 이름</strong>을 눌러 확대하고 나라를 터치하세요 (또는 위 검색창 입력).';
+      if (UI_I18N.ja) UI_I18N.ja.guideHtml = '地図上の<strong class="text-[#FACC15]">大陸名</strong>をタップして拡大し、国を選んでください（上の検索も可）。';
+      if (UI_I18N.zh) UI_I18N.zh.guideHtml = '点击地图上的<strong class="text-[#FACC15]">大洲名称</strong>放大并轻触国家（也可在上方直接搜索）。';
+      if (UI_I18N.es) UI_I18N.es.guideHtml = 'Toca un <strong class="text-[#FACC15]">continente</strong> para acercar y elige el país (o búscalo arriba).';
 
       window.refreshLiveAtlasUI = function() {
         if (typeof getAtlasStats !== "function") return;
@@ -10104,7 +10370,7 @@
             b.type = "button";
             const active = v9ReviewFocusIdx === o.idx;
             b.className = "px-2 py-0.5 rounded-lg text-[10px] font-extrabold whitespace-nowrap shrink-0 transition " + (active
-              ? "bg-[#c4f82a] text-slate-950"
+              ? "bg-[#FACC15] text-slate-950"
               : "bg-white/10 hover:bg-white/20 text-slate-300");
             b.textContent = o.lbl;
             b.addEventListener("click", () => {
@@ -10131,7 +10397,7 @@
 
           const card = document.createElement("div");
           card.className = "rounded-xl p-2.5 border transition cursor-pointer " + (isFocused
-            ? "bg-[#c4f82a]/12 border-[#c4f82a]/60"
+            ? "bg-[#FACC15]/12 border-[#FACC15]/60"
             : "bg-black/30 hover:bg-black/45 border-white/10");
 
           const badgeIcon = out === "bullseye" ? "🟢" : (out === "close" ? "🟡" : "🔴");
@@ -10141,13 +10407,13 @@
           const pickName = pick ? cName(pick) : "—";
           const targName = targ ? cName(targ) : "—";
           const routeHtml = out === "bullseye"
-            ? `<span class="text-[#c4f82a] font-extrabold">★ ${targName}</span>`
-            : `<span class="text-rose-300 font-bold">✕ ${pickName}</span> <span class="text-slate-500">→</span> <span class="text-[#c4f82a] font-extrabold">★ ${targName}</span>`;
+            ? `<span class="text-[#FACC15] font-extrabold">★ ${targName}</span>`
+            : `<span class="text-rose-300 font-bold">✕ ${pickName}</span> <span class="text-slate-500">→</span> <span class="text-[#FACC15] font-extrabold">★ ${targName}</span>`;
 
           card.innerHTML = `
             <div class="flex items-center justify-between gap-2 text-xs">
               <div class="font-extrabold text-white truncate">${badgeIcon} Q${idx + 1}. ${ct.ct}</div>
-              <div class="font-display font-black shrink-0 ${out === "bullseye" ? "text-[#c4f82a]" : "text-rose-300"}">${distStr} <span class="text-slate-400 font-bold text-[10px]">(${pts}pt)</span></div>
+              <div class="font-display font-black shrink-0 ${out === "bullseye" ? "text-[#FACC15]" : "text-rose-300"}">${distStr} <span class="text-slate-400 font-bold text-[10px]">(${pts}pt)</span></div>
             </div>
             <div class="text-[11px] mt-1">${routeHtml}</div>
             <div class="text-[11px] text-slate-300 mt-1 leading-snug">${ct.b || ""}</div>
@@ -10209,12 +10475,12 @@
           const verdEl = document.getElementById("v9VsAvgVerdict");
           if (verdEl) {
             if (hasLiveRank && cr.liveToday === 1) {
-              verdEl.className = "text-[#c4f82a] truncate";
+              verdEl.className = "text-[#FACC15] truncate";
               verdEl.textContent = l === "ko"
                 ? "오늘 첫 번째 도전자! 🔥"
                 : "First player on today's board! 🔥";
             } else if (diff > 0) {
-              verdEl.className = "text-[#c4f82a] truncate";
+              verdEl.className = "text-[#FACC15] truncate";
               verdEl.textContent = l === "ko"
                 ? ("평균보다 +" + diff + "점 높아요! 🔥")
                 : ("+" + diff + " pts vs avg! 🔥");
@@ -10271,7 +10537,7 @@
             cr.top5.forEach((item, idx) => {
               const row = document.createElement("div");
               row.className = item.isMe
-                ? "flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#c4f82a]/18 border border-[#c4f82a]/55 font-extrabold text-[#c4f82a]"
+                ? "flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#FACC15]/18 border border-[#FACC15]/55 font-extrabold text-[#FACC15]"
                 : "flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-black/30 text-slate-200 font-bold";
               const youTag = item.isMe ? (l === "ko" ? " (나)" : " (YOU)") : "";
               const left = document.createElement("span");
@@ -10382,11 +10648,11 @@
         <div id="duelIntroMetricLbl" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">
           TARGET SCORE TO BEAT
         </div>
-        <div id="duelIntroKm" class="font-display text-4xl font-black text-[#c4f82a]">
+        <div id="duelIntroKm" class="font-display text-4xl font-black text-[#FACC15]">
           0 km
         </div>
       </div>
-      <button id="btnStartDuelIntro" type="button" class="tactile-btn w-full py-3.5 rounded-2xl text-sm font-black bg-[#c4f82a] hover:bg-[#d5ff4a] text-slate-950 shadow-lg">
+      <button id="btnStartDuelIntro" type="button" class="tactile-btn w-full py-3.5 rounded-2xl text-sm font-black bg-[#FACC15] hover:bg-[#d5ff4a] text-slate-950 shadow-lg">
         Accept Challenge →
       </button>
     </div>
@@ -10395,7 +10661,7 @@
   <!-- Card Image Fallback Preview Modal (for in-app browsers without ClipboardItem) -->
   <div id="cardPreviewModal" class="hidden fixed inset-0 z-[95] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
     <div class="w-full max-w-xs rounded-3xl p-4 bg-[#101624] border border-white/15 shadow-2xl text-center">
-      <div id="cardPreviewHint" class="text-xs font-bold text-[#c4f82a] mb-3">
+      <div id="cardPreviewHint" class="text-xs font-bold text-[#FACC15] mb-3">
         Press & hold the card image to copy or save!
       </div>
       <img id="cardPreviewImg" src="" alt="NoWayWhere? Result Card" class="w-full rounded-2xl border border-white/10 mb-3" />
@@ -10407,10 +10673,10 @@
 
   <!-- v8 World Atlas & 6-Stage Certificate Modal -->
   <div id="atlasModal" class="hidden fixed inset-0 z-[85] bg-slate-950/85 backdrop-blur-md flex items-start sm:items-center justify-center p-3 overflow-y-auto overscroll-contain">
-    <div class="max-w-lg w-full glass-card rounded-3xl border border-[#c4f82a]/35 p-4 sm:p-5 shadow-2xl anim-up my-auto">
+    <div class="max-w-lg w-full glass-card rounded-3xl border border-[#FACC15]/35 p-4 sm:p-5 shadow-2xl anim-up my-auto">
       <div class="flex items-start justify-between gap-2 mb-3">
         <div>
-          <div id="atlasKicker" class="font-display text-[10px] font-bold text-[#c4f82a] tracking-widest uppercase">WORLD ATLAS · STAGE 1 / 6</div>
+          <div id="atlasKicker" class="font-display text-[10px] font-bold text-[#FACC15] tracking-widest uppercase">WORLD ATLAS · STAGE 1 / 6</div>
           <h2 id="atlasTitle" class="text-base sm:text-lg font-extrabold text-white">Your Plot-Twist World Map</h2>
         </div>
         <button id="btnCloseAtlas" type="button" class="tactile-btn w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-bold shrink-0">✕</button>
@@ -10422,12 +10688,12 @@
           <span id="v16ScoreLabel" class="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider truncate min-w-0">TOTAL SCORE</span>
           <div class="flex items-center justify-end gap-1.5 shrink-0 flex-nowrap">
             <span id="v16TotalScore" class="font-display text-lg font-black text-white leading-none whitespace-nowrap">0 pts</span>
-            <span id="v17AtlasRankBadge" class="hidden items-center whitespace-nowrap text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#c4f82a]/15 border border-[#c4f82a]/45 text-[#c4f82a] leading-none">🏆 GLOBAL #1</span>
+            <span id="v17AtlasRankBadge" class="hidden items-center whitespace-nowrap text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#FACC15]/15 border border-[#FACC15]/45 text-[#FACC15] leading-none">🏆 GLOBAL #1</span>
           </div>
         </div>
         <div class="grid grid-cols-5 gap-1 text-center">
           <div class="rounded-xl bg-white/[0.05] py-1 px-0.5 min-w-0">
-            <div id="v16FirstTryCount" class="font-display text-sm font-black text-[#c4f82a] leading-tight">0</div>
+            <div id="v16FirstTryCount" class="font-display text-sm font-black text-[#FACC15] leading-tight">0</div>
             <div id="v16FirstTryLbl" class="text-[8.5px] sm:text-[9px] font-bold text-slate-400 truncate">1st Try</div>
           </div>
           <div class="rounded-xl bg-white/[0.05] py-1 px-0.5 min-w-0">
@@ -10453,7 +10719,7 @@
       <div class="grid grid-cols-2 gap-2 mb-3">
         <div class="rounded-2xl p-3 bg-white/[0.04] border border-white/10">
           <div id="lblAtlasProg" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">MAP COMPLETED</div>
-          <div id="atlasProgressPct" class="font-display text-2xl font-black text-[#c4f82a] leading-tight">0.0%</div>
+          <div id="atlasProgressPct" class="font-display text-2xl font-black text-[#FACC15] leading-tight">0.0%</div>
           <div id="atlasProgressSub" class="text-[11px] text-slate-300 font-semibold">0 / 210 countries</div>
         </div>
         <div class="rounded-2xl p-3 bg-white/[0.04] border border-white/10">
@@ -10464,7 +10730,7 @@
       </div>
 
       <!-- 3-Color World Map Canvas Preview -->
-      <div class="rounded-2xl overflow-hidden bg-[#0a1020] border border-white/15 mb-3 relative">
+      <div class="rounded-2xl overflow-hidden bg-[#2B7A9E] border-2 border-[#F5EFE0] mb-3 relative">
         <div class="relative">
           <canvas id="atlasMapCanvas" width="900" height="440" class="w-full h-auto block"></canvas>
           <div id="v16MineOverlay" class="absolute inset-0 pointer-events-none">
@@ -10474,7 +10740,7 @@
         </div>
         <div class="px-3 py-1.5 bg-slate-950/75 flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold">
           <div class="flex items-center gap-3">
-            <span class="flex items-center gap-1 text-[#c4f82a]"><span class="w-2.5 h-2.5 rounded-full bg-[#c4f82a] inline-block"></span><span id="legLime">Bullseye</span></span>
+            <span class="flex items-center gap-1 text-[#86EFAC]"><span class="w-2.5 h-2.5 rounded-full bg-[#22C55E] inline-block"></span><span id="legLime">Bullseye</span></span>
             <span class="flex items-center gap-1 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span><span id="legAmber">Close</span></span>
             <span class="flex items-center gap-1 text-rose-400"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span><span id="legRose">Fooled</span></span>
           </div>
@@ -10511,7 +10777,7 @@
 
       <!-- Certificate Actions -->
       <div class="grid grid-cols-2 gap-1.5">
-        <button id="btnCopyAtlasCert" type="button" class="tactile-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#c4f82a] hover:bg-[#d5ff4a] text-slate-950">
+        <button id="btnCopyAtlasCert" type="button" class="tactile-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#FACC15] hover:bg-[#d5ff4a] text-slate-950">
           📋 Copy Certificate
         </button>
         <button id="btnSaveAtlasCert" type="button" class="tactile-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 text-white border border-white/15">
@@ -12660,6 +12926,162 @@
     })();
   </script>
 
+  <script>
+    (function () {
+      // v18 visual-only helpers: gold score HUD badge + correct-reveal confetti burst
+      function v18HudUnit(lang) {
+        return ({ en: "pts", ko: "점", ja: "pt", zh: "分", es: "pts" })[lang] || "pts";
+      }
+      window.v18SyncHud = function () {
+        try {
+          var score = 0;
+          if (window.NWW_V17 && typeof window.NWW_V17.getScoreStats === "function") {
+            score = Math.max(0, Math.round(Number(window.NWW_V17.getScoreStats().totalScore) || 0));
+          } else if (window.NWW_V16 && typeof window.NWW_V16.getScoreStats === "function") {
+            score = Math.max(0, Math.round(Number(window.NWW_V16.getScoreStats().score) || 0));
+          }
+          var lang = "en";
+          try { if (typeof state !== "undefined" && state && state.lang) lang = state.lang; } catch (e) {}
+          var txt = score.toLocaleString("en-US");
+          var unit = v18HudUnit(lang);
+          var v1 = document.getElementById("v18ScoreVal");
+          var v2 = document.getElementById("v18ScoreValM");
+          var u1 = document.getElementById("v18ScoreUnit");
+          var u2 = document.getElementById("v18ScoreUnitM");
+          if (v1) v1.textContent = txt;
+          if (v2) v2.textContent = txt;
+          if (u1) u1.textContent = unit;
+          if (u2) u2.textContent = unit;
+        } catch (e) {}
+      };
+
+      function v18EnsureLayer() {
+        var l = document.getElementById("v18ConfettiLayer");
+        if (!l) {
+          l = document.createElement("div");
+          l.id = "v18ConfettiLayer";
+          l.setAttribute("aria-hidden", "true");
+          document.body.appendChild(l);
+        }
+        return l;
+      }
+      window.v18ConfettiBurst = function (kind) {
+        try {
+          var svgNode = document.getElementById("mapSvg");
+          if (!svgNode) return;
+          var layer = v18EnsureLayer();
+          var x = window.innerWidth / 2, y = window.innerHeight / 2;
+          try {
+            var pin = (typeof state !== "undefined" && state && state.revealPins) ? state.revealPins.target : null;
+            var zl = document.getElementById("zoomLayer");
+            var ctm = zl && zl.getScreenCTM ? zl.getScreenCTM() : null;
+            if (pin && pin.projCenter && ctm) {
+              var pt = svgNode.createSVGPoint();
+              pt.x = pin.projCenter[0]; pt.y = pin.projCenter[1];
+              var sp = pt.matrixTransform(ctm);
+              x = sp.x; y = sp.y;
+            }
+          } catch (e2) {}
+          var colors = kind === "bullseye"
+            ? ["#22C55E", "#FACC15", "#FDE047", "#38A3C7", "#F5EFE0", "#F97316"]
+            : ["#F59E0B", "#FDE047", "#F5EFE0"];
+          var n = kind === "bullseye" ? 36 : 12;
+          for (var i = 0; i < n; i++) {
+            var d = document.createElement("span");
+            d.className = "v18-confetto";
+            var ang = (Math.PI * 2) * (i / n) + (Math.random() - 0.5) * 0.6;
+            var dist = (kind === "bullseye" ? 58 : 26) + Math.random() * (kind === "bullseye" ? 90 : 40);
+            d.style.left = x.toFixed(1) + "px";
+            d.style.top = y.toFixed(1) + "px";
+            d.style.background = colors[i % colors.length];
+            d.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+            d.style.setProperty("--dy", (Math.sin(ang) * dist).toFixed(1) + "px");
+            d.style.setProperty("--fall", (60 + Math.random() * 130).toFixed(0) + "px");
+            d.style.setProperty("--rot", (Math.random() * 720 - 360).toFixed(0) + "deg");
+            d.style.setProperty("--dur", (750 + Math.random() * 450).toFixed(0) + "ms");
+            d.style.width = (6 + Math.random() * 6).toFixed(0) + "px";
+            d.style.height = (10 + Math.random() * 8).toFixed(0) + "px";
+            d.style.borderRadius = Math.random() < 0.35 ? "999px" : "2px";
+            layer.appendChild(d);
+            (function (el) { setTimeout(function () { try { el.remove(); } catch (e3) {} }, 1500); })(d);
+          }
+        } catch (e4) {}
+      };
+
+      // Wrap confirm guess -> confetti on correct/close (visual only)
+      if (typeof confirmSelectedCountry === "function" && !confirmSelectedCountry.__v18Wrapped) {
+        var origConfirm = confirmSelectedCountry;
+        var wrappedConfirm = function () {
+          var r = origConfirm.apply(this, arguments);
+          try {
+            var o = (typeof state !== "undefined" && state && state.roundOutcomes) ? state.roundOutcomes[state.roundIdx] : null;
+            if (o === "bullseye") window.v18ConfettiBurst("bullseye");
+            else if (o === "close") window.v18ConfettiBurst("close");
+          } catch (e) {}
+          return r;
+        };
+        wrappedConfirm.__v18Wrapped = true;
+        confirmSelectedCountry = wrappedConfirm;
+      }
+      // The click listener was bound to the original function at page init, so wire
+      // the real button click separately (runs right after the original handler).
+      var confirmBtn = document.getElementById("btnConfirmGuess");
+      if (confirmBtn && !confirmBtn.__v18ClickWired) {
+        confirmBtn.__v18ClickWired = true;
+        confirmBtn.addEventListener("click", function () {
+          try {
+            var o = (typeof state !== "undefined" && state && state.roundOutcomes) ? state.roundOutcomes[state.roundIdx] : null;
+            if (state.roundLocked && o === "bullseye") window.v18ConfettiBurst("bullseye");
+            else if (state.roundLocked && o === "close") window.v18ConfettiBurst("close");
+          } catch (e) {}
+        });
+      }
+
+      // Keep the gold score badge fresh after every HUD / result / language update
+      if (typeof renderTopBar === "function" && !renderTopBar.__v18Wrapped) {
+        var origTopBar = renderTopBar;
+        var wrappedTopBar = function () {
+          var r = origTopBar.apply(this, arguments);
+          try { window.v18SyncHud(); } catch (e) {}
+          return r;
+        };
+        wrappedTopBar.__v18Wrapped = true;
+        renderTopBar = wrappedTopBar;
+      }
+      if (typeof recordMyDailyCompletionV9 === "function" && !recordMyDailyCompletionV9.__v18Wrapped) {
+        var origRec = recordMyDailyCompletionV9;
+        var wrappedRec = function () {
+          var r = origRec.apply(this, arguments);
+          try { window.v18SyncHud(); } catch (e) {}
+          return r;
+        };
+        wrappedRec.__v18Wrapped = true;
+        recordMyDailyCompletionV9 = wrappedRec;
+      }
+      if (typeof setLanguage === "function" && !setLanguage.__v18Wrapped) {
+        var origLang = setLanguage;
+        var wrappedLang = function () {
+          var r = origLang.apply(this, arguments);
+          try { window.v18SyncHud(); } catch (e) {}
+          return r;
+        };
+        wrappedLang.__v18Wrapped = true;
+        setLanguage = wrappedLang;
+      }
+
+      function v18BootHud() {
+        try { window.v18SyncHud(); } catch (e) {}
+        setTimeout(function () { try { window.v18SyncHud(); } catch (e) {} }, 300);
+        setTimeout(function () { try { window.v18SyncHud(); } catch (e) {} }, 1200);
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", v18BootHud);
+      } else {
+        v18BootHud();
+      }
+      window.addEventListener("load", v18BootHud);
+    })();
+  </script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
