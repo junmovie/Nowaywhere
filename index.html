@@ -402,6 +402,29 @@
     #atlasMapCanvas, #v9ResAtlasMiniCanvas, #v9ReviewMapCanvas { background: #2B7A9E; }
     button:focus-visible { outline: 3px solid #FDE047; outline-offset: 2px; }
 
+
+    /* ===== v20 UI fixes ===== */
+    /* P0.4: inline SVG icons replace missing glyph fonts (✦ / ✕) */
+    .nww-ico { display: inline-block; vertical-align: -0.12em; flex-shrink: 0; }
+    /* P0.5: lock-in dock must never cover the bottom-right zoom controls */
+    #confirmDock { max-width: calc(100% - 1.5rem); }
+    #confirmDock > div { max-width: 100%; }
+    @media (min-width: 640px) {
+      #confirmDock { left: calc(50% - 64px) !important; max-width: calc(100% - 220px); }
+      #confirmDock #selectedCountryLabel { max-width: 240px; }
+    }
+    /* P1.10: keep-all for Korean/Japanese clue titles so the last syllable is not orphaned */
+    #clueCardTitle { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+    /* P1.10: EN top control bar (search + 233 countries badge) stays on ONE line on desktop/tablet */
+    @media (min-width: 640px) {
+      #mapTopControls { flex-wrap: nowrap !important; }
+      #mapTopControls > div:first-child { min-width: 0; flex: 0 1 auto; }
+      #mapTopControls > div:last-child { flex: 0 0 auto; flex-wrap: nowrap !important; }
+      #mapHoverPill { white-space: nowrap; }
+    }
+    /* P1.10: toast above result/atlas modals */
+    #toastMsg { z-index: 200 !important; }
+
     /* Mobile compact push buttons so the map board stays roomy & nothing overflows */
     @media (max-width: 639px) {
       .tactile-btn { border-width: 2px !important; box-shadow: 0 3px 0 var(--v18-ink) !important; }
@@ -426,7 +449,7 @@
       <div id="headerTopRow" class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl sm:rounded-2xl bg-[#FACC15] text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center shadow-[0_0_18px_rgba(250,204,21,0.35)] shrink-0">
-            ✦
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" style="display:block;pointer-events:none"><path d="M12 1.5l2.6 6.9 6.9 2.6-6.9 2.6L12 22.5l-2.6-6.9L2.5 12l6.9-2.6z"/></svg>
           </div>
           <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <span class="font-display font-bold tracking-tight text-[15px] sm:text-lg text-white whitespace-nowrap shrink-0">NoWay<span class="text-[#FACC15]">Where?</span></span>
@@ -437,7 +460,7 @@
         <!-- 5-Round Pips + Gold Score Badge (Desktop HUD) -->
         <div class="hidden md:flex items-center gap-2">
           <div id="roundPips" class="v18-pips"></div>
-          <div id="v18ScoreBadge" class="v18-score-badge" title="Total Score">⭐ <span id="v18ScoreVal">0</span><span class="v18-score-unit" id="v18ScoreUnit">pts</span></div>
+          <div id="v18ScoreBadge" class="v18-score-badge" title="Today's Score (max 1,000)">⭐ <span id="v18ScoreVal">0</span><span class="v18-score-unit" id="v18ScoreUnit">pts</span></div>
         </div>
 
         <!-- Utility Buttons -->
@@ -500,9 +523,9 @@
     <div class="flex md:hidden items-center justify-between gap-2 px-1">
       <div id="roundPipsMobile" class="v18-pips"></div>
       <div class="flex items-center gap-1.5 min-w-0">
-        <div id="v18ScoreBadgeMobile" class="v18-score-badge" title="Total Score">⭐ <span id="v18ScoreValM">0</span><span class="v18-score-unit" id="v18ScoreUnitM">pts</span></div>
+        <div id="v18ScoreBadgeMobile" class="v18-score-badge" title="Today's Score (max 1,000)">⭐ <span id="v18ScoreValM">0</span><span class="v18-score-unit" id="v18ScoreUnitM">pts</span></div>
         <div class="font-display text-[11px] font-bold text-slate-300 whitespace-nowrap">
-          <span id="lblTotalMobile">Error</span>: <strong id="mobileTotalKm" class="text-[#FACC15]">0 km</strong>
+          <span id="lblTotalMobile">Error</span>: <strong id="mobileTotalKm" class="text-[#FACC15]">—</strong>
         </div>
       </div>
     </div>
@@ -513,7 +536,7 @@
         <span class="shrink-0">🧭</span>
         <span id="v15OnboardingText" class="leading-snug truncate sm:whitespace-normal">5 daily plot-twist origins — every round paints your permanent 233-country World Atlas!</span>
       </div>
-      <button id="btnV15DismissOnboard" type="button" aria-label="Dismiss" class="shrink-0 w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-black text-slate-300 flex items-center justify-center">✕</button>
+      <button id="btnV15DismissOnboard" type="button" aria-label="Dismiss" class="shrink-0 w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-black text-slate-300 flex items-center justify-center"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
 
     <!-- v16 Survival Retry Session Banner (only visible during active retry / resume after refresh) -->
@@ -530,7 +553,7 @@
         <div class="flex flex-col gap-3">
           <div class="flex items-center justify-between gap-2">
             <span id="roundCounterLabel" class="font-display text-[11px] font-bold tracking-wider text-slate-400 uppercase">ROUND 1 / 5</span>
-            <span id="roundModeChip" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FACC15]/15 text-[#FACC15] border border-[#FACC15]/35">✦ Everyday Culture</span>
+            <span id="roundModeChip" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FACC15]/15 text-[#FACC15] border border-[#FACC15]/35"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-1px;margin-right:3px;pointer-events:none"><path d="M12 1.5l2.6 6.9 6.9 2.6-6.9 2.6L12 22.5l-2.6-6.9L2.5 12l6.9-2.6z"/></svg>Everyday Culture</span>
           </div>
 
           <!-- Collectible Vinyl-Sticker Clue Card -->
@@ -576,7 +599,7 @@
       <section id="mapBoard" class="lg:col-span-8 glass-card rounded-2xl border-4 border-[#F5EFE0] relative overflow-hidden min-h-[385px] sm:min-h-[480px] flex flex-col shadow-2xl">
 
         <!-- Top Bar: Quick Continent Zoom + Instant Country Search (for Singapore / Micro-states!) + Status Pill -->
-        <div class="absolute top-2.5 left-2.5 right-2.5 z-20 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
+        <div id="mapTopControls" class="absolute top-2.5 left-2.5 right-2.5 z-20 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
           <div class="flex items-center gap-1 bg-slate-950/90 backdrop-blur-md p-1 rounded-2xl border border-white/10 shadow-lg pointer-events-auto overflow-x-auto no-scrollbar max-w-full">
             <button id="btnRegionWorld" type="button" class="tactile-btn px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-[#FACC15] text-slate-950 shrink-0">World</button>
             <button id="btnRegionEurope" type="button" class="tactile-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-200 hover:bg-white/10 shrink-0">Europe</button>
@@ -592,7 +615,7 @@
               <div class="flex items-center bg-slate-950/92 backdrop-blur-md border border-[#FACC15]/45 rounded-2xl px-2.5 py-1 shadow-lg">
                 <span class="text-[11px] mr-1.5">🔍</span>
                 <input id="countrySearchInput" type="text" autocomplete="off" placeholder="Find country (e.g. Singapore)" class="bg-transparent text-[11px] sm:text-xs font-bold text-white placeholder-slate-400 focus:outline-none w-36 sm:w-44" />
-                <button id="btnClearCountrySearch" type="button" class="hidden ml-1 text-[11px] font-black text-slate-400 hover:text-white">✕</button>
+                <button id="btnClearCountrySearch" type="button" class="hidden ml-1 text-[11px] font-black text-slate-400 hover:text-white"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
               </div>
               <div id="countrySearchDropdown" class="hidden absolute right-0 mt-1.5 w-56 max-h-52 overflow-y-auto rounded-2xl bg-slate-950/98 border border-[#FACC15]/45 shadow-2xl p-1 z-50"></div>
             </div>
@@ -606,6 +629,8 @@
         <!-- SVG Map Stage -->
         <div id="mapStage" class="relative flex-1 w-full h-full flex items-center justify-center bg-[#2B7A9E]">
           <svg id="mapSvg" viewBox="0 0 960 500" class="w-full h-full block"></svg>
+          <!-- v20: instant country-name hover tooltip (desktop mouse only; inline styles so precompiled Tailwind is untouched) -->
+          <div id="mapHoverTip" style="position:absolute;left:0;top:0;z-index:30;display:none;pointer-events:none;padding:4px 10px;border-radius:9999px;background:rgba(15,23,42,0.95);border:1px solid rgba(250,204,21,0.75);color:#FEF9C3;font-size:12px;font-weight:800;line-height:1.25;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,0.38);font-family:'Fredoka','Outfit','Noto Sans KR',sans-serif;"></div>
 
           <!-- Dead-Center Precision Crosshair (+) -->
           <div id="mapCrosshair" class="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
@@ -635,9 +660,7 @@
               <div id="selectedCountryLabel" class="text-xs sm:text-sm font-black text-white truncate">Taiwan</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button id="btnCancelSelect" type="button" class="tactile-btn px-2.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-slate-300">
-                ✕
-              </button>
+              <button id="btnCancelSelect" type="button" class="tactile-btn px-2.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-slate-300"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
               <button id="btnConfirmGuess" type="button" class="tactile-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#FACC15] hover:bg-[#d2ff4d] text-slate-950 shadow-[0_4px_16px_rgba(250,204,21,0.35)]">
                 Lock In ✓
               </button>
@@ -657,7 +680,7 @@
           <span id="resultKicker" class="font-display text-[11px] font-extrabold text-[#FACC15] tracking-widest uppercase">TODAY'S RESULT</span>
           <span id="resCountdownBadge" class="text-[11px] font-bold text-slate-400">Next <strong id="resNextCountdown" class="text-slate-200 font-display">--:--:--</strong></span>
         </div>
-        <button id="btnCloseResult" type="button" class="tactile-btn w-7 h-7 rounded-full bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-300 flex items-center justify-center">✕</button>
+        <button id="btnCloseResult" type="button" class="tactile-btn w-7 h-7 rounded-full bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-300 flex items-center justify-center"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
       </div>
 
       <!-- 1. Fun Single Result Card (Persona + Top % Ranking + Score vs Average) -->
@@ -687,7 +710,7 @@
               <span class="text-[11px] font-bold text-slate-400">/ 1,000</span>
             </div>
             <div class="text-[11px] font-bold text-slate-300 mt-0.5">
-              🎯 <span id="resultBullseyeCount">0 / 5</span> · <span id="resultTotalKm" class="text-[#FACC15]">0 km</span>
+              🎯 <span id="resultBullseyeCount">0 / 5</span> · <span id="resultTotalKm" class="text-[#FACC15]">—</span>
             </div>
           </div>
 
@@ -697,7 +720,7 @@
               <span id="v9AvgPoints" class="font-display text-2xl font-black text-slate-200">540</span>
               <span class="text-[11px] font-bold text-slate-500">/ 1,000</span>
             </div>
-            <div id="v9AvgKmLine" class="text-[11px] font-semibold text-slate-400 mt-0.5">Avg 12,800 km</div>
+            <div id="v9AvgKmLine" class="text-[11px] font-semibold text-slate-400 mt-0.5">Avg —</div>
           </div>
         </div>
 
@@ -718,7 +741,7 @@
       <div id="duelSummaryBox" class="hidden mb-3 p-2.5 rounded-2xl bg-violet-500/15 border border-violet-400/35 text-xs">
         <div class="flex items-center justify-between font-extrabold mb-1.5">
           <span id="duelVerdict" class="text-[#FACC15]">🏆 YOU WIN!</span>
-          <span id="duelScoreLine" class="font-display text-white">0 km vs 12,400 km</span>
+          <span id="duelScoreLine" class="font-display text-white">— vs —</span>
         </div>
         <div id="duelRoundChips" class="flex flex-wrap items-center gap-1"></div>
       </div>
@@ -878,7 +901,7 @@
           <div class="font-display text-[10px] font-bold text-[#FACC15] tracking-widest uppercase">NON-REPEATING QUEUE</div>
           <h2 id="poolModalTitle" class="text-base sm:text-lg font-extrabold text-white">Verified Clue Pool</h2>
         </div>
-        <button id="btnClosePool" type="button" class="tactile-btn w-7 h-7 rounded-full bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-300 flex items-center justify-center">✕</button>
+        <button id="btnClosePool" type="button" class="tactile-btn w-7 h-7 rounded-full bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-300 flex items-center justify-center"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
       </div>
       <p id="poolStatusText" class="text-xs text-slate-300 leading-relaxed mb-3.5"></p>
       <div class="flex flex-col gap-2">
@@ -906,7 +929,7 @@
           <div class="font-display text-[10px] font-bold text-[#FACC15] tracking-widest uppercase">COMMUNITY CLUE LAB</div>
           <h2 id="submitModalTitle" class="text-base sm:text-lg font-extrabold text-white">Submit a 'Wait, Where?!' Fact</h2>
         </div>
-        <button id="btnCloseSubmitFact" type="button" class="tactile-btn w-7 h-7 rounded-full bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-300 flex items-center justify-center">✕</button>
+        <button id="btnCloseSubmitFact" type="button" class="tactile-btn w-7 h-7 rounded-full bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-300 flex items-center justify-center"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
       </div>
       <p id="submitModalSub" class="text-xs text-slate-300 leading-relaxed mb-3">
         Know a wild local law, movie set, map illusion, or fake origin trap? Best picks get illustrated and credited to your handle!
@@ -947,7 +970,7 @@
         <div id="factFeedbackBanner" class="hidden rounded-xl px-3 py-2 text-xs font-bold"></div>
 
         <button id="btnSubmitFactForm" type="button" class="tactile-btn w-full py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#FACC15] hover:bg-[#d2ff4d] text-slate-950 shadow-[0_6px_20px_rgba(250,204,21,0.28)]">
-          Send Plot-Twist Fact ✦
+          Send Plot-Twist Fact <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-1px;margin-left:3px;pointer-events:none"><path d="M12 1.5l2.6 6.9 6.9 2.6-6.9 2.6L12 22.5l-2.6-6.9L2.5 12l6.9-2.6z"/></svg>
         </button>
       </div>
     </div>
@@ -994,7 +1017,7 @@
       en: {
         nativeName: "English",
         roundOf: (i, n) => `ROUND ${i} / ${n}`,
-        everydayChip: "✦ Everyday Culture",
+        everydayChip: "Everyday Culture",
         plotTwistChip: "⚠️ Plot-Twist Trap",
         guideHtml: `Slide map under <strong class="text-[#FACC15]">+ Crosshair</strong> (or tap), then press <strong class="text-[#FACC15]">Lock In</strong>.`,
         countriesHint: "233 countries · Tap to pick",
@@ -1006,12 +1029,19 @@
         reset: "Reset",
         nextRound: (i, n) => `Next Round (${i}/${n}) →`,
         seePersona: "See My Persona Card →",
-        bullseyeBadge: "🎯 BULLSEYE · 0 km! Exact Country",
-        closeBadge: (km, name) => `📍 CLOSE · ${km} km from ${name}`,
-        missBadge: (pick, km) => `✕ Picked ${pick} · ${km} km off`,
+        bullseyeBadge: "🎯 BULLSEYE! Exact Country",
+        closeBadge: (distTxt, name) => `📍 CLOSE · ${name} · ${distTxt}`,
+        missBadge: (pick, distTxt) => `Picked ${pick} · ${distTxt}`,
+        kmApprox: (n) => `~${n.toLocaleString("en-US")} km`,
+        nearby: "Right next door!",
+        sameCont: (k) => `Same continent · ${k} off`,
+        diffCont: (k) => `Wrong continent! ${k} away`,
+        exactShort: "🎯 Exact!",
+        perfectTotal: "All Exact! Perfect!",
+        perfectShare: "All 5 exact — perfect round!",
         originPin: (name) => `★ Origin: ${name}`,
-        bullseyePin: (name) => `🎯 ${name} (0 km)`,
-        youPin: (name) => `✕ You: ${name}`,
+        bullseyePin: (name) => `🎯 ${name}`,
+        youPin: (name) => `You: ${name}`,
         youTrapPin: (lbl) => `⚠️ You + Trap: ${lbl}`,
         trapPin: (lbl) => `Trap: ${lbl}`,
         kicker: "YOUR ORIGIN PERSONA",
@@ -1037,14 +1067,14 @@
         submitBtnShort: "+Fact",
         submitTitle: "Submit a 'Wait, Where?!' Fact",
         submitSub: "Know a wild local law, movie set, map illusion, or fake origin trap? Best picks get illustrated & credited!",
-        submitSend: "Send Plot-Twist Fact ✦",
+        submitSend: "Send Plot-Twist Fact",
         submitThanks: "🎉 Saved! Thanks for feeding the NoWayWhere? clue vault.",
         submitMissing: "Please enter both the True Country and the Plot-Twist Fact."
       },
       ko: {
         nativeName: "한국어",
         roundOf: (i, n) => `라운드 ${i} / ${n}`,
-        everydayChip: "✦ 일상 문화 기원",
+        everydayChip: "일상 문화 기원",
         plotTwistChip: "⚠️ 상식 반전 함정",
         guideHtml: `지도를 밀어 <strong class="text-[#FACC15]">+ 조준점</strong>에 나라를 맞춘 뒤 <strong class="text-[#FACC15]">선택 완료</strong>를 누르세요.`,
         countriesHint: "233개국 · 터치해서 선택",
@@ -1056,12 +1086,19 @@
         reset: "초기화",
         nextRound: (i, n) => `다음 문제 (${i}/${n}) →`,
         seePersona: "내 눈썰미 캐릭터 카드 보기 →",
-        bullseyeBadge: "🎯 정답 적중 · 오차 0 km!",
-        closeBadge: (km, name) => `📍 아깝다! ${name}에서 ${km} km`,
-        missBadge: (pick, km) => `✕ 내 선택: ${pick} · 오차 ${km} km`,
+        bullseyeBadge: "🎯 정답 적중!",
+        closeBadge: (distTxt, name) => `📍 아깝다! ${name} · ${distTxt}`,
+        missBadge: (pick, distTxt) => `내 선택: ${pick} · ${distTxt}`,
+        kmApprox: (n) => `약 ${n.toLocaleString("en-US")} km`,
+        nearby: "바로 옆 나라!",
+        sameCont: (k) => `같은 대륙 · ${k} 차이`,
+        diffCont: (k) => `다른 대륙으로 낚임! ${k}`,
+        exactShort: "🎯 정답!",
+        perfectTotal: "올 정답! 완벽해요!",
+        perfectShare: "5문제 모두 정답! 완벽한 라운드!",
         originPin: (name) => `★ 정답: ${name}`,
-        bullseyePin: (name) => `🎯 ${name} (0 km)`,
-        youPin: (name) => `✕ 나: ${name}`,
+        bullseyePin: (name) => `🎯 ${name}`,
+        youPin: (name) => `나: ${name}`,
         youTrapPin: (lbl) => `⚠️ 함정 적중: ${lbl}`,
         trapPin: (lbl) => `함정: ${lbl}`,
         kicker: "내 눈썰미 유형 판독",
@@ -1087,14 +1124,14 @@
         submitBtnShort: "+문제제보",
         submitTitle: "나만의 'Wait, Where?!' 반전 상식 제보",
         submitSub: "황당한 현지 법, 영화 촬영지, 지도 착시, 원산지 함정을 알고 계신가요? 채택되면 일러스트와 함께 닉네임이 소개됩니다!",
-        submitSend: "반전 상식 제보 보내기 ✦",
+        submitSend: "반전 상식 제보 보내기",
         submitThanks: "🎉 제보 접수 완료! 검수 후 새 데일리 세트로 제작됩니다.",
         submitMissing: "정답 국가와 반전 상식 내용을 모두 입력해 주세요."
       },
       ja: {
         nativeName: "日本語",
         roundOf: (i, n) => `ROUND ${i} / ${n}`,
-        everydayChip: "✦ 日常カルチャー",
+        everydayChip: "日常カルチャー",
         plotTwistChip: "⚠️ どんでん返し罠",
         guideHtml: `地図を動かして <strong class="text-[#FACC15]">+ 照準</strong> に国を合わせ、<strong class="text-[#FACC15]">決定</strong> を押してください。`,
         countriesHint: "233カ国 · タップして選択",
@@ -1106,12 +1143,19 @@
         reset: "リセット",
         nextRound: (i, n) => `次の問題 (${i}/${n}) →`,
         seePersona: "診断カードを見る →",
-        bullseyeBadge: "🎯 ドンピシャ正解 · 0 km!",
-        closeBadge: (km, name) => `📍 惜しい！${name}まで ${km} km`,
-        missBadge: (pick, km) => `✕ 選択: ${pick} · 誤差 ${km} km`,
+        bullseyeBadge: "🎯 ドンピシャ正解！",
+        closeBadge: (distTxt, name) => `📍 惜しい！${name} · ${distTxt}`,
+        missBadge: (pick, distTxt) => `選択: ${pick} · ${distTxt}`,
+        kmApprox: (n) => `約${n.toLocaleString("en-US")} km`,
+        nearby: "隣の国！",
+        sameCont: (k) => `同じ大陸・${k}差`,
+        diffCont: (k) => `別の大陸！${k}`,
+        exactShort: "🎯 正解！",
+        perfectTotal: "全問正解！パーフェクト！",
+        perfectShare: "全5問正解！パーフェクトなラウンド！",
         originPin: (name) => `★ 発祥: ${name}`,
-        bullseyePin: (name) => `🎯 ${name} (0 km)`,
-        youPin: (name) => `✕ あなた: ${name}`,
+        bullseyePin: (name) => `🎯 ${name}`,
+        youPin: (name) => `あなた: ${name}`,
         youTrapPin: (lbl) => `⚠️ 罠に命中: ${lbl}`,
         trapPin: (lbl) => `罠: ${lbl}`,
         kicker: "あなたの直感タイプ診断",
@@ -1137,14 +1181,14 @@
         submitBtnShort: "+ネタ投稿",
         submitTitle: "「えっ、どこ?!」な雑学を投稿",
         submitSub: "驚きの法律・映画ロケ地・地図トリック・発祥の罠を募集中！採用された問題はハンドルネーム付きで登場します。",
-        submitSend: "雑学ネタを送信 ✦",
+        submitSend: "雑学ネタを送信",
         submitThanks: "🎉 送信完了！素敵などんでん返しネタをありがとうございます。",
         submitMissing: "正解の国と雑学の内容を入力してください。"
       },
       zh: {
         nativeName: "中文",
         roundOf: (i, n) => `第 ${i} / ${n} 题`,
-        everydayChip: "✦ 日常文化起源",
+        everydayChip: "日常文化起源",
         plotTwistChip: "⚠️ 反常识陷阱",
         guideHtml: `拖动地图将国家对准 <strong class="text-[#FACC15]">+ 准星</strong>，然后点击 <strong class="text-[#FACC15]">确认</strong>。`,
         countriesHint: "233个国家 · 点击选择",
@@ -1156,12 +1200,19 @@
         reset: "重置",
         nextRound: (i, n) => `下一题 (${i}/${n}) →`,
         seePersona: "查看我的直觉人格卡 →",
-        bullseyeBadge: "🎯 精准命中 · 误差 0 km!",
-        closeBadge: (km, name) => `📍 很接近！距 ${name} ${km} km`,
-        missBadge: (pick, km) => `✕ 你选了 ${pick} · 偏差 ${km} km`,
+        bullseyeBadge: "🎯 精准命中！",
+        closeBadge: (distTxt, name) => `📍 很接近！${name} · ${distTxt}`,
+        missBadge: (pick, distTxt) => `你选了 ${pick} · ${distTxt}`,
+        kmApprox: (n) => `约 ${n.toLocaleString("en-US")} km`,
+        nearby: "就在隔壁！",
+        sameCont: (k) => `同一大洲 · ${k}`,
+        diffCont: (k) => `被诱到另一大洲！${k}`,
+        exactShort: "🎯 命中！",
+        perfectTotal: "全对！完美！",
+        perfectShare: "5题全对！完美通关！",
         originPin: (name) => `★ 真正起源: ${name}`,
-        bullseyePin: (name) => `🎯 ${name} (0 km)`,
-        youPin: (name) => `✕ 你: ${name}`,
+        bullseyePin: (name) => `🎯 ${name}`,
+        youPin: (name) => `你: ${name}`,
         youTrapPin: (lbl) => `⚠️ 踩中陷阱: ${lbl}`,
         trapPin: (lbl) => `陷阱: ${lbl}`,
         kicker: "你的全球直觉人格卡",
@@ -1187,14 +1238,14 @@
         submitBtnShort: "+投稿冷知识",
         submitTitle: "投稿你的“Wait, Where?!”反转冷知识",
         submitSub: "知道奇趣法律、电影取景地、地图错觉或起源陷阱吗？入选题目将绘制专属贴纸并署名致谢！",
-        submitSend: "提交反转冷知识 ✦",
+        submitSend: "提交反转冷知识",
         submitThanks: "🎉 提交成功！感谢为题库贡献脑洞。",
         submitMissing: "请填写真正答案国家与反转冷知识说明。"
       },
       es: {
         nativeName: "Español",
         roundOf: (i, n) => `RONDA ${i} / ${n}`,
-        everydayChip: "✦ Cultura Cotidiana",
+        everydayChip: "Cultura Cotidiana",
         plotTwistChip: "⚠️ Giro Trampa",
         guideHtml: `Desliza el mapa bajo la <strong class="text-[#FACC15]">+ Mira</strong> y pulsa <strong class="text-[#FACC15]">Confirmar</strong>.`,
         countriesHint: "233 países · Toca para elegir",
@@ -1203,15 +1254,22 @@
         targetLocked: "País fijado",
         lockIn: "Confirmar ✓",
         world: "Mundo", europe: "Europa", asia: "Asia", oceania: "Oceanía", americas: "América", africaME: "África · OM",
-        reset: "Reset",
+        reset: "Reiniciar",
         nextRound: (i, n) => `Siguiente (${i}/${n}) →`,
         seePersona: "Ver Mi Tarjeta Persona →",
-        bullseyeBadge: "🎯 ¡PLENO · 0 km! País Exacto",
-        closeBadge: (km, name) => `📍 CERCA · a ${km} km de ${name}`,
-        missBadge: (pick, km) => `✕ Elegiste ${pick} · a ${km} km`,
+        bullseyeBadge: "🎯 ¡PLENO! País Exacto",
+        closeBadge: (distTxt, name) => `📍 CERCA · ${name} · ${distTxt}`,
+        missBadge: (pick, distTxt) => `Elegiste ${pick} · ${distTxt}`,
+        kmApprox: (n) => `~${n.toLocaleString("en-US")} km`,
+        nearby: "¡Justo al lado!",
+        sameCont: (k) => `Mismo continente · ${k}`,
+        diffCont: (k) => `¡Otro continente! ${k}`,
+        exactShort: "🎯 ¡Exacto!",
+        perfectTotal: "¡Todo exacto! ¡Perfecto!",
+        perfectShare: "¡5/5 exactos! ¡Ronda perfecta!",
         originPin: (name) => `★ Origen: ${name}`,
-        bullseyePin: (name) => `🎯 ${name} (0 km)`,
-        youPin: (name) => `✕ Tú: ${name}`,
+        bullseyePin: (name) => `🎯 ${name}`,
+        youPin: (name) => `Tú: ${name}`,
         youTrapPin: (lbl) => `⚠️ Trampa: ${lbl}`,
         trapPin: (lbl) => `Trampa: ${lbl}`,
         kicker: "TU TARJETA DE INTUICIÓN",
@@ -1237,7 +1295,7 @@
         submitBtnShort: "+Dato",
         submitTitle: "Envía un dato 'Wait, Where?!'",
         submitSub: "¿Conoces una ley curiosa, set de cine, ilusión del mapa o trampa de origen? ¡Los mejores reciben ilustración y crédito!",
-        submitSend: "Enviar Dato Sorpresa ✦",
+        submitSend: "Enviar Dato Sorpresa",
         submitThanks: "🎉 ¡Guardado! Gracias por sumar al archivo de NoWayWhere?.",
         submitMissing: "Completa el país real y la explicación del giro."
       }
@@ -2864,7 +2922,7 @@
         "note": "1992년 1월 발효 (2004년 약국 치료용 껌만 예외 허용)",
         "q": "개통 직후 지하철 출입문 센서에 껌을 붙이는 사건으로 열차가 멈추자, 1992년 일반 껌의 수입과 판매를 전국적으로 금지한 나라는?",
         "t": "싱가포르 · 1992년 껌 판매 금지법",
-        "b": "MRT 지하철 문 고장이 잇따르자 1992년 1월 전면 금지됐으며, 아시아 지도를 확대해 말레이반도 끝 노란 점(싱가포르)을 찍으면 0 km입니다!"
+        "b": "MRT 지하철 문 고장이 잇따르자 1992년 1월 전면 금지됐으며, 아시아 지도를 확대해 말레이반도 끝 노란 점(싱가포르)을 찍으면 정답입니다!"
       },
       "ja": {
         "cat": "世界の驚きの法律",
@@ -6880,13 +6938,27 @@
         }
         if (!geom || polys.length === 0) return;
 
-        let best = { area: -1, center: [0, 0] };
+        // v20 fix: spherical centroid of the largest polygon. The old planar shoelace centroid
+        // averaged antimeridian-spanning rings across ±180° (Fiji landed at -29° lon in the South
+        // Atlantic, Russia at 193° lon). d3.geoArea/geoCentroid handle the wrap correctly.
+        let best = { area: -1, center: [0, 0], poly: null };
         polys.forEach(poly => {
-          if (poly[0]) {
+          if (!poly[0]) return;
+          const polyFeat = { type: "Polygon", coordinates: poly };
+          let area = 0, cen = null;
+          try {
+            area = Math.abs(d3.geoArea(polyFeat));
+            cen = d3.geoCentroid(polyFeat);
+          } catch (e) {
             const cand = ringAreaAndCenter(poly[0]);
-            if (cand.area > best.area) best = cand;
+            area = cand.area;
+            cen = cand.center;
+          }
+          if (cen && isFinite(cen[0]) && isFinite(cen[1]) && area > best.area) {
+            best = { area, center: cen, poly };
           }
         });
+        if (!best.poly && polys[0]) best = { area: 0, center: ringAreaAndCenter(polys[0][0]).center, poly: polys[0] };
 
         countries.push({
           cid,
@@ -6894,6 +6966,7 @@
           rawName,
           enName,
           feature: { type: "Feature", id: cid, properties: { id: cid, name: enName }, geometry: geom },
+          mainPoly: best.poly,
           center: best.center,
           projCenter: [0, 0],
           dStr: "",
@@ -6909,6 +6982,83 @@
     function calcDistanceKm(fromLonLat, toLonLat) {
       const km = d3.geoDistance(fromLonLat, toLonLat) * 6371;
       return Math.max(20, Math.round(km / 10) * 10);
+    }
+
+    // ===== v20 P1(distance): 100 km rounding + country/continent feedback in 5 languages =====
+    function roundKm100(km) {
+      const n = Math.max(0, Number(km) || 0);
+      if (n < 100) return 0;
+      return Math.max(100, Math.round(n / 100) * 100);
+    }
+    function getCountryContinent(c) {
+      if (!c) return "";
+      const nm = c.enName || "";
+      const OVR = {
+        "Russia": "EU", "Turkey": "AS", "Cyprus": "EU", "N. Cyprus": "EU",
+        "Georgia": "AS", "Armenia": "AS", "Azerbaijan": "AS", "Kazakhstan": "AS",
+        "Egypt": "AF", "Malta": "EU", "Greenland": "NA", "Iceland": "EU",
+        "Trinidad and Tobago": "NA", "Cape Verde": "AF", "Seychelles": "AF", "Mauritius": "AF",
+        "Comoros": "AF", "São Tomé and Principe": "AF",
+        "Saudi Arabia": "AS", "Yemen": "AS", "Oman": "AS", "United Arab Emirates": "AS",
+        "Qatar": "AS", "Bahrain": "AS", "Kuwait": "AS", "Iraq": "AS", "Iran": "AS",
+        "Israel": "AS", "Jordan": "AS", "Lebanon": "AS", "Syria": "AS", "Palestine": "AS",
+        "Papua New Guinea": "OC", "Solomon Is.": "OC", "Palau": "OC", "Micronesia": "OC",
+        "Marshall Is.": "OC", "N. Mariana Is.": "OC", "Guam": "OC", "Nauru": "OC",
+        "Kiribati": "OC", "Tonga": "OC", "Samoa": "OC", "American Samoa": "OC",
+        "Niue": "OC", "Cook Is.": "OC", "Fr. Polynesia": "OC", "New Caledonia": "OC",
+        "Vanuatu": "OC", "Fiji": "OC", "Wallis and Futuna Is.": "OC", "Pitcairn Is.": "OC",
+        "New Zealand": "OC", "Australia": "OC", "Timor-Leste": "AS"
+      };
+      if (OVR[nm]) return OVR[nm];
+      const lon = Array.isArray(c.center) ? Number(c.center[0]) : 0;
+      const lat = Array.isArray(c.center) ? Number(c.center[1]) : 0;
+      if (lon < -120 && lat > -35 && lat < 35) return "OC"; // Pacific islands east of the dateline
+      if (lat < 37.5 && lat > -36 && lon > -18 && lon < 52) return "AF";
+      if (lat >= 36 && lon >= -25 && lon <= 45) return "EU";
+      if (lon >= 45 && lon <= 180 && lat >= -12) return "AS";
+      if (lon <= -30 && lat >= 12) return "NA";
+      if (lon <= -30 && lat < 12) return "SA";
+      if (lon >= -170 && lon <= -120 && lat >= 50) return "NA";
+      return "AS";
+    }
+    function distShortText(km) {
+      const Tt = T();
+      const r = roundKm100(km);
+      if (r <= 0) return Tt.nearby || "Right next door!";
+      return (Tt.kmApprox ? Tt.kmApprox(r) : ("~" + r.toLocaleString("en-US") + " km"));
+    }
+    function distFeedback(fromC, toC, km) {
+      const Tt = T();
+      const r = roundKm100(km);
+      if (r <= 0) return Tt.nearby || "Right next door!";
+      const approx = Tt.kmApprox ? Tt.kmApprox(r) : ("~" + r.toLocaleString("en-US") + " km");
+      const a = getCountryContinent(fromC), b = getCountryContinent(toC);
+      if (!a || !b) return approx;
+      return a === b ? Tt.sameCont(approx) : Tt.diffCont(approx);
+    }
+    function formatTotalKm(km) {
+      const Tt = T();
+      const r = roundKm100(km);
+      if (r <= 0) return Tt.perfectTotal || "All Exact! Perfect!";
+      return Tt.kmApprox ? Tt.kmApprox(r) : ("~" + r.toLocaleString("en-US") + " km");
+    }
+    function formatShareKmLine(totalKm) {
+      const l = state.lang || "en";
+      const Tt = T();
+      const r = roundKm100(totalKm);
+      if (r <= 0) return Tt.perfectShare || "All 5 exact — perfect round!";
+      const approx = Tt.kmApprox ? Tt.kmApprox(r) : ("~" + r.toLocaleString("en-US") + " km");
+      if (l === "ko") return "오차 " + approx;
+      if (l === "ja") return "誤差 " + approx;
+      if (l === "zh") return "误差 " + approx;
+      if (l === "es") return approx + " de error";
+      return approx + " off";
+    }
+    function formatKmCompact(km) {
+      const Tt = T();
+      const r = roundKm100(km);
+      if (r <= 0) return Tt.nearby || "Right next door!";
+      return Tt.kmApprox ? Tt.kmApprox(r) : ("~" + r.toLocaleString("en-US") + " km");
     }
 
     const SVG_W = 960;
@@ -6997,6 +7147,9 @@
     function currentClue() { return state.activeDeck[state.roundIdx]; }
     function clueText(clue) { return (clue.i18n && clue.i18n[state.lang]) || clue.i18n.en; }
     function cName(c) { return getCountryDisplayName(c, state.lang); }
+    // v20: inline SVG icons (PC system fonts lack ✦ U+2726 and ✕ U+2715)
+    const ICON_X_SVG = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1px;pointer-events:none"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+    const ICON_SPARK_SVG = '<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-1px;margin-right:3px;pointer-events:none"><path d="M12 1.5l2.6 6.9 6.9 2.6-6.9 2.6L12 22.5l-2.6-6.9L2.5 12l6.9-2.6z"/></svg>';
 
     function detectCountryAtMapXY(mx, my) {
       if (mx < 0 || mx > SVG_W || my < 0 || my > SVG_H) return null;
@@ -7066,6 +7219,47 @@
         hoverPill.textContent = T().countriesHint;
         dock.classList.add("hidden");
       }
+    }
+
+    // v20: instant country-name hover tooltip (desktop) — localized in all 5 languages via cName()
+    let __hoverCid = null;
+    let __hoverTipW = 0;
+    let __hoverTipH = 0;
+    function hideMapHoverTip() {
+      const tip = document.getElementById("mapHoverTip");
+      if (tip && tip.style.display !== "none") tip.style.display = "none";
+      __hoverCid = null;
+    }
+    function resetMapHoverPillText() {
+      if (state.roundLocked) return;
+      const pill = document.getElementById("mapHoverPill");
+      if (!pill) return;
+      const sel = state.selectedCid ? state.countryById[state.selectedCid] : null;
+      pill.textContent = sel ? ("📍 " + cName(sel)) : T().countriesHint;
+    }
+    function setMapHoverCountry(c, ev) {
+      if (!c || state.roundLocked) { hideMapHoverTip(); return; }
+      const name = cName(c);
+      const pill = document.getElementById("mapHoverPill");
+      if (pill) pill.textContent = "🔎 " + name;
+      const tip = document.getElementById("mapHoverTip");
+      const stage = document.getElementById("mapStage");
+      if (!tip || !stage || !ev) return;
+      if (__hoverCid !== c.cid) {
+        tip.textContent = name;
+        tip.style.display = "block";
+        __hoverCid = c.cid;
+        __hoverTipW = tip.offsetWidth || 60;
+        __hoverTipH = tip.offsetHeight || 22;
+      }
+      const sr = stage.getBoundingClientRect();
+      let x = ev.clientX - sr.left + 14;
+      let y = ev.clientY - sr.top + 14;
+      if (x + __hoverTipW > sr.width - 4) x = ev.clientX - sr.left - __hoverTipW - 12;
+      if (y + __hoverTipH > sr.height - 4) y = ev.clientY - sr.top - __hoverTipH - 12;
+      if (x < 4) x = 4;
+      if (y < 4) y = 4;
+      tip.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
     }
 
     let microNodes = { dots: [], hits: [] };
@@ -7163,8 +7357,16 @@
         // v19 perf: Path2D objects are only needed by on-demand hit testing (detectCountryAtMapXY),
         // so build them lazily instead of parsing 233 huge path strings at boot.
         c.path2d = null;
-        const b = pathGen.bounds(c.feature);
+        // v20 fix: measure/position from the largest polygon only, so antimeridian & overseas
+        // territories (Fiji, Kiribati, France, Netherlands, New Zealand, USA, Russia...) don't
+        // stretch a country's bounding box across the whole map.
+        let mainFeat = c.feature;
+        if (c.mainPoly) {
+          mainFeat = { type: "Feature", geometry: { type: "Polygon", coordinates: c.mainPoly }, properties: c.feature.properties };
+        }
+        const b = pathGen.bounds(mainFeat);
         c._geoBounds = b;
+        c._mainBounds = b;
         const bw = (b && isFinite(b[1][0])) ? (b[1][0] - b[0][0]) : 0;
         const bh = (b && isFinite(b[1][1])) ? (b[1][1] - b[0][1]) : 0;
         c.isMicro = Math.max(bw, bh) < 6.2;
@@ -7209,15 +7411,6 @@
           .attr("stroke-linejoin", "round")
           .attr("vector-effect", "non-scaling-stroke")
           .attr("class", "country-path")
-          .on("mouseenter", () => {
-            if (state.roundLocked) return;
-            document.getElementById("mapHoverPill").textContent = "🔎 " + cName(c);
-          })
-          .on("mouseleave", () => {
-            if (state.roundLocked) return;
-            const sel = state.selectedCid ? state.countryById[state.selectedCid] : null;
-            document.getElementById("mapHoverPill").textContent = sel ? ("📍 " + cName(sel)) : T().countriesHint;
-          })
           .on("pointerdown", (event) => { downPt = [event.clientX, event.clientY]; })
           .on("pointerup", (event) => {
             if (!downPt || state.roundLocked) return;
@@ -7230,12 +7423,12 @@
             centerOnMapXY(c.projCenter[0], c.projCenter[1], Math.max(currentZoomK, 2.4 * mBoost), 240);
           });
         c.el = pathEl;
+        // v20: single delegated pointermove on #mapStage reads this id for instant hover tooltip
+        try { pathEl.node().__nwwCid = c.cid; } catch (e) {}
       });
 
       // Priority City-States & Island Micro-States that show floating on-map name tags as soon as you zoom to >=2.0x!
-      const LABELED_MICRO_CIDS = new Set(["702", "344", "446", "462", "470", "048", "492", "336", "442", "096", "634", "480", "020", "674", "438"]);
       const microGroup = zoomLayer.append("g").attr("id", "microGroup");
-      const microLabelGroup = zoomLayer.append("g").attr("id", "microLabelGroup");
 
       countries.forEach(c => {
         if (!c.isMicro) return;
@@ -7260,12 +7453,9 @@
           .attr("r", 11)
           .attr("fill", "transparent")
           .style("cursor", "pointer")
-          .on("mouseenter", () => {
-            if (state.roundLocked) return;
-            document.getElementById("mapHoverPill").textContent = "🔎 " + cName(c);
-          })
           .on("pointerdown", (event) => { downPt = [event.clientX, event.clientY]; })
           .on("pointerup", onMicroTap);
+        try { hitCircle.node().__nwwCid = c.cid; } catch (e) {}
         microNodes.hits.push(hitCircle.node());
 
         // Crisp high-contrast visible neon beacon dot
@@ -7281,23 +7471,6 @@
         c.dotEl = dot;
         microNodes.dots.push(dot.node());
 
-        if (LABELED_MICRO_CIDS.has(String(c.cid))) {
-          const lbl = microLabelGroup.append("text")
-            .attr("x", c.projCenter[0] + 4.2)
-            .attr("y", c.projCenter[1] + 1.5)
-            .attr("fill", "#FFF8DB")
-            .attr("stroke", "#1E1B4B")
-            .attr("stroke-width", 2.6)
-            .attr("paint-order", "stroke")
-            .attr("font-size", "5.2px")
-            .attr("font-weight", "900")
-            .style("cursor", "pointer")
-            .style("opacity", currentZoomK >= 2.0 ? 1 : 0)
-            .text(cName(c))
-            .on("pointerdown", (event) => { downPt = [event.clientX, event.clientY]; })
-            .on("pointerup", onMicroTap);
-          c.microLblEl = lbl;
-        }
       });
 
       fxGroup = zoomLayer.append("g").attr("id", "fxGroup").style("pointer-events", "none");
@@ -7313,6 +7486,31 @@
         });
 
       svg.call(zoomBehavior);
+
+      // v20: instant desktop hover tooltip (country path / country label / micro-island hit circle).
+      // Delegated on #mapStage so it also works when the cursor is over a label drawn above the path.
+      const mapStageEl = document.getElementById("mapStage");
+      if (mapStageEl && !mapStageEl.__nwwHoverWired) {
+        mapStageEl.__nwwHoverWired = true;
+        mapStageEl.addEventListener("pointermove", (ev) => {
+          if (ev.pointerType === "touch") return;
+          if (state.roundLocked) { hideMapHoverTip(); return; }
+          let t = ev.target;
+          let cid = t && t.__nwwCid;
+          if (!cid && t && t.closest) {
+            const el = t.closest("[data-country-cid]");
+            if (el) cid = el.getAttribute("data-country-cid");
+          }
+          const hc = cid ? state.countryById[cid] : null;
+          if (hc) setMapHoverCountry(hc, ev);
+          else { hideMapHoverTip(); resetMapHoverPillText(); }
+        });
+        mapStageEl.addEventListener("pointerleave", () => {
+          hideMapHoverTip();
+          resetMapHoverPillText();
+        });
+        mapStageEl.addEventListener("pointerdown", () => { hideMapHoverTip(); }, { passive: true });
+      }
     }
 
     let __zoomTransitionTimer = 0;
@@ -7356,6 +7554,13 @@
     function jumpToRegionPreset(lon, lat, scale, activeBtnId) {
       activeRegionBtnId = activeBtnId;
       styleRegionButtons();
+      // P0.3: hide on-map continent badges immediately on continent-tab entry
+      if (scale > 1.05 && v9ContinentGroup) {
+        try {
+          __contStyleState.display = "none"; __contStyleState.opacity = 0;
+          v9ContinentGroup.style("display", "none").style("opacity", 0);
+        } catch (e) {}
+      }
       if (!svg || !zoomBehavior) return;
       if (scale <= 1.05) {
         beginZoomTransition(350);
@@ -7419,15 +7624,21 @@
 
         const apexX = 0.25 * x1 + 0.5 * mx + 0.25 * x2;
         const apexY = 0.25 * y1 + 0.5 * my + 0.25 * y2;
-        drawMapPill(apexX, apexY, distKm.toLocaleString("en-US") + " km", "rgba(30,27,75,0.96)", "#FACC15", "#FEF9C3", invK);
+        drawMapPill(apexX, apexY, distShortText(distKm), "rgba(30,27,75,0.96)", "#FACC15", "#FEF9C3", invK);
       }
 
       const placedPills = [];
       function drawPinWithPill(px, py, icon, dotFill, dotStroke, label, bgFill, borderStroke, txtFill, preferAbove) {
         const r = 7.2 * invK;
         fxGroup.append("circle").attr("cx", px).attr("cy", py).attr("r", r).attr("fill", dotFill).attr("stroke", dotStroke).attr("stroke-width", 1.5 * invK);
-        fxGroup.append("text").attr("x", px).attr("y", py + 3.0 * invK).attr("text-anchor", "middle")
-          .attr("fill", dotFill === "#22C55E" ? "#052E16" : "#ffffff").attr("font-size", (8.8 * invK) + "px").attr("font-weight", "900").text(icon);
+        if (icon === "✕") {
+          const xr = r * 0.42, sw = 1.9 * invK;
+          fxGroup.append("line").attr("x1", px - xr).attr("y1", py - xr).attr("x2", px + xr).attr("y2", py + xr).attr("stroke", "#ffffff").attr("stroke-width", sw).attr("stroke-linecap", "round");
+          fxGroup.append("line").attr("x1", px + xr).attr("y1", py - xr).attr("x2", px - xr).attr("y2", py + xr).attr("stroke", "#ffffff").attr("stroke-width", sw).attr("stroke-linecap", "round");
+        } else {
+          fxGroup.append("text").attr("x", px).attr("y", py + 3.0 * invK).attr("text-anchor", "middle")
+            .attr("fill", dotFill === "#22C55E" ? "#052E16" : "#ffffff").attr("font-size", (8.8 * invK) + "px").attr("font-weight", "900").text(icon);
+        }
 
         let ly = preferAbove ? (py - 17 * invK) : (py + 18 * invK);
         const minSep = 19 * invK;
@@ -7485,6 +7696,7 @@
 
     function confirmSelectedCountry() {
       if (state.roundLocked || !state.selectedCid) return;
+      hideMapHoverTip();
       const chosen = state.countryById[state.selectedCid];
       const clue = currentClue();
       const target = state.countryById[clue.targetCid];
@@ -7557,11 +7769,12 @@
       } else if (outcome === "close") {
         card.className = "rounded-2xl p-3.5 anim-up v18-reveal-close";
         badge.className = "font-display text-xs font-extrabold mb-1 v18-badge-close";
-        badge.textContent = T().closeBadge(distKm.toLocaleString("en-US"), cName(target));
+        badge.textContent = T().closeBadge(distFeedback(chosen, target, distKm), cName(target));
       } else {
         card.className = "rounded-2xl p-3.5 anim-up v18-reveal-miss";
         badge.className = "font-display text-xs font-extrabold mb-1 v18-badge-miss";
-        badge.textContent = T().missBadge(cName(chosen), distKm.toLocaleString("en-US"));
+        badge.innerHTML = ICON_X_SVG + " ";
+        badge.appendChild(document.createTextNode(T().missBadge(cName(chosen), distFeedback(chosen, target, distKm))));
       }
 
       if (ct.note) {
@@ -7573,9 +7786,13 @@
 
       document.getElementById("revealTitle").textContent = ct.t;
       document.getElementById("revealTakeaway").textContent = ct.b;
-      document.getElementById("mapHoverPill").textContent = distKm === 0
-        ? ("🎯 " + cName(target))
-        : ("✕ " + cName(chosen) + " → ★ " + cName(target) + " (" + distKm.toLocaleString("en-US") + " km)");
+      const __revealHoverPill = document.getElementById("mapHoverPill");
+      if (distKm === 0) {
+        __revealHoverPill.textContent = "🎯 " + cName(target);
+      } else {
+        __revealHoverPill.innerHTML = ICON_X_SVG + " ";
+        __revealHoverPill.appendChild(document.createTextNode(cName(chosen) + " → ★ " + cName(target) + " · " + distFeedback(chosen, target, distKm)));
+      }
 
       const total = state.activeDeck.length;
       const isLast = state.roundIdx >= total - 1;
@@ -7680,7 +7897,7 @@
       if (sInp) {
         const phMap = {
           en: "Find country (e.g. Singapore)",
-          ko: "나라 검색 (예: 싱가폴, 수단)",
+          ko: "나라 검색 (예: 싱가포르, 수단)",
           ja: "国名を検索 (例: シンガポール)",
           zh: "搜索国家 (如: 新加坡)",
           es: "Buscar país (ej: Singapur)"
@@ -7769,12 +7986,19 @@
         chip.textContent = t.plotTwistChip;
         chip.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#EF4444]/20 text-rose-200 border border-[#EF4444]/45";
       } else {
-        chip.textContent = t.everydayChip;
+        chip.innerHTML = ICON_SPARK_SVG + " ";
+        chip.appendChild(document.createTextNode(t.everydayChip));
         chip.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FACC15]/15 text-[#FACC15] border border-[#FACC15]/35";
       }
 
       document.getElementById("clueCardBg").style.background = clue.bg;
-      document.getElementById("clueCategoryChip").textContent = ct.cat;
+      // P1.7: category badge must follow the CURRENT round number (clue data says "ROUND 5 / 5라운드 / 第5题")
+      const rNumNow = state.roundIdx + 1;
+      const catTxt = String(ct.cat || "")
+        .replace(/^ROUND\s*\d+/i, "ROUND " + rNumNow)
+        .replace(/^\d+\s*라운드/, rNumNow + "라운드")
+        .replace(/^第\s*\d+\s*题/, "第" + rNumNow + "题");
+      document.getElementById("clueCategoryChip").textContent = catTxt;
       document.getElementById("clueArtBox").innerHTML = CLUE_SVGS[clue.id] || "";
       document.getElementById("clueCardTitle").textContent = ct.ct;
       document.getElementById("clueCardSub").textContent = ct.cs;
@@ -7808,7 +8032,8 @@
           txt = "★";
         }
         d.className = cls;
-        d.textContent = txt;
+        if (res === "missed") d.innerHTML = ICON_X_SVG;
+        else d.textContent = txt;
         wrap.appendChild(d);
         if (idx < state.roundOutcomes.length - 1) {
           const link = document.createElement("span");
@@ -7821,7 +8046,21 @@
     function renderTopBar() {
       document.getElementById("setBadge").textContent = state.duel ? ("⚔️ VS " + (state.duel.name || "ALEX").toUpperCase()) : state.setLabel;
       const sumKm = state.roundKm.reduce((a, b) => a + (Number(b) || 0), 0);
-      document.getElementById("mobileTotalKm").textContent = sumKm.toLocaleString("en-US") + " km";
+      const anyLockedNow = state.roundOutcomes.some(o => o && o !== "pending");
+      const __mTotEl = document.getElementById("mobileTotalKm");
+      const __mLblEl = document.getElementById("lblTotalMobile");
+      if (sumKm <= 0) {
+        if (anyLockedNow) {
+          if (__mLblEl) __mLblEl.textContent = "";
+          if (__mTotEl) __mTotEl.textContent = T().exactShort || "🎯 Exact!";
+        } else {
+          if (__mLblEl) __mLblEl.textContent = T().errorShort;
+          if (__mTotEl) __mTotEl.textContent = "—";
+        }
+      } else {
+        if (__mLblEl) __mLblEl.textContent = T().errorShort;
+        if (__mTotEl) __mTotEl.textContent = distShortText(sumKm);
+      }
       if (typeof refreshLiveAtlasUI === "function") { refreshLiveAtlasUI(); } else { document.getElementById("headerPoolCount").textContent = "0/35"; }
       renderPipsInto("roundPips");
       renderPipsInto("roundPipsMobile");
@@ -7847,6 +8086,7 @@
       state.selectedCid = null;
       state.roundLocked = false;
       state.revealPins = null;
+      hideMapHoverTip();
       try { document.getElementById("mapSvg").classList.remove("v18-map-locked"); } catch (e) {}
       if (fxGroup) fxGroup.selectAll("*").remove();
 
@@ -7896,9 +8136,21 @@
       return { label: d.label, clues: d.clues, isOfficial: true };
     }
 
-    function diagnosePersonaKey(totalKm, bullseyes, dodgedFinal) {
-      if (bullseyes >= 5 || (bullseyes >= 4 && totalKm <= 5000)) return "navigator";
-      if (bullseyes >= 4 || (dodgedFinal && bullseyes >= 3)) return "mythbuster";
+    function diagnosePersonaKey(totalKm, bullseyes, dodgedFinal, trapWrongs) {
+      // P1.8: "함정 면역자" (mythbuster) must actually have dodged every crowd trap
+      let tw = Math.max(0, Number(trapWrongs) || 0);
+      if (trapWrongs === undefined) {
+        try {
+          tw = state.roundOutcomes.reduce((acc, o, idx) => {
+            const cl = state.activeDeck[idx];
+            if (!cl || o === "bullseye") return acc;
+            if (cl.trapCid && String(state.roundPicks[idx]) === String(cl.trapCid)) return acc + 1;
+            return acc;
+          }, 0);
+        } catch (e) {}
+      }
+      if (tw === 0 && (bullseyes >= 5 || (bullseyes >= 4 && totalKm <= 5000))) return "navigator";
+      if (tw === 0 && (bullseyes >= 4 || (dodgedFinal && bullseyes >= 3))) return "mythbuster";
       if (bullseyes >= 3 || totalKm <= 15000) return "scout";
       if (bullseyes >= 1) return "gambler";
       return "tourist";
@@ -7947,7 +8199,13 @@
       const bullseyes = state.roundOutcomes.filter(o => o === "bullseye").length;
       const lastIdx = state.activeDeck.length - 1;
       const dodgedFinal = state.roundOutcomes[lastIdx] === "bullseye";
-      const pKey = diagnosePersonaKey(totalKm, bullseyes, dodgedFinal);
+      const trapWrongs = state.roundOutcomes.reduce((acc, o, idx) => {
+        const cl = state.activeDeck[idx];
+        if (!cl || o === "bullseye") return acc;
+        if (cl.trapCid && String(state.roundPicks[idx]) === String(cl.trapCid)) return acc + 1;
+        return acc;
+      }, 0);
+      const pKey = diagnosePersonaKey(totalKm, bullseyes, dodgedFinal, trapWrongs);
       const persona = (PERSONA_I18N[pKey] && PERSONA_I18N[pKey][state.lang]) || PERSONA_I18N[pKey].en;
       const icons = state.roundOutcomes.map(o => o === "bullseye" ? "🟢" : (o === "close" ? "🟡" : "🔴")).join("");
       const shareTag = getGlobalDailyShareTag();
@@ -7963,15 +8221,7 @@
         : l === "es"
         ? `(${bullseyes}/${state.activeDeck.length} aciertos)`
         : `(${bullseyes}/${state.activeDeck.length} Bullseyes)`;
-      const kmLbl = l === "ko"
-        ? `오차 ${totalKm.toLocaleString("en-US")} km`
-        : l === "ja"
-        ? `誤差 ${totalKm.toLocaleString("en-US")} km`
-        : l === "zh"
-        ? `误差 ${totalKm.toLocaleString("en-US")} km`
-        : l === "es"
-        ? `${totalKm.toLocaleString("en-US")} km de error`
-        : `${totalKm.toLocaleString("en-US")} km off`;
+      const kmLbl = formatShareKmLine(totalKm);
       const rareLine = (state.rarestBullseye && state.rarestBullseye.missPct >= 50)
         ? (l === "ko"
             ? `${state.rarestBullseye.icon} ${state.rarestBullseye.missPct}%가 속은 함정 격파\n`
@@ -7999,7 +8249,7 @@
       document.getElementById("resultPercentileBadge").textContent = summary.persona.pct;
       document.getElementById("resultArchetype").textContent = summary.persona.name;
       document.getElementById("resultArchetypeDesc").textContent = summary.persona.desc;
-      document.getElementById("resultTotalKm").textContent = summary.totalKm.toLocaleString("en-US") + " km";
+      document.getElementById("resultTotalKm").textContent = formatTotalKm(summary.totalKm);
       document.getElementById("resultBullseyeCount").textContent = summary.bullseyes + " / " + state.activeDeck.length;
 
       const rList = document.getElementById("resultRoundList");
@@ -8016,7 +8266,7 @@
         left.textContent = ct.ct + " → " + (targC ? cName(targC) : "");
         const right = document.createElement("span");
         right.className = km === 0 ? "font-display font-bold text-[#FACC15] shrink-0" : "font-display font-semibold text-slate-400 shrink-0";
-        right.textContent = km === 0 ? "🎯 0 km" : ((pickC ? cName(pickC) : "?") + " · " + km.toLocaleString("en-US") + " km");
+        right.textContent = km === 0 ? (T().exactShort || "🎯 Exact!") : ((pickC ? cName(pickC) : "?") + " · " + distFeedback(pickC, targC, km));
         row.appendChild(left);
         row.appendChild(right);
         rList.appendChild(row);
@@ -8039,7 +8289,7 @@
           vEl.className = "text-amber-300";
         }
         document.getElementById("duelScoreLine").textContent =
-          myKm.toLocaleString("en-US") + " km vs " + frKm.toLocaleString("en-US") + " km";
+          formatTotalKm(myKm) + " vs " + formatTotalKm(frKm);
         const chips = document.getElementById("duelRoundChips");
         chips.innerHTML = "";
         state.activeDeck.forEach((clue, idx) => {
@@ -8094,7 +8344,7 @@
           const l = document.createElement("span");
           l.textContent = "#" + (i + 1) + "  " + r.name;
           const rv = document.createElement("span");
-          rv.textContent = r.km.toLocaleString("en-US") + " km";
+          rv.textContent = formatTotalKm(r.km);
           item.appendChild(l); item.appendChild(rv);
           lb.appendChild(item);
         });
@@ -8138,7 +8388,9 @@
         nativeBtn.classList.add("hidden");
       }
 
-      document.getElementById("resultModal").classList.remove("hidden");
+      const __resModalEl = document.getElementById("resultModal");
+      __resModalEl.scrollTop = 0;
+      __resModalEl.classList.remove("hidden");
     }
 
     // --- PNG image save helper: iOS/Android native share sheet first, <a download> fallback ---
@@ -8259,7 +8511,7 @@
         ctx.fillRect(96, 110, 330, 54);
         ctx.fillStyle = "#1E1B4B";
         ctx.font = "900 28px 'Space Grotesk', sans-serif";
-        ctx.fillText("✦ NoWayWhere?  ·  " + getGlobalDailyShareTag(), 120, 147);
+        ctx.fillText("★ NoWayWhere?  ·  " + getGlobalDailyShareTag(), 120, 147);
 
         // Character Avatar
         ctx.drawImage(avatarImg, 96, 210, 210, 210);
@@ -8293,7 +8545,7 @@
 
         ctx.fillStyle = "#FACC15";
         ctx.font = "900 86px 'Space Grotesk', sans-serif";
-        ctx.fillText(summary.totalKm.toLocaleString("en-US") + " km", 136, 738);
+        ctx.fillText(formatTotalKm(summary.totalKm), 136, 738, 740);
 
         ctx.fillStyle = "#ffffff";
         ctx.font = "800 42px 'Space Grotesk', sans-serif";
@@ -8325,9 +8577,9 @@
 
           ctx.fillStyle = km === 0 ? "#FACC15" : "#fda4af";
           ctx.font = "800 33px 'Space Grotesk', 'Noto Sans KR', sans-serif";
-          const rTxt = km === 0 ? "🎯 0 km" : ((pick ? cName(pick) : "") + " · " + km.toLocaleString("en-US") + " km");
+          const rTxt = km === 0 ? (T().exactShort || "🎯 Exact!") : ((pick ? cName(pick) : "") + " · " + distFeedback(pick, targ, km));
           ctx.textAlign = "right";
-          ctx.fillText(rTxt, W - 132, y + 84);
+          ctx.fillText(rTxt, W - 132, y + 84, 560);
           ctx.textAlign = "left";
           y += 164;
         });
@@ -8499,7 +8751,7 @@
           document.getElementById("duelIntroTitle").textContent = dTitle[dl] || dTitle.en;
           document.getElementById("duelIntroSub").textContent = dSub[dl] || dSub.en;
           document.getElementById("duelIntroMetricLbl").textContent = dMetric[dl] || dMetric.en;
-          document.getElementById("duelIntroKm").textContent = state.duel.km.toLocaleString("en-US") + " km";
+          document.getElementById("duelIntroKm").textContent = formatTotalKm(state.duel.km);
           document.getElementById("btnStartDuelIntro").textContent = dBtn[dl] || dBtn.en;
           document.getElementById("duelIntroModal").classList.remove("hidden");
         }
@@ -8556,7 +8808,7 @@
           const primary = cName(c);
           const sub = state.lang === "en" ? "" : c.enName;
           const sp1 = document.createElement("span");
-          sp1.textContent = (c.isMicro ? "✦ " : "📍 ") + primary;
+          sp1.textContent = (c.isMicro ? "★ " : "📍 ") + primary;
           btn.appendChild(sp1);
           if (sub && sub !== primary) {
             const sp2 = document.createElement("span");
@@ -8691,7 +8943,7 @@
         state.duel = buildDemoDuelForCurrentDeck();
         startDeck("1v1 DUEL", state.activeDeck, true, false);
         trackEvent("duel_started", { challenger: "AI_Alex" });
-        showToastMsg("👻 1v1 Duel vs Alex (" + state.duel.km.toLocaleString("en-US") + " km)!");
+        showToastMsg("👻 1v1 Duel vs Alex (" + formatTotalKm(state.duel.km) + ")!");
       });
       document.getElementById("btnNativeShare").addEventListener("click", () => {
         const s = buildShareSummary();
@@ -8712,7 +8964,9 @@
         const todaySpec = getTodayDailySpec();
         document.getElementById("poolStatusText").textContent =
           "Today's Official Set: " + todaySpec.label + " · Solved " + state.playedIds.length + " / " + ALL_CLUES.length + " verified clues across 4 pillars (" + rem + " bonus clues remaining).";
-        document.getElementById("poolModal").classList.remove("hidden");
+        const __poolModalEl = document.getElementById("poolModal");
+        __poolModalEl.scrollTop = 0;
+        __poolModalEl.classList.remove("hidden");
       });
       document.getElementById("btnClosePool").addEventListener("click", () => document.getElementById("poolModal").classList.add("hidden"));
       document.getElementById("btnPlayTodayDaily").addEventListener("click", () => {
@@ -8803,11 +9057,11 @@
     });
   
     // =========================================================================
-    // NoWayWhere? v8: Permanent First-Try Atlas (35 unique / 210 total),
+    // NoWayWhere? v8: Permanent First-Try Atlas (233-country world map),
     // Stage 1-6 Progress %, 3-Color World Map Certificate & Countdown
     // =========================================================================
     const ATLAS_STORAGE_KEY = "nowaywhere_atlas_v8";
-    const TOTAL_ATLAS_TARGET = 210; // 6 stages x 35 unique countries
+    const TOTAL_ATLAS_TARGET = 233; // the full 233-country world map (unified with header/result wording)
     const STAGE1_TOTAL = 35;
 
     function loadAtlasMap() {
@@ -9161,7 +9415,7 @@
 
       ctx.fillStyle = "#FACC15";
       ctx.font = "700 28px 'Fredoka', 'Outfit', sans-serif";
-      ctx.fillText("✦ " + badgeTxt, 88, 122);
+      ctx.fillText("★ " + badgeTxt, 88, 122);
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "700 76px 'Fredoka', 'Outfit', sans-serif";
@@ -9351,17 +9605,32 @@
 
       // v19 perf: show the atlas modal first, then rasterize the 233-country canvas in idle time
       // (synchronous bg fill avoids a blank flash while the map paths are being drawn)
+      // v20 P0.6: before the first play the lazy world-topo.json may not be decoded yet — wait for
+      // the polygons, then redraw so the atlas is never an empty blue sea.
       try {
         const atlasCvs = document.getElementById("atlasMapCanvas");
         if (atlasCvs) {
           const actx = atlasCvs.getContext("2d");
           if (actx) { actx.fillStyle = "#2E8DB4"; actx.fillRect(0, 0, atlasCvs.width, atlasCvs.height); }
-          const drawAtlasMap = () => { try { renderAtlasCanvasTo(atlasCvs); } catch (e) {} };
-          if (!window.__atlasMapDrawScheduled) {
-            window.__atlasMapDrawScheduled = true;
-            const runAtlasDraw = () => { window.__atlasMapDrawScheduled = false; drawAtlasMap(); };
-            if (typeof requestIdleCallback === "function") requestIdleCallback(runAtlasDraw, { timeout: 400 });
-            else setTimeout(runAtlasDraw, 0);
+          const drawAtlasMap = () => {
+            try { renderAtlasCanvasTo(atlasCvs); } catch (e) {}
+            try { if (window.NWW_V16 && typeof window.NWW_V16.refresh === "function") window.NWW_V16.refresh(); } catch (e) {}
+          };
+          const haveMap = () => !!(state.countries && state.countries.length > 200);
+          if (haveMap()) {
+            if (!window.__atlasMapDrawScheduled) {
+              window.__atlasMapDrawScheduled = true;
+              const runAtlasDraw = () => { window.__atlasMapDrawScheduled = false; drawAtlasMap(); };
+              if (typeof requestIdleCallback === "function") requestIdleCallback(runAtlasDraw, { timeout: 400 });
+              else setTimeout(runAtlasDraw, 0);
+            }
+          } else {
+            let __atlasWaitTries = 0;
+            const __atlasWaitIv = setInterval(() => {
+              __atlasWaitTries++;
+              if (haveMap()) { clearInterval(__atlasWaitIv); drawAtlasMap(); }
+              else if (__atlasWaitTries > 150) { clearInterval(__atlasWaitIv); }
+            }, 80);
           }
         }
       } catch (e) {
@@ -9441,7 +9710,9 @@
         dRow.appendChild(btn);
       }
 
-      document.getElementById("atlasModal").classList.remove("hidden");
+      const __atlasModalEl = document.getElementById("atlasModal");
+      __atlasModalEl.scrollTop = 0;
+      __atlasModalEl.classList.remove("hidden");
     }
 
     function updateCountdownTick() {
@@ -9564,6 +9835,55 @@
       { id: "oce", lon: 142,  lat: -26, k: 3.1, i18n: { en: "OCEANIA", ko: "오세아니아", ja: "オセアニア", zh: "大洋洲", es: "OCEANÍA" } }
     ];
 
+    // v20: 1x world-view major country labels (curated priority order).
+    // Earlier entries win when labels collide at world view; the explicitly requested ones
+    // (South Korea, Thailand, Germany, UK, Italy, Egypt) sit early enough to always appear.
+    const WORLD_MAJOR_LABEL_CIDS = [
+      "643", // Russia
+      "124", // Canada
+      "156", // China
+      "840", // United States
+      "076", // Brazil
+      "036", // Australia
+      "356", // India
+      "392", // Japan
+      "410", // South Korea
+      "360", // Indonesia
+      "764", // Thailand
+      "818", // Egypt
+      "276", // Germany
+      "826", // United Kingdom
+      "380", // Italy
+      "250", // France
+      "724", // Spain
+      "792", // Turkey
+      "682", // Saudi Arabia
+      "364", // Iran
+      "398", // Kazakhstan
+      "484", // Mexico
+      "032", // Argentina
+      "170", // Colombia
+      "604", // Peru
+      "152", // Chile
+      "710", // South Africa
+      "566", // Nigeria
+      "180", // DR Congo
+      "231", // Ethiopia
+      "012", // Algeria
+      "804", // Ukraine
+      "616", // Poland
+      "752", // Sweden
+      "578", // Norway
+      "586", // Pakistan
+      "554", // New Zealand
+      "304", // Greenland
+      "504", // Morocco
+      "729", // Sudan
+      "450", // Madagascar
+      "704", // Vietnam
+      "608"  // Philippines
+    ];
+
     let v9ContinentGroup = null;
     let v9CountryLabelGroup = null;
     let v9SortedCountries = [];
@@ -9649,9 +9969,7 @@
           const strictlyBetter = kms.filter(k => k < roundedMyKm).length;
           const rankPos = strictlyBetter + 1;
           const todayCount = Math.max(kms.length, rankPos);
-          const topPct = (roundedMyKm <= 0 || myPts >= 1000 || strictlyBetter === 0)
-            ? 1
-            : Math.max(1, Math.min(99, Math.round((strictlyBetter / todayCount) * 100)));
+          const topPct = calcDailyRankPct(rankPos, todayCount, roundedMyKm, myPts);
           const totalCount = Array.isArray(allRows) ? Math.max(allRows.length, todayCount) : todayCount;
           let myNick = "";
           try { myNick = localStorage.getItem("ww_player_nick_v1") || ""; } catch (e) {}
@@ -9684,6 +10002,14 @@
         }
       } catch (e) {}
       return base;
+    }
+
+    // v20 unified daily percentile: (players strictly ahead) / (today's players) * 100
+    function calcDailyRankPct(rankPos, todayCount, myKm, myPts) {
+      const rk = Math.max(1, Number(rankPos) || 1);
+      const cnt = Math.max(rk, Number(todayCount) || rk);
+      if (Number(myKm) <= 0 || Number(myPts) >= 1000 || rk <= 1) return 1;
+      return Math.max(1, Math.min(99, Math.round(((rk - 1) / cnt) * 100)));
     }
 
     function loadMyStatsV9() {
@@ -9786,7 +10112,7 @@
       el.classList.remove("hidden");
     }
 
-    function recordMyDailyCompletionV9(dateKey, myPts, myKm, topPct) {
+    function recordMyDailyCompletionV9(dateKey, myPts, myKm, topPct, isLiveRank) {
       const st = loadMyStatsV9();
       if (!st.history) st.history = {};
       if (!st.history[dateKey]) {
@@ -9816,8 +10142,18 @@
         }
         st.lastDate = dateKey;
       }
-      st.bestTopPct = Math.min(Number(st.bestTopPct) || 99, topPct);
-      st.history[dateKey] = { pts: myPts, km: myKm, topPct };
+      // v20: "Best Rank" uses the same live daily-board percentile formula as today's result.
+      // Legacy point-estimate percentiles (offline fallback) are ignored once any live day exists.
+      st.history[dateKey] = { pts: myPts, km: myKm, topPct: topPct, live: !!isLiveRank };
+      let bestLive = 99, anyLive = false, bestEst = 99;
+      Object.keys(st.history).forEach(function (k) {
+        const h = st.history[k];
+        if (!h) return;
+        const tp = Math.max(1, Math.min(99, Number(h.topPct) || 99));
+        bestEst = Math.min(bestEst, tp);
+        if (h.live) { anyLive = true; bestLive = Math.min(bestLive, tp); }
+      });
+      st.bestTopPct = anyLive ? bestLive : bestEst;
       try { localStorage.setItem(V9_STATS_KEY, JSON.stringify(st)); } catch (e) {}
       syncHeaderStreakPill();
       renderV14StreakBanner(st, dateKey);
@@ -9861,7 +10197,7 @@
       } catch (e) {}
       zoomLayer.select("#v9CountryLabelGroup").remove();
       zoomLayer.select("#v9ContinentGroup").remove();
-      zoomLayer.select("#microLabelGroup").style("display", "none");
+      zoomLayer.select("#microLabelGroup").remove();
 
       v9CountryLabelGroup = zoomLayer.insert("g", "#fxGroup").attr("id", "v9CountryLabelGroup");
       v9ContinentGroup = zoomLayer.insert("g", "#fxGroup").attr("id", "v9ContinentGroup");
@@ -9874,7 +10210,18 @@
         c.v9Span = Math.max(bw, bh);
         c.v9Area = bw * bh;
       });
-      v9SortedCountries = state.countries.slice().sort((a, b) => b.v9Area - a.v9Area);
+      // v20: priority order — 1x major countries first (curated order), then everything by area
+      const majorRank = {};
+      WORLD_MAJOR_LABEL_CIDS.forEach((cid, i) => { majorRank[cid] = i; });
+      state.countries.forEach(c => {
+        const r = majorRank[String(c.cid)];
+        c._lblMajor = r !== undefined;
+        c._lblPrio = c._lblMajor ? r : (WORLD_MAJOR_LABEL_CIDS.length + 1);
+      });
+      v9SortedCountries = state.countries.slice().sort((a, b) => {
+        if (a._lblPrio !== b._lblPrio) return a._lblPrio - b._lblPrio;
+        return b.v9Area - a.v9Area;
+      });
 
       // Create label element for ALL 233 countries (zero countries omitted!)
       v9SortedCountries.forEach(c => {
@@ -9906,6 +10253,7 @@
           });
         c.v9LblEl = txt;
         c.v9LblNode = txt.node();
+        try { c.v9LblNode.__nwwCid = c.cid; } catch (e) {}
       });
 
       // Create 6 tappable Continent pills at world view (pointerdown/pointerup works reliably on iOS Safari d3.zoom!)
@@ -9945,6 +10293,24 @@
       });
 
       refreshAllV9LabelStrings();
+      // v20: label metrics may have been measured before the web font finished loading
+      // (fallback font is narrower than loaded Outfit → overlapping labels on mobile).
+      // Remeasure on font ready/loadingdone and a couple of delayed retries.
+      if (!window.__nwwLblFontReadyWired) {
+        window.__nwwLblFontReadyWired = true;
+        const remeasureLabels = () => {
+          try {
+            window.__nwwLblFontReady = false;
+            state.countries.forEach(c => { c._lblRatio = undefined; });
+            refreshAllV9LabelStrings();
+          } catch (e) {}
+        };
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasureLabels);
+        if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", remeasureLabels);
+        setTimeout(remeasureLabels, 500);
+        setTimeout(remeasureLabels, 1500);
+        setTimeout(remeasureLabels, 3500);
+      }
       if (!window.__v9ResizeWired) {
         window.__v9ResizeWired = true;
         window.addEventListener("resize", () => {
@@ -9979,6 +10345,33 @@
       }
     }
 
+    // v20: exact label width in the map's real SVG font using an off-screen <text> node
+    // (canvas measureText disagreed with the loaded web font on mobile → overlapping labels).
+    let __lblMeasureEl = null;
+    function __labelWidthRatio(text) {
+      try {
+        if (!__lblMeasureEl) {
+          const svgEl = document.getElementById("mapSvg");
+          if (!svgEl) return Math.max(1, text.length) * 0.58;
+          const el = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          el.setAttribute("aria-hidden", "true");
+          el.setAttribute("font-weight", "800");
+          el.setAttribute("font-size", "100");
+          el.setAttribute("x", "-9999");
+          el.setAttribute("y", "-9999");
+          el.style.visibility = "hidden";
+          el.style.pointerEvents = "none";
+          svgEl.appendChild(el);
+          __lblMeasureEl = el;
+        }
+        __lblMeasureEl.textContent = text;
+        const w = __lblMeasureEl.getComputedTextLength() / 100;
+        return isFinite(w) && w > 0 ? w : Math.max(1, text.length) * 0.58;
+      } catch (e) {
+        return Math.max(1, text.length) * 0.58;
+      }
+    }
+
     // v19 perf: direct DOM writes with change detection (skips redundant style/attr sets every zoom frame)
     function __setLblHidden(node) {
       const st = node.__v9lbl || (node.__v9lbl = {});
@@ -9986,20 +10379,32 @@
         node.style.display = "none";
         node.style.opacity = "0";
         st.vis = false;
+        st.op = 0; // keep cached opacity in sync so the next show restores it (was stuck at 0)
       }
     }
-    function __setLblShown(node, svgFontSize, svgStrokeW, fill, opacity) {
+    function __setLblShown(node, svgX, svgY, svgFontSize, svgStrokeW, fill, opacity) {
       const st = node.__v9lbl || (node.__v9lbl = {});
       if (st.vis !== true) { node.style.display = "inline"; st.vis = true; }
+      if (st.x !== svgX) { node.setAttribute("x", svgX); st.x = svgX; }
+      if (st.y !== svgY) { node.setAttribute("y", svgY); st.y = svgY; }
       if (st.fs !== svgFontSize) { node.setAttribute("font-size", svgFontSize); st.fs = svgFontSize; }
       if (st.sw !== svgStrokeW) { node.setAttribute("stroke-width", svgStrokeW); st.sw = svgStrokeW; }
       if (st.fill !== fill) { node.setAttribute("fill", fill); st.fill = fill; }
-      if (st.op !== opacity) { node.style.opacity = opacity; st.op = opacity; }
+      { const opStr = String(opacity); if (node.style.opacity !== opStr) node.style.opacity = opStr; st.op = opacity; }
     }
     let __contStyleState = { display: null, opacity: null };
     const __pillTransformCache = {};
     window.updateProgressiveMapLabels = function(transform) {
       if (!v9SortedCountries.length) return;
+      // v20: if the Outfit webfont became available after the first layout, drop cached label widths once
+      if (!window.__nwwLblFontReady && typeof document !== "undefined" && document.fonts && document.fonts.check) {
+        try {
+          if (document.fonts.check("800 16px Outfit")) {
+            window.__nwwLblFontReady = true;
+            for (let fi = 0; fi < state.countries.length; fi++) state.countries[fi]._lblRatio = undefined;
+          }
+        } catch (e) {}
+      }
       const k = (transform && transform.k) ? transform.k : (currentZoomK || 1);
       const tx = (transform && typeof transform.x === "number") ? transform.x : 0;
       const ty = (transform && typeof transform.y === "number") ? transform.y : 0;
@@ -10009,9 +10414,10 @@
       const isMobileMap = cssPerSvg < 0.72;
       const effK = k * cssPerSvg; // TRUE visual zoom factor in real CSS pixels!
 
-      // 1. Continent pills visible at world view, fade out smoothly once zoomed in
-      const contFadeStart = isMobileMap ? 1.45 : 1.35;
-      const contFadeEnd = isMobileMap ? 2.25 : 1.85;
+      // 1. Continent pills visible at world view ONLY; disappear as soon as the map is zoomed
+      // (or a continent tab is used) so they never cover country labels (P0.3).
+      const contFadeStart = 1.04;
+      const contFadeEnd = 1.22;
       if (v9ContinentGroup) {
         const pillScale = 1 / Math.max(0.46, Math.min(1.0, cssPerSvg)) / Math.pow(Math.max(1, k), 0.65);
         const psTxt = pillScale.toFixed(3);
@@ -10037,19 +10443,53 @@
         }
       }
 
-      // 2. TRUE CSS-PIXEL country labels across ALL 233 countries (always 12px-13.5px readable on mobile & desktop!)
+      // 2. TRUE CSS-PIXEL country labels across ALL 233 countries (always ~11-13px readable on mobile & desktop!)
       const targetCssPx = isMobileMap
         ? (k < 2.2 ? 11.5 : (k < 5.5 ? 12.5 : 13.2))
         : (k < 2.0 ? 10.8 : (k < 4.5 ? 11.6 : 12.4));
       const svgFontSize = (targetCssPx / effK).toFixed(3) + "px";
       const svgStrokeW = ((isMobileMap ? 3.2 : 2.8) / effK).toFixed(3) + "px";
 
-      const minCssX = vb.minX * cssPerSvg - 60;
-      const maxCssX = vb.maxX * cssPerSvg + 60;
-      const minCssY = vb.minY * cssPerSvg - 30;
-      const maxCssY = vb.maxY * cssPerSvg + 30;
+      // v20: addressable map rectangle in real CSS pixels (the 960x500 viewBox region — not the
+      // letterbox padding, so labels can't drift behind the toolbar above the map).
+      const viewL = 0, viewR = SVG_W * cssPerSvg;
+      const viewT = 0, viewB = SVG_H * cssPerSvg;
+      const edgePad = 3;
 
       const placed = [];
+
+      // v20: reserve visible continent pill boxes at world view so 1x major labels don't sit under them
+      const pillsVisible = k < contFadeEnd && !state.roundLocked;
+      if (pillsVisible) {
+        const pillScale = 1 / Math.max(0.46, Math.min(1.0, cssPerSvg)) / Math.pow(Math.max(1, k), 0.65);
+        CONTINENT_HUBS.forEach(h => {
+          if (!h.xy) return;
+          const s = h.i18n[state.lang] || h.i18n.en;
+          const pcw = /[^\u0001-ÿ]/.test(s) ? 11.5 : 7.0;
+          const pw = Math.max(76, s.length * pcw + 22) * pillScale * cssPerSvg;
+          const ph = 22 * pillScale * cssPerSvg;
+          const hcx = (h.xy[0] * k + tx) * cssPerSvg;
+          const hcy = (h.xy[1] * k + ty) * cssPerSvg;
+          placed.push({ x0: hcx - pw / 2 - 1, x1: hcx + pw / 2 + 1, y0: hcy - ph / 2 - 1, y1: hcy + ph / 2 + 1 });
+        });
+      }
+
+      // v20: reserve every visible micro marker dot box so labels are offset around the dots
+      // instead of overlapping them (Montenegro, Kosovo, North Macedonia, Caribbean islands...).
+      const uiComp = 1 / Math.max(0.40, Math.min(1.0, cssPerSvg));
+      const dotCssR = Math.max(2.9, 3.9 * uiComp * Math.pow(Math.max(1, k), 0.22) * cssPerSvg);
+      const reserveDots = true; // v20: reserve micro marker dots at EVERY zoom level so a big-country
+      // label can never sit on top of a micro dot and steal its hover/click hit circle (e.g. Singapore).
+      for (let di = 0; reserveDots && di < state.countries.length; di++) {
+        const dc = state.countries[di];
+        if (!dc.isMicro) continue;
+        const dx = (dc.projCenter[0] * k + tx) * cssPerSvg;
+        const dy = (dc.projCenter[1] * k + ty) * cssPerSvg;
+        if (dx < viewL - 8 || dx > viewR + 8 || dy < viewT - 8 || dy > viewB + 8) continue;
+        const dr = dotCssR + (k >= 1.8 ? 0.5 : 0.8);
+        placed.push({ x0: dx - dr, x1: dx + dr, y0: dy - dr, y1: dy + dr, dot: true });
+      }
+
       // Always guarantee the currently selected country's label is placed first so the user sees what they tapped!
       const ordered = state.selectedCid
         ? [state.countryById[state.selectedCid], ...v9SortedCountries.filter(x => x && x.cid !== state.selectedCid)].filter(Boolean)
@@ -10064,59 +10504,136 @@
         const isSelected = state.selectedCid === c.cid;
         const realCssSpan = c.v9Span * effK; // Country's real pixel width/height on the user's phone/PC screen!
 
-        // Progressive appearance in real screen pixels:
-        // - Major countries appear as soon as >= 20px wide on screen
-        // - Medium countries appear once zoomed to continent level (realCssSpan >= 10px)
-        // - Small & micro-states appear once zoomed further in (effK >= 2.1 or k >= 5.8)
+        // v20 progressive tiers (screen CSS px):
+        // - 1x world view: curated major countries only (clean map)
+        // - k>=1.5: medium countries join; k>=2.5: small countries; k>=4: tiny lands; k>=7: all micro-states
         const eligible = isSelected
-          || (k >= 1.18 && realCssSpan >= 20)
-          || (k >= 2.2 && realCssSpan >= 10)
-          || (effK >= 2.1)
-          || (k >= 5.8);
-
+          || (c._lblMajor && k >= 1.0)
+          || (k >= 1.5 && realCssSpan >= 14)
+          || (k >= 2.5 && realCssSpan >= 6)
+          || (k >= 4.0 && realCssSpan >= 2)
+          || (k >= 7.0);
         if (!eligible) {
           __setLblHidden(node);
           continue;
         }
 
-        // Convert to real CSS pixels for accurate collision detection on any screen width!
-        const vx = c.projCenter[0] * k + tx;
-        const vy = c.projCenter[1] * k + ty;
-        const px = vx * cssPerSvg;
-        const py = vy * cssPerSvg;
+        // Projected centroid in real CSS pixels
+        const px = (c.projCenter[0] * k + tx) * cssPerSvg;
+        const py = (c.projCenter[1] * k + ty) * cssPerSvg;
 
-        if (px < minCssX || px > maxCssX || py < minCssY || py > maxCssY) {
+        // Screen-space bounding box of the main landmass polygon (handles partial visibility)
+        const mb = c._mainBounds;
+        let vx0 = viewL, vx1 = viewL, vy0 = viewT, vy1 = viewT, hasBox = false;
+        if (mb && isFinite(mb[0][0])) {
+          hasBox = true;
+          const bx0 = (mb[0][0] * k + tx) * cssPerSvg;
+          const by0 = (mb[0][1] * k + ty) * cssPerSvg;
+          const bx1 = (mb[1][0] * k + tx) * cssPerSvg;
+          const by1 = (mb[1][1] * k + ty) * cssPerSvg;
+          vx0 = Math.max(viewL, bx0); vx1 = Math.min(viewR, bx1);
+          vy0 = Math.max(viewT, by0); vy1 = Math.min(viewB, by1);
+        }
+        const visW = vx1 - vx0, visH = vy1 - vy0;
+        const centerInView = px >= viewL && px <= viewR && py >= viewT && py <= viewB;
+        const areaVisible = hasBox && visW > 2 && visH > 2;
+        // v20: show the label when ANY part of the country is visible — not only when its centroid is on screen
+        if (!isSelected && !centerInView && !areaVisible) {
           __setLblHidden(node);
           continue;
         }
 
         const labelStr = cName(c);
-        const cw = /[^-ÿ]/.test(labelStr) ? (targetCssPx * 0.96) : (targetCssPx * 0.58);
-        const boxW = labelStr.length * cw + 8;
+        let ratio = c._lblRatio;
+        if (!isFinite(ratio) || c._lblRatioText !== labelStr) {
+          ratio = __labelWidthRatio(labelStr);
+          c._lblRatio = ratio; c._lblRatioText = labelStr;
+        }
+        // v20: box = measured text width + halo padding (stroke halo ~1.5px each side + 1px gap)
+        const boxW = ratio * targetCssPx + 6;
         const boxH = targetCssPx + 5;
-        const x0 = px - boxW / 2, x1 = px + boxW / 2;
-        const y0 = py - boxH / 2, y1 = py + boxH / 2;
+        const hw = boxW / 2, hh = boxH / 2;
 
-        let collides = false;
-        if (!isSelected) {
+        const minCx = viewL + edgePad + hw, maxCx = viewR - edgePad - hw;
+        const minCy = viewT + edgePad + hh, maxCy = viewB - edgePad - hh;
+        const clampCx = (x) => minCx > maxCx ? (viewL + viewR) / 2 : (x < minCx ? minCx : (x > maxCx ? maxCx : x));
+        const clampCy = (y) => minCy > maxCy ? (viewT + viewB) / 2 : (y < minCy ? minCy : (y > maxCy ? maxCy : y));
+        // v20: a micro-state label is offset around its own dot, so it may pass near a neighbouring
+        // marker dot; only other labels/pills block it. Big-country labels still avoid all dots.
+        const ignoreDots = !!c.isMicro;
+        const hitPlaced = (cx, cy) => {
+          const lx0 = cx - hw - 0.5, lx1 = cx + hw + 0.5, ly0 = cy - hh - 0.5, ly1 = cy + hh + 0.5;
           for (let j = 0; j < placed.length; j++) {
-            const b = placed[j];
-            if (x0 < b.x1 && x1 > b.x0 && y0 < b.y1 && y1 > b.y0) {
-              collides = true;
-              break;
+            const b2 = placed[j];
+            if (ignoreDots && b2.dot) continue;
+            if (lx0 < b2.x1 && lx1 > b2.x0 && ly0 < b2.y1 && ly1 > b2.y0) return true;
+          }
+          return false;
+        };
+
+        let chosen = null;
+        if (c.isMicro) {
+          // v20: marker dot exists → offset the label around the dot (right → above → below → left)
+          const gap = dotCssR + 3;
+          const cands = [
+            [clampCx(px + gap + hw), clampCy(py)],
+            [clampCx(px), clampCy(py - gap - hh)],
+            [clampCx(px), clampCy(py + gap + hh)],
+            [clampCx(px - gap - hw), clampCy(py)],
+            [clampCx(px + gap + hw), clampCy(py - gap - hh)],
+            [clampCx(px + gap + hw), clampCy(py + gap + hh)],
+            [clampCx(px - gap - hw), clampCy(py - gap - hh)],
+            [clampCx(px - gap - hw), clampCy(py + gap + hh)],
+            [clampCx(px), clampCy(py - gap - hh * 3)],
+            [clampCx(px), clampCy(py + gap + hh * 3)]
+          ];
+          if (isSelected) chosen = cands[0];
+          else {
+            for (let ci = 0; ci < cands.length; ci++) {
+              if (!hitPlaced(cands[ci][0], cands[ci][1])) { chosen = cands[ci]; break; }
+            }
+          }
+        } else {
+          // v20: if the centroid is off-screen but part of the country is visible, anchor at the
+          // centre of the visible portion (vx0..vx1, vy0..vy1) and clamp the label inside the viewport.
+          let baseX = px, baseY = py;
+          if (!centerInView && hasBox) {
+            baseX = (vx0 + vx1) / 2;
+            baseY = (vy0 + vy1) / 2;
+          }
+          const bx = clampCx(baseX), by = clampCy(baseY);
+          // Small nudge candidates so neighbouring countries can both show their names
+          const nvy = boxH + 2.5, nhx = boxW * 0.5 + 2;
+          const cands = [
+            [bx, by],
+            [bx, by - nvy], [bx, by + nvy],
+            [bx - nhx, by], [bx + nhx, by],
+            [bx, by - 2 * nvy], [bx, by + 2 * nvy],
+            [bx - nhx, by - nvy], [bx + nhx, by - nvy],
+            [bx - nhx, by + nvy], [bx + nhx, by + nvy],
+            [bx - nhx, by - 2 * nvy], [bx + nhx, by - 2 * nvy],
+            [bx - nhx, by + 2 * nvy], [bx + nhx, by + 2 * nvy],
+            [bx, by - 3 * nvy], [bx, by + 3 * nvy]
+          ];
+          if (isSelected) chosen = [bx, by];
+          else {
+            for (let ci = 0; ci < cands.length; ci++) {
+              const cx = clampCx(cands[ci][0]), cy = clampCy(cands[ci][1]);
+              if (!hitPlaced(cx, cy)) { chosen = [cx, cy]; break; }
             }
           }
         }
-        if (collides) {
+        if (!chosen) {
           __setLblHidden(node);
           continue;
         }
 
-        placed.push({ x0, x1, y0, y1 });
-        __setLblShown(node, svgFontSize, svgStrokeW, isSelected ? "#C2410C" : "#1E1B4B", isSelected ? 1 : 0.96);
+        placed.push({ x0: chosen[0] - hw, x1: chosen[0] + hw, y0: chosen[1] - hh, y1: chosen[1] + hh });
+        const sx = ((chosen[0] / cssPerSvg - tx) / k).toFixed(2) + "px";
+        const sy = ((chosen[1] / cssPerSvg - ty) / k).toFixed(2) + "px";
+        __setLblShown(node, sx, sy, svgFontSize, svgStrokeW, isSelected ? "#C2410C" : "#1E1B4B", isSelected ? 1 : 0.96);
       }
     };
-
     // -------------------------------------------------------------------------
     // GeoSports-Style 5-Round Detail Review Map (오답노트 디테일 맵)
     // -------------------------------------------------------------------------
@@ -10285,7 +10802,7 @@
           if (showLabels) {
             const ax = 0.25 * p1[0] + 0.5 * mx + 0.25 * p2[0];
             const ay = 0.25 * p1[1] + 0.5 * my + 0.25 * p2[1];
-            const dTxt = "+" + km.toLocaleString("en-US") + " km";
+            const dTxt = distShortText(km);
             ctx.font = "800 13px 'Space Grotesk', sans-serif";
             const tw = ctx.measureText(dTxt).width + 16;
             ctx.fillStyle = "rgba(30, 27, 75, 0.95)";
@@ -10324,7 +10841,7 @@
           ctx.fillText(ansLbl, p2[0], p2[1] - 25);
 
           if (p1 && pick && pick.cid !== targ.cid) {
-            const myLbl = "✕ " + cName(pick);
+            const myLbl = "× " + cName(pick);
             const mw = ctx.measureText(myLbl).width + 18;
             ctx.fillStyle = "rgba(127, 29, 29, 0.95)";
             ctx.fillRect(p1[0] - mw / 2, p1[1] + 15, mw, 22);
@@ -10398,7 +10915,7 @@
         ctx.textBaseline = "alphabetic";
         ctx.fillStyle = "#FACC15";
         ctx.font = "900 32px 'Space Grotesk', sans-serif";
-        ctx.fillText("✦ NoWayWhere?  ·  " + getGlobalDailyShareTag(), 88, 118, 904);
+        ctx.fillText("★ NoWayWhere?  ·  " + getGlobalDailyShareTag(), 88, 118, 904);
 
         // Top % pill (auto-sized to text)
         ctx.font = "900 28px 'Space Grotesk', sans-serif";
@@ -10449,9 +10966,9 @@
 
         ctx.fillStyle = "#FACC15";
         ctx.font = "700 24px 'Space Grotesk', sans-serif";
-        ctx.fillText("🎯 " + summary.bullseyes + "/5  ·  " + summary.totalKm.toLocaleString("en-US") + " km", 122, 618, 368);
+        ctx.fillText("🎯 " + summary.bullseyes + "/5 · " + formatTotalKm(summary.totalKm), 122, 618, 368);
         ctx.fillStyle = "#94a3b8";
-        ctx.fillText((l === "ko" ? "평균 오차 " : "Avg ") + cr.avgKm.toLocaleString("en-US") + " km", 590, 618, 368);
+        ctx.fillText((l === "ko" ? "평균 오차 " : "Avg ") + distShortText(cr.avgKm), 590, 618, 368);
 
         // Spoiler-Free 5-Round Score Breakdown Panel (replaces spoiler world map!)
         const panelX = 88, panelY = 690, panelW = 904, panelH = 540;
@@ -10523,7 +11040,7 @@
 
           ctx.fillStyle = "#94a3b8";
           ctx.font = "700 20px 'Space Grotesk', sans-serif";
-          const distLabel = out === "bullseye" ? "0 km" : (km.toLocaleString("en-US") + " km");
+          const distLabel = out === "bullseye" ? (T().exactShort || "🎯 Exact!") : formatKmCompact(km);
           ctx.fillText(distLabel, panelX + panelW - 44, y + 29, 98);
         }
 
@@ -10848,18 +11365,18 @@
 
           const badgeIcon = out === "bullseye" ? "🟢" : (out === "close" ? "🟡" : "🔴");
           const distStr = out === "bullseye"
-            ? (l === "ko" ? "0 km 정답!" : "0 km Exact!")
-            : ("+" + km.toLocaleString("en-US") + " km");
+            ? (T().exactShort || "🎯 Exact!")
+            : distFeedback(pick, targ, km);
           const pickName = pick ? cName(pick) : "—";
           const targName = targ ? cName(targ) : "—";
           const routeHtml = out === "bullseye"
             ? `<span class="text-[#FACC15] font-extrabold">★ ${targName}</span>`
-            : `<span class="text-rose-300 font-bold">✕ ${pickName}</span> <span class="text-slate-500">→</span> <span class="text-[#FACC15] font-extrabold">★ ${targName}</span>`;
+            : `<span class="text-rose-300 font-bold">${ICON_X_SVG} ${pickName}</span> <span class="text-slate-500">→</span> <span class="text-[#FACC15] font-extrabold">★ ${targName}</span>`;
 
           card.innerHTML = `
             <div class="flex items-center justify-between gap-2 text-xs">
               <div class="font-extrabold text-white truncate">${badgeIcon} Q${idx + 1}. ${ct.ct}</div>
-              <div class="font-display font-black shrink-0 ${out === "bullseye" ? "text-[#FACC15]" : "text-rose-300"}">${distStr} <span class="text-slate-400 font-bold text-[10px]">(${pts}pt)</span></div>
+              <div class="font-display font-black shrink-0 ${out === "bullseye" ? "text-[#FACC15]" : "text-rose-300"}">${distStr} <span class="text-slate-400 font-bold text-[10px]">(${pts}/${l === "ko" ? "200점" : "200pt"})</span></div>
             </div>
             <div class="text-[11px] mt-1">${routeHtml}</div>
             <div class="text-[11px] text-slate-300 mt-1 leading-snug">${ct.b || ""}</div>
@@ -10899,7 +11416,7 @@
         // Immediate baseline crowd stats, then upgrade asynchronously if Supabase is connected
         const applyCrowdAndStats = (cr) => {
           v9LastCrowd = cr;
-          const myStats = recordMyDailyCompletionV9(spec.dateKey, myPts, summary.totalKm, cr.topPct);
+          const myStats = recordMyDailyCompletionV9(spec.dateKey, myPts, summary.totalKm, cr.topPct, Boolean(cr.rankPos && cr.liveToday));
 
           const hasLiveRank = Boolean(cr.rankPos && cr.liveToday);
           const topPill = document.getElementById("v9TopPctPill");
@@ -10914,7 +11431,7 @@
           if (avgPtsEl) avgPtsEl.textContent = cr.avgPts.toLocaleString("en-US");
           const avgKmEl = document.getElementById("v9AvgKmLine");
           if (avgKmEl) {
-            avgKmEl.textContent = (l === "ko" ? "평균 오차 " : "Avg ") + cr.avgKm.toLocaleString("en-US") + " km";
+            avgKmEl.textContent = (l === "ko" ? "평균 오차 " : "Avg ") + distShortText(cr.avgKm);
           }
 
           const diff = myPts - cr.avgPts;
@@ -10991,7 +11508,7 @@
               left.textContent = (medals[idx] || ((idx + 1) + ".")) + " " + item.nick + youTag;
               const right = document.createElement("span");
               right.className = "font-display shrink-0 text-[11px]";
-              right.textContent = item.km.toLocaleString("en-US") + " km · 🎯" + item.bullseyes + "/5";
+              right.textContent = formatTotalKm(item.km) + " · 🎯" + item.bullseyes + "/5";
               row.appendChild(left);
               row.appendChild(right);
               rkList.appendChild(row);
@@ -11044,7 +11561,7 @@
             const shareTag = getGlobalDailyShareTag();
             const compactDots = state.roundOutcomes.map(o => o === "bullseye" ? "🟢" : (o === "close" ? "🟡" : "🔴")).join("");
             const hitsWord = l === "ko" ? "정답" : l === "ja" ? "正解" : l === "zh" ? "命中" : l === "es" ? "aciertos" : "Bullseyes";
-            const kmWord = l === "ko" ? ("오차 " + summary.totalKm.toLocaleString("en-US") + " km") : (summary.totalKm.toLocaleString("en-US") + " km off");
+            const kmWord = formatShareKmLine(summary.totalKm);
             const msg = "🌍 NoWayWhere? " + shareTag + "\n" +
               compactDots + " (" + summary.bullseyes + "/" + state.activeDeck.length + " " + hitsWord + ")\n" +
               "✈️ " + kmWord + "\n" +
@@ -11125,7 +11642,7 @@
           TARGET SCORE TO BEAT
         </div>
         <div id="duelIntroKm" class="font-display text-4xl font-black text-[#FACC15]">
-          0 km
+          —
         </div>
       </div>
       <button id="btnStartDuelIntro" type="button" class="tactile-btn w-full py-3.5 rounded-2xl text-sm font-black bg-[#FACC15] hover:bg-[#d5ff4a] text-slate-950 shadow-lg">
@@ -11155,7 +11672,7 @@
           <div id="atlasKicker" class="font-display text-[10px] font-bold text-[#FACC15] tracking-widest uppercase">WORLD ATLAS · STAGE 1 / 6</div>
           <h2 id="atlasTitle" class="text-base sm:text-lg font-extrabold text-white">Your Plot-Twist World Map</h2>
         </div>
-        <button id="btnCloseAtlas" type="button" class="tactile-btn w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-bold shrink-0">✕</button>
+        <button id="btnCloseAtlas" type="button" class="tactile-btn w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-bold shrink-0"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
       </div>
 
       <!-- v16 Total Score & Fairness Stats -->
@@ -11196,7 +11713,7 @@
         <div class="rounded-2xl p-3 bg-white/[0.04] border border-white/10">
           <div id="lblAtlasProg" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">MAP COMPLETED</div>
           <div id="atlasProgressPct" class="font-display text-2xl font-black text-[#FACC15] leading-tight">0.0%</div>
-          <div id="atlasProgressSub" class="text-[11px] text-slate-300 font-semibold">0 / 210 countries</div>
+          <div id="atlasProgressSub" class="text-[11px] text-slate-300 font-semibold">0 / 233 countries</div>
         </div>
         <div class="rounded-2xl p-3 bg-white/[0.04] border border-white/10">
           <div id="lblAtlasAcc" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ACCURACY</div>
@@ -11778,12 +12295,12 @@
           repairChip: "🔥 Chain Recovery",
           repairRoundLabel: (rec) => rec > 0 ? ("🔥 Chain recovery " + rec + " in a row") : "✨ Chain recovery started",
           repairBanner: (name, rec) => rec > 0 ? ("🔥 Chain recovery " + rec + " in a row · " + name + " · ends on a wrong answer") : ("✨ Chain recovery · " + name + " · ends on a wrong answer"),
-          repairSuccessNote: (rec) => "✅ Recovered! Marked green (+50 pts) · 🔥 Chain recovery " + rec + " in a row!",
-          upgradeSuccessNote: (rec) => "✅ Upgraded! Completed in green (+75 pts) · 🔥 Chain recovery " + rec + " in a row!",
+          repairSuccessNote: (rec) => "✅ Recovered! Marked green (+100 pts) · 🔥 Chain recovery " + rec + " in a row!",
+          upgradeSuccessNote: (rec) => "✅ Upgraded! Completed in green (+150 pts) · 🔥 Chain recovery " + rec + " in a row!",
           repairFailNote: "❌ Wrong answer — this Retry Pass ends here.",
           repairSessionEndNote: "🏆 No red or yellow countries left — this Retry Pass session has ended.",
-          recoveredBadge: "♻️ RECOVERED · Green restored (+50 pts)",
-          upgradedBadge: "✨ CLOSE COMPLETE · Upgraded to green (+75 pts)",
+          recoveredBadge: "♻️ RECOVERED · Green restored (+100 pts)",
+          upgradedBadge: "✨ CLOSE COMPLETE · Upgraded to green (+150 pts)",
           backToAtlasBtn: "🗺️ Back to World Atlas",
           nextRedBtn: (rec) => "🔥 Next recovery question → (chain " + rec + ")",
           continueSessionBanner: (rec) => "🔥 Chain recovery " + rec + " in a row — resume your ongoing recovery session!",
@@ -11815,12 +12332,12 @@
           repairChip: "🔥 연쇄 복구 (서바이벌)",
           repairRoundLabel: (rec) => rec > 0 ? ("🔥 연쇄 복구 " + rec + "연속 중") : "✨ 연쇄 복구 시작",
           repairBanner: (name, rec) => rec > 0 ? ("🔥 연쇄 복구 " + rec + "연속 중 · " + name + " · 틀리면 종료") : ("✨ 연쇄 복구 시작 · " + name + " · 틀리면 종료"),
-          repairSuccessNote: (rec) => "✅ 복구 성공! 지도에 초록색으로 복구됐어요 (+50점) · 🔥 연쇄 복구 " + rec + "연속 중!",
-          upgradeSuccessNote: (rec) => "✅ 승격 성공! 지도에 초록색으로 완성됐어요 (+75점) · 🔥 연쇄 복구 " + rec + "연속 중!",
+          repairSuccessNote: (rec) => "✅ 복구 성공! 지도에 초록색으로 복구됐어요 (+100점) · 🔥 연쇄 복구 " + rec + "연속 중!",
+          upgradeSuccessNote: (rec) => "✅ 승격 성공! 지도에 초록색으로 완성됐어요 (+150점) · 🔥 연쇄 복구 " + rec + "연속 중!",
           repairFailNote: "❌ 오답 — 이번 복구권은 여기서 종료됩니다.",
           repairSessionEndNote: "🏆 남은 빨간·노란 나라가 없어 이 복구권 세션이 종료됐어요.",
-          recoveredBadge: "♻️ 복구 성공 · 초록색 복원 (+50점)",
-          upgradedBadge: "✨ 근접 완성 · 초록색 승격 (+75점)",
+          recoveredBadge: "♻️ 복구 성공 · 초록색 복원 (+100점)",
+          upgradedBadge: "✨ 근접 완성 · 초록색 승격 (+150점)",
           backToAtlasBtn: "🗺️ World Atlas로 돌아가기",
           nextRedBtn: (rec) => "🔥 다음 복구 문제 → (연쇄 " + rec + "연속)",
           continueSessionBanner: (rec) => "🔥 연쇄 복구 " + rec + "연속 중 — 진행 중인 복구 세션을 이어서 도전하세요!",
@@ -11852,12 +12369,12 @@
           repairChip: "🔥 連続復旧（サバイバル）",
           repairRoundLabel: (rec) => rec > 0 ? ("🔥 連続復旧 " + rec + "連続中") : "✨ 連続復旧スタート",
           repairBanner: (name, rec) => rec > 0 ? ("🔥 連続復旧 " + rec + "連続中 · " + name + " · 間違えると終了") : ("✨ 連続復旧 · " + name + " · 間違えると終了"),
-          repairSuccessNote: (rec) => "✅ 復旧成功！地図が緑になりました（+50点）· 🔥 連続復旧 " + rec + "連続中！",
-          upgradeSuccessNote: (rec) => "✅ 昇格成功！地図で緑に完成しました（+75点）· 🔥 連続復旧 " + rec + "連続中！",
+          repairSuccessNote: (rec) => "✅ 復旧成功！地図が緑になりました（+100点）· 🔥 連続復旧 " + rec + "連続中！",
+          upgradeSuccessNote: (rec) => "✅ 昇格成功！地図で緑に完成しました（+150点）· 🔥 連続復旧 " + rec + "連続中！",
           repairFailNote: "❌ 不正解 — この復旧券はここで終了です。",
           repairSessionEndNote: "🏆 残りの赤・黄色の国が0になったため、この復旧券セッションは終了しました。",
-          recoveredBadge: "♻️ 復旧成功 · 緑に復元（+50点）",
-          upgradedBadge: "✨ 惜しい→完成 · 緑に昇格（+75点）",
+          recoveredBadge: "♻️ 復旧成功 · 緑に復元（+100点）",
+          upgradedBadge: "✨ 惜しい→完成 · 緑に昇格（+150点）",
           backToAtlasBtn: "🗺️ World Atlasに戻る",
           nextRedBtn: (rec) => "🔥 次の復旧問題へ →（連続 " + rec + "）",
           continueSessionBanner: (rec) => "🔥 連続復旧 " + rec + "連続中 — 進行中の復旧セッションを続けましょう！",
@@ -11889,12 +12406,12 @@
           repairChip: "🔥 连续恢复（生存）",
           repairRoundLabel: (rec) => rec > 0 ? ("🔥 连续恢复 " + rec + " 连胜中") : "✨ 连续恢复开始",
           repairBanner: (name, rec) => rec > 0 ? ("🔥 连续恢复 " + rec + " 连胜中 · " + name + " · 答错即结束") : ("✨ 连续恢复 · " + name + " · 答错即结束"),
-          repairSuccessNote: (rec) => "✅ 恢复成功！地图已恢复绿色（+50分）· 🔥 连续恢复 " + rec + " 连胜中！",
-          upgradeSuccessNote: (rec) => "✅ 升级成功！地图上已完成绿色（+75分）· 🔥 连续恢复 " + rec + " 连胜中！",
+          repairSuccessNote: (rec) => "✅ 恢复成功！地图已恢复绿色（+100分）· 🔥 连续恢复 " + rec + " 连胜中！",
+          upgradeSuccessNote: (rec) => "✅ 升级成功！地图上已完成绿色（+150分）· 🔥 连续恢复 " + rec + " 连胜中！",
           repairFailNote: "❌ 答错 — 这张恢复券到此结束。",
           repairSessionEndNote: "🏆 没有剩余的红色/黄色国家，本次恢复券会话结束。",
-          recoveredBadge: "♻️ 恢复成功 · 绿色复原（+50分）",
-          upgradedBadge: "✨ 接近完成 · 升级为绿色（+75分）",
+          recoveredBadge: "♻️ 恢复成功 · 绿色复原（+100分）",
+          upgradedBadge: "✨ 接近完成 · 升级为绿色（+150分）",
           backToAtlasBtn: "🗺️ 返回 World Atlas",
           nextRedBtn: (rec) => "🔥 下一道恢复题 →（连续 " + rec + "）",
           continueSessionBanner: (rec) => "🔥 连续恢复 " + rec + " 连胜中 — 继续进行中的恢复会话！",
@@ -11926,12 +12443,12 @@
           repairChip: "🔥 Recuperación en cadena",
           repairRoundLabel: (rec) => rec > 0 ? ("🔥 Cadena de recuperación " + rec + " seguidos") : "✨ Recuperación en cadena iniciada",
           repairBanner: (name, rec) => rec > 0 ? ("🔥 Recuperación " + rec + " seguidos · " + name + " · termina si fallas") : ("✨ Recuperación · " + name + " · termina si fallas"),
-          repairSuccessNote: (rec) => "✅ ¡Recuperado! En verde (+50 pts) · 🔥 ¡Cadena de " + rec + " seguidos!",
-          upgradeSuccessNote: (rec) => "✅ ¡Mejorado! Completado en verde (+75 pts) · 🔥 ¡Cadena de " + rec + " seguidos!",
+          repairSuccessNote: (rec) => "✅ ¡Recuperado! En verde (+100 pts) · 🔥 ¡Cadena de " + rec + " seguidos!",
+          upgradeSuccessNote: (rec) => "✅ ¡Mejorado! Completado en verde (+150 pts) · 🔥 ¡Cadena de " + rec + " seguidos!",
           repairFailNote: "❌ Respuesta incorrecta — este pase de reintento termina aquí.",
           repairSessionEndNote: "🏆 No quedan países rojos ni amarillos — esta sesión de reintento ha terminado.",
-          recoveredBadge: "♻️ RECUPERADO · Verde restaurado (+50 pts)",
-          upgradedBadge: "✨ CASI COMPLETO · Ascendido a verde (+75 pts)",
+          recoveredBadge: "♻️ RECUPERADO · Verde restaurado (+100 pts)",
+          upgradedBadge: "✨ CASI COMPLETO · Ascendido a verde (+150 pts)",
           backToAtlasBtn: "🗺️ Volver a World Atlas",
           nextRedBtn: (rec) => "🔥 Siguiente pregunta a recuperar → (cadena " + rec + ")",
           continueSessionBanner: (rec) => "🔥 Cadena de recuperación " + rec + " seguidos — ¡continúa tu sesión en curso!",
@@ -12092,7 +12609,8 @@
         });
         const total = firstTry + upgraded + recovered + red + amber;
         const accPct = total > 0 ? ((firstTry / total) * 100).toFixed(1) : null;
-        return { score: firstTry * 100 + upgraded * 75 + recovered * 50, firstTry: firstTry, upgraded: upgraded, recovered: recovered, green: firstTry + upgraded + recovered, red: red, amber: amber, total: total, accPct: accPct };
+        // v20 unified scoring: each first-try country = 200 pts (same as one perfect 200pt round; 5 rounds = 1,000)
+        return { score: firstTry * 200 + upgraded * 150 + recovered * 100, firstTry: firstTry, upgraded: upgraded, recovered: recovered, green: firstTry + upgraded + recovered, red: red, amber: amber, total: total, accPct: accPct };
       }
 
       function v16AddPickaxe(n) {
@@ -13413,11 +13931,16 @@
       }
       window.v18SyncHud = function () {
         try {
+          // v20 unified scoring: the in-game HUD shows TODAY'S deck score on the same 1,000-point
+          // scale as the result (5 rounds x 200pt) — no more separate 100pt/country cumulative number.
           var score = 0;
-          if (window.NWW_V17 && typeof window.NWW_V17.getScoreStats === "function") {
-            score = Math.max(0, Math.round(Number(window.NWW_V17.getScoreStats().totalScore) || 0));
-          } else if (window.NWW_V16 && typeof window.NWW_V16.getScoreStats === "function") {
-            score = Math.max(0, Math.round(Number(window.NWW_V16.getScoreStats().score) || 0));
+          try {
+            if (typeof calcDeckPoints === "function") score = Math.max(0, Math.round(Number(calcDeckPoints()) || 0));
+          } catch (e) {}
+          if (!score) {
+            if (window.NWW_V17 && typeof window.NWW_V17.getScoreStats === "function") {
+              score = 0;
+            }
           }
           var lang = "en";
           try { if (typeof state !== "undefined" && state && state.lang) lang = state.lang; } catch (e) {}
