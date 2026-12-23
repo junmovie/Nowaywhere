@@ -406,6 +406,11 @@
     /* ===== v20 UI fixes ===== */
     /* P0.4: inline SVG icons replace missing glyph fonts (✦ / ✕) */
     .nww-ico { display: inline-block; vertical-align: -0.12em; flex-shrink: 0; }
+    /* v20.1: icon-only close buttons (atlas X etc.) center their inline SVG exactly */
+    #btnCloseAtlas, #btnCancelSelect, #btnClearCountrySearch:not(.hidden) {
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    #btnCloseAtlas svg, #btnCancelSelect svg, #btnClearCountrySearch svg { display: block; margin: 0; flex-shrink: 0; }
     /* P0.5: lock-in dock must never cover the bottom-right zoom controls */
     #confirmDock { max-width: calc(100% - 1.5rem); }
     #confirmDock > div { max-width: 100%; }
@@ -7230,12 +7235,33 @@
       if (tip && tip.style.display !== "none") tip.style.display = "none";
       __hoverCid = null;
     }
-    function resetMapHoverPillText() {
-      if (state.roundLocked) return;
+    // v20.1: single source of truth for the search-bar country badge (#mapHoverPill) in all 5
+    // languages and every state (idle / selected / locked reveal / restored 5-5 completion).
+    function syncMapHoverPill() {
       const pill = document.getElementById("mapHoverPill");
       if (!pill) return;
-      const sel = state.selectedCid ? state.countryById[state.selectedCid] : null;
-      pill.textContent = sel ? ("📍 " + cName(sel)) : T().countriesHint;
+      try {
+        const t = T();
+        if (state.roundLocked && state.revealPins) {
+          const rp = state.revealPins;
+          if (Number(rp.distKm) === 0) {
+            pill.textContent = "🎯 " + cName(rp.target);
+          } else {
+            pill.innerHTML = ICON_X_SVG + " ";
+            pill.appendChild(document.createTextNode(cName(rp.chosen) + " → ★ " + cName(rp.target) + " · " + distFeedback(rp.chosen, rp.target, rp.distKm)));
+          }
+          return;
+        }
+        const sel = state.selectedCid ? state.countryById[state.selectedCid] : null;
+        if (!state.roundLocked && sel) { pill.textContent = "📍 " + cName(sel); return; }
+        pill.textContent = t.countriesHint;
+      } catch (e) {
+        try { pill.textContent = T().countriesHint; } catch (e2) {}
+      }
+    }
+    function resetMapHoverPillText() {
+      if (state.roundLocked) return;
+      syncMapHoverPill();
     }
     function setMapHoverCountry(c, ev) {
       if (!c || state.roundLocked) { hideMapHoverTip(); return; }
@@ -7372,6 +7398,36 @@
         c.isMicro = Math.max(bw, bh) < 6.2;
         const p = projection(c.center);
         c.projCenter = p || [SVG_W / 2, SVG_H / 2];
+        // v20.1: oversized countries (Russia, Canada, China...) get a precomputed interior anchor
+        // grid (in projected SVG coords inside the main polygon). When the centroid is off-screen
+        // at a region zoom, the label is placed on a visible interior anchor instead of the
+        // clipped bounding-box centre — so Russia stays inside Russia (not over Poland/Mongolia).
+        c._anchors = null;
+        if (bw > 90 || bh > 70) {
+          try {
+            const dMain = pathGen(mainFeat) || "";
+            if (dMain) {
+              const p2d = new Path2D(dMain);
+              let actx = window.__nwwAnchorCtx;
+              if (!actx) {
+                const acv = document.createElement("canvas");
+                acv.width = 8; acv.height = 8;
+                actx = acv.getContext("2d");
+                window.__nwwAnchorCtx = actx;
+              }
+              const anchors = [];
+              const aStep = 8;
+              for (let ay = b[0][1] + aStep / 2; ay < b[1][1]; ay += aStep) {
+                for (let ax = b[0][0] + aStep / 2; ax < b[1][0]; ax += aStep) {
+                  try {
+                    if (actx && actx.isPointInPath(p2d, ax, ay)) anchors.push([ax, ay]);
+                  } catch (e) {}
+                }
+              }
+              if (anchors.length) c._anchors = anchors;
+            }
+          } catch (e) {}
+        }
         state.countryById[c.cid] = c;
       });
 
@@ -7786,13 +7842,7 @@
 
       document.getElementById("revealTitle").textContent = ct.t;
       document.getElementById("revealTakeaway").textContent = ct.b;
-      const __revealHoverPill = document.getElementById("mapHoverPill");
-      if (distKm === 0) {
-        __revealHoverPill.textContent = "🎯 " + cName(target);
-      } else {
-        __revealHoverPill.innerHTML = ICON_X_SVG + " ";
-        __revealHoverPill.appendChild(document.createTextNode(cName(chosen) + " → ★ " + cName(target) + " · " + distFeedback(chosen, target, distKm)));
-      }
+      syncMapHoverPill();
 
       const total = state.activeDeck.length;
       const isLast = state.roundIdx >= total - 1;
@@ -7960,8 +8010,9 @@
         setSelectedCountry(state.countryById[state.selectedCid], false);
       } else {
         document.getElementById("reticleCountryPill").textContent = t.dragToAim;
-        document.getElementById("mapHoverPill").textContent = t.countriesHint;
       }
+      // v20.1: always re-sync the badge (also covers locked state without revealPins, e.g. restored 5/5 day)
+      syncMapHoverPill();
 
       if (!document.getElementById("resultModal").classList.contains("hidden")) {
         openResultModal();
@@ -8097,7 +8148,7 @@
       const rp = document.getElementById("reticleCountryPill");
       rp.textContent = T().dragToAim;
       rp.className = "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-12 px-3 py-0.5 rounded-full bg-slate-950/92 border border-[#FACC15]/60 text-[11px] font-extrabold text-[#FACC15] shadow-lg whitespace-nowrap";
-      document.getElementById("mapHoverPill").textContent = T().countriesHint;
+      syncMapHoverPill();
 
       jumpToRegionPreset(0, 20, 1.0, "btnRegionWorld");
     }
@@ -8389,8 +8440,8 @@
       }
 
       const __resModalEl = document.getElementById("resultModal");
-      __resModalEl.scrollTop = 0;
       __resModalEl.classList.remove("hidden");
+      resetModalScrollTop(__resModalEl);
     }
 
     // --- PNG image save helper: iOS/Android native share sheet first, <a download> fallback ---
@@ -8965,8 +9016,8 @@
         document.getElementById("poolStatusText").textContent =
           "Today's Official Set: " + todaySpec.label + " · Solved " + state.playedIds.length + " / " + ALL_CLUES.length + " verified clues across 4 pillars (" + rem + " bonus clues remaining).";
         const __poolModalEl = document.getElementById("poolModal");
-        __poolModalEl.scrollTop = 0;
         __poolModalEl.classList.remove("hidden");
+        resetModalScrollTop(__poolModalEl);
       });
       document.getElementById("btnClosePool").addEventListener("click", () => document.getElementById("poolModal").classList.add("hidden"));
       document.getElementById("btnPlayTodayDaily").addEventListener("click", () => {
@@ -9529,6 +9580,29 @@
       return cvs;
     }
 
+    // v20.1: reset a modal's scroll position AFTER it becomes visible — display:none elements
+    // ignore scrollTop, so atlas/result/pool modals used to reopen at the old scrolled offset.
+    function resetModalScrollTop(el) {
+      if (!el) return;
+      const doReset = () => {
+        try { el.scrollTop = 0; el.scrollLeft = 0; } catch (e) {}
+        try {
+          const inner = el.querySelectorAll("*");
+          for (let i = 0; i < inner.length; i++) {
+            const node = inner[i];
+            if (node && (node.scrollTop || node.scrollLeft)) {
+              node.scrollTop = 0; node.scrollLeft = 0;
+            }
+          }
+        } catch (e) {}
+      };
+      doReset();
+      try {
+        if (typeof requestAnimationFrame === "function") requestAnimationFrame(doReset);
+      } catch (e) {}
+      try { setTimeout(doReset, 80); } catch (e) {}
+    }
+
     function openAtlasModal() {
       const stats = getAtlasStats();
       const l = state.lang || "en";
@@ -9711,8 +9785,8 @@
       }
 
       const __atlasModalEl = document.getElementById("atlasModal");
-      __atlasModalEl.scrollTop = 0;
       __atlasModalEl.classList.remove("hidden");
+      resetModalScrollTop(__atlasModalEl);
     }
 
     function updateCountdownTick() {
@@ -9942,54 +10016,67 @@
           const curDeckKey = getTodayDailySpec().deckKey;
           const sameDeckRows = todayRows.filter(r => !r.set_label || !String(r.set_label).startsWith("DECK_") || r.set_label === curDeckKey);
           if (sameDeckRows.length > 0) todayRows.splice(0, todayRows.length, ...sameDeckRows);
-          const kms = todayRows.map(r => Number(r.total_km) || 0);
           const roundedMyKm = Math.round(Number(myKm) || 0);
-          const myRowPresent = kms.some(k => Math.abs(k - roundedMyKm) <= 1);
-          if (!myRowPresent) {
-            kms.push(roundedMyKm);
-          }
-          const avgKm = Math.round(kms.reduce((a, b) => a + b, 0) / kms.length);
+          let myNick = "";
+          try { myNick = localStorage.getItem("ww_player_nick_v1") || ""; } catch (e) {}
+          // v20.1: daily_scores stores total_km + bullseyes (there is no exact_hits column).
+          // Estimate every player's 0..1000 score from bullseyes (200 pts each) + the remaining
+          // misses split by their average distance, then rank by SCORE descending so a higher
+          // score always sits closer to #1 (previously players were ranked by raw total_km only
+          // and the average used a non-existent exact_hits column, so 619 pts vs a fake avg 544
+          // showed as 7th of 8).
           function estRowPts(row) {
             const km = Math.max(0, Number(row.total_km) || 0);
-            const hits = Math.max(0, Math.min(5, Number(row.exact_hits) || 0));
+            const hits = Math.max(0, Math.min(5, Number(row.bullseyes) || 0));
             const misses = 5 - hits;
             if (misses <= 0) return 1000;
             const avgMissKm = km / misses;
-            return hits * 200 + misses * calcRoundPoints(avgMissKm, false);
+            return Math.max(0, Math.min(1000, Math.round(hits * 200 + misses * calcRoundPoints(avgMissKm, false))));
           }
-          const ptsList = todayRows.map(r => {
-            const rk = Math.round(Number(r.total_km) || 0);
-            if (Math.abs(rk - roundedMyKm) <= 1) return myPts;
-            return estRowPts(r);
-          });
-          if (!myRowPresent) ptsList.push(myPts);
-          const avgPts = ptsList.length <= 1
-            ? myPts
-            : Math.round(ptsList.reduce((a, b) => a + b, 0) / ptsList.length);
-          const strictlyBetter = kms.filter(k => k < roundedMyKm).length;
-          const rankPos = strictlyBetter + 1;
-          const todayCount = Math.max(kms.length, rankPos);
-          const topPct = calcDailyRankPct(rankPos, todayCount, roundedMyKm, myPts);
-          const totalCount = Array.isArray(allRows) ? Math.max(allRows.length, todayCount) : todayCount;
-          let myNick = "";
-          try { myNick = localStorage.getItem("ww_player_nick_v1") || ""; } catch (e) {}
-          let taggedMe = false;
-          const sortedRows = todayRows.slice().sort((a, b) => (Number(a.total_km) || 0) - (Number(b.total_km) || 0));
-          const top5 = sortedRows.slice(0, 5).map((r, idx) => {
-            const rkm = Math.round(Number(r.total_km) || 0);
-            let isMe = false;
-            if (!taggedMe && Math.abs(rkm - roundedMyKm) <= 1 && (!myNick || r.nickname === myNick || todayCount <= 5)) {
-              isMe = true;
-              taggedMe = true;
+          let myRowIdx = -1;
+          for (let ri = 0; ri < todayRows.length; ri++) {
+            const rk = Math.round(Number(todayRows[ri].total_km) || 0);
+            if (Math.abs(rk - roundedMyKm) <= 1) {
+              if (myRowIdx < 0) myRowIdx = ri;
+              if (myNick && todayRows[ri].nickname === myNick) { myRowIdx = ri; break; }
             }
+          }
+          const entries = todayRows.map((r, idx) => {
+            const rkm = Math.round(Number(r.total_km) || 0);
+            const isMe = idx === myRowIdx;
             return {
-              rank: idx + 1,
               nick: r.nickname || ("Player_" + (idx + 1)),
               km: rkm,
-              bullseyes: Number(r.bullseyes) || 0,
+              bullseyes: Math.max(0, Math.min(5, Number(r.bullseyes) || 0)),
+              pts: isMe ? myPts : estRowPts(r),
               isMe
             };
           });
+          if (myRowIdx < 0) {
+            let myHits = 0;
+            try { myHits = (state.roundOutcomes || []).filter(o => o === "bullseye").length; } catch (e) {}
+            entries.push({ nick: myNick || "You", km: roundedMyKm, bullseyes: myHits, pts: myPts, isMe: true });
+          }
+          const kms = entries.map(e => e.km);
+          const avgKm = Math.round(kms.reduce((a, b) => a + b, 0) / kms.length);
+          const avgPts = entries.length <= 1
+            ? myPts
+            : Math.round(entries.reduce((a, e) => a + e.pts, 0) / entries.length);
+          // Rank direction: MORE points = better rank. Count players strictly ahead of me.
+          const strictlyBetter = entries.filter(e => !e.isMe && e.pts > myPts).length;
+          const rankPos = strictlyBetter + 1;
+          const todayCount = Math.max(entries.length, rankPos);
+          const topPct = calcDailyRankPct(rankPos, todayCount, roundedMyKm, myPts);
+          const totalCount = Array.isArray(allRows) ? Math.max(allRows.length, todayCount) : todayCount;
+          const sortedEntries = entries.slice().sort((a, b) => (b.pts - a.pts) || (a.km - b.km) || (b.bullseyes - a.bullseyes));
+          const top5 = sortedEntries.slice(0, 5).map((e, idx) => ({
+            rank: idx + 1,
+            nick: e.nick,
+            km: e.km,
+            bullseyes: e.bullseyes,
+            pts: e.pts,
+            isMe: e.isMe
+          }));
           return {
             avgPts,
             avgKm,
@@ -10589,11 +10676,42 @@
           ];
           if (isSelected) chosen = cands[0];
           else {
+            // v20.1: a clamped candidate must never land back on the marker's own dot
+            const ownDotClear = (cx, cy) => {
+              const ddx = Math.max(Math.abs(cx - px) - hw, 0);
+              const ddy = Math.max(Math.abs(cy - py) - hh, 0);
+              return Math.hypot(ddx, ddy) >= dotCssR * 0.85;
+            };
             for (let ci = 0; ci < cands.length; ci++) {
+              if (!ownDotClear(cands[ci][0], cands[ci][1])) continue;
               if (!hitPlaced(cands[ci][0], cands[ci][1])) { chosen = cands[ci]; break; }
             }
           }
         } else {
+          // v20.1: oversized countries (Russia...) — when the centroid is off-screen, place the
+          // label on a visible interior anchor nearest the centre of the visible territory, so
+          // viewport clamping can never drag it into another country (Poland / Mongolia).
+          let anchorCands = null;
+          if (!centerInView && hasBox && c._anchors && c._anchors.length) {
+            const visAnchors = [];
+            let sumAX = 0, sumAY = 0;
+            for (let ai = 0; ai < c._anchors.length; ai++) {
+              const a = c._anchors[ai];
+              const asx = (a[0] * k + tx) * cssPerSvg;
+              const asy = (a[1] * k + ty) * cssPerSvg;
+              if (asx < minCx || asx > maxCx || asy < minCy || asy > maxCy) continue;
+              visAnchors.push([asx, asy]); sumAX += asx; sumAY += asy;
+            }
+            if (visAnchors.length) {
+              const amx = sumAX / visAnchors.length, amy = sumAY / visAnchors.length;
+              visAnchors.sort((pa, pb) => Math.hypot(pa[0] - amx, pa[1] - amy) - Math.hypot(pb[0] - amx, pb[1] - amy));
+              anchorCands = visAnchors;
+            } else {
+              // no interior anchor inside the viewport → hide rather than invade another country's centre
+              __setLblHidden(node);
+              continue;
+            }
+          }
           // v20: if the centroid is off-screen but part of the country is visible, anchor at the
           // centre of the visible portion (vx0..vx1, vy0..vy1) and clamp the label inside the viewport.
           let baseX = px, baseY = py;
@@ -10615,7 +10733,14 @@
             [bx - nhx, by + 2 * nvy], [bx + nhx, by + 2 * nvy],
             [bx, by - 3 * nvy], [bx, by + 3 * nvy]
           ];
-          if (isSelected) chosen = [bx, by];
+          if (anchorCands) {
+            if (isSelected) chosen = anchorCands[0];
+            else {
+              for (let ci = 0; ci < anchorCands.length; ci++) {
+                if (!hitPlaced(anchorCands[ci][0], anchorCands[ci][1])) { chosen = anchorCands[ci]; break; }
+              }
+            }
+          } else if (isSelected) chosen = [bx, by];
           else {
             for (let ci = 0; ci < cands.length; ci++) {
               const cx = clampCx(cands[ci][0]), cy = clampCy(cands[ci][1]);
@@ -11591,6 +11716,7 @@
               state.roundIdx = state.activeDeck.length - 1;
               state.roundLocked = true;
               renderTopBar();
+              try { syncMapHoverPill(); } catch (e) {}
               openResultModal();
             } else {
               const nextIdx = saved.roundOutcomes.findIndex(o => !o || o === "pending");
@@ -13101,6 +13227,8 @@
             }
             renderRevealPins();
             showRevealCard();
+          } else {
+            try { syncMapHoverPill(); } catch (e) {}
           }
         } catch (e) {
           try { console.error("[v16] restore snapshot failed", e); } catch (e2) {}
