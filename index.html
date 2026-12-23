@@ -414,7 +414,48 @@
     /* P0.5: lock-in dock must never cover the bottom-right zoom controls */
     #confirmDock { max-width: calc(100% - 1.5rem); }
     #confirmDock > div { max-width: 100%; }
-    @media (min-width: 640px) {
+    /* v20.2: on mobile (<=768px) the lock-in dock is pinned to the viewport bottom so it is
+       reachable right after picking a country — no scrolling (and no map-pan conflict) needed.
+       z-index 40: above map controls (z-20), below modals (z-50) and toast (z-200). */
+    @media (max-width: 768px) {
+      #confirmDock {
+        position: fixed !important;
+        left: 12px !important;
+        right: 12px !important;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+        transform: none !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        max-width: 480px;
+        z-index: 40 !important;
+      }
+      #confirmDock > div {
+        width: 100%;
+        padding: 8px 10px !important;
+        gap: 8px !important;
+        justify-content: space-between !important;
+      }
+      #confirmDock > div > div:first-child { flex: 1 1 auto; min-width: 0; }
+      #confirmDock #selectedCountryLabel {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        overflow-wrap: anywhere;
+        word-break: keep-all;
+        font-size: 12.5px !important;
+        line-height: 1.2 !important;
+        max-width: none !important;
+      }
+      #confirmDock #btnCancelSelect {
+        min-width: 40px; min-height: 40px; padding: 0 !important;
+      }
+      #confirmDock #btnConfirmGuess {
+        min-height: 40px; padding-left: 14px !important; padding-right: 14px !important;
+        white-space: nowrap;
+      }
+    }
+    /* v20.2: desktop (>768px) keeps the v20.1 dock layout (64px left shift, clear of zoom controls) */
+    @media (min-width: 769px) {
       #confirmDock { left: calc(50% - 64px) !important; max-width: calc(100% - 220px); }
       #confirmDock #selectedCountryLabel { max-width: 240px; }
     }
