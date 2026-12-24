@@ -481,6 +481,139 @@
       }
       #langOpt_en, #langOpt_ko, #langOpt_ja, #langOpt_zh, #langOpt_es { padding-top: 2px !important; padding-bottom: 2px !important; }
     }
+
+    /* ===== v20.3 · First-Visit HOW TO PLAY Card ===== */
+    #nwwGuideOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(2, 6, 23, 0.70);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+      box-sizing: border-box;
+    }
+    #nwwGuideOverlay.hidden { display: none !important; }
+    #nwwGuideCard {
+      width: 100%;
+      max-width: 384px;
+      max-height: calc(100vh - 28px);
+      max-height: calc(100dvh - 28px);
+      overflow: hidden;
+      box-sizing: border-box;
+      background: #161438;
+      border: 2px solid #FACC15;
+      border-radius: 1rem;
+      box-shadow: 0 6px 0 rgba(10, 8, 32, 0.75), 0 22px 44px rgba(0, 0, 0, 0.45);
+      padding: 18px 16px 16px;
+      color: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: nwwGuidePop 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    @keyframes nwwGuidePop {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    #nwwGuideHead {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    #nwwGuideSpark {
+      width: 26px; height: 26px; border-radius: 9px;
+      background: #FACC15; color: #161438;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.35);
+      flex: 0 0 auto;
+    }
+    #nwwGuideTitle {
+      margin: 0;
+      font-family: 'Fredoka', 'Outfit', 'Plus Jakarta Sans', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+      font-weight: 900;
+      font-size: 21px;
+      line-height: 1.1;
+      letter-spacing: 0.06em;
+      color: #FACC15;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    #nwwGuideSteps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .nww-guide-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(250, 204, 21, 0.22);
+    }
+    .nww-guide-step-ico {
+      flex: 0 0 auto;
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      background: rgba(250, 204, 21, 0.15);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: #FACC15;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .nww-guide-step-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .nww-guide-step-title {
+      font-family: 'Fredoka', 'Outfit', 'Plus Jakarta Sans', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+      color: #FDE047;
+    }
+    .nww-guide-step-desc {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: #CBD5E1;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    #nwwGuideCta {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid #161438;
+      background: #FACC15;
+      color: #161438;
+      font-family: 'Fredoka', 'Outfit', 'Plus Jakarta Sans', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #9A7B0C, 0 8px 18px rgba(250, 204, 21, 0.25);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+    #nwwGuideCta:hover { filter: brightness(1.05); }
+    #nwwGuideCta:active { transform: translateY(3px); box-shadow: 0 1px 0 #9A7B0C, 0 3px 8px rgba(250, 204, 21, 0.2); }
+    @media (max-width: 380px), (max-height: 560px) {
+      #nwwGuideCard { padding: 12px 11px 11px; gap: 8px; }
+      #nwwGuideTitle { font-size: 18px; }
+      .nww-guide-step { padding: 7px 8px; gap: 8px; }
+      .nww-guide-step-ico { width: 28px; height: 28px; border-radius: 9px; }
+      .nww-guide-step-ico svg { width: 15px; height: 15px; }
+      .nww-guide-step-title { font-size: 11.5px; }
+      .nww-guide-step-desc { font-size: 11px; line-height: 1.32; }
+      #nwwGuideCta { padding: 10px 12px; font-size: 13px; }
+    }
   </style>
   <!-- v19 perf: precompiled Tailwind 3.4.17 CSS (same utility engine as the Play CDN, built from this file's classes) -->
   <style id="nww-tailwind-css">
@@ -529,6 +662,7 @@
             <span id="headerPoolCount" class="font-display">0/35</span>
           </button>
           <button id="btnReopenResult" type="button" title="View Results" class="hidden tactile-btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-[#FACC15] text-slate-950 text-[10.5px] sm:text-xs font-extrabold shrink-0">📊<span id="lblReopenResultTxt" class="hidden sm:inline ml-1">Results</span></button>
+          <button id="btnHowToPlay" type="button" aria-label="How to play" title="How to play" class="tactile-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/5 hover:bg-white/10 text-xs sm:text-sm font-black text-slate-200 flex items-center justify-center shrink-0">?</button>
           <button id="btnSound" type="button" title="Toggle sound" class="tactile-btn w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs flex items-center justify-center shrink-0">
             <span id="soundIcon">🔊</span>
           </button>
@@ -715,6 +849,48 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- v20.3 First-Visit HOW TO PLAY Card (single overlay over Round 1; legacy #v15OnboardingStrip retired) -->
+  <div id="nwwGuideOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="nwwGuideTitle" aria-hidden="true">
+    <div id="nwwGuideCard">
+      <div id="nwwGuideHead">
+        <span id="nwwGuideSpark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true" style="display:block;pointer-events:none"><path d="M12 1.5l2.6 6.9 6.9 2.6-6.9 2.6L12 22.5l-2.6-6.9L2.5 12l6.9-2.6z"/></svg>
+        </span>
+        <h2 id="nwwGuideTitle">HOW TO PLAY</h2>
+      </div>
+      <ul id="nwwGuideSteps">
+        <li class="nww-guide-step">
+          <span class="nww-guide-step-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+          </span>
+          <div class="nww-guide-step-body">
+            <div id="nwwGuideStep1Title" class="nww-guide-step-title">1. READ THE CLUE</div>
+            <div id="nwwGuideStep1Desc" class="nww-guide-step-desc">Read the clue carefully.</div>
+          </div>
+        </li>
+        <li class="nww-guide-step">
+          <span class="nww-guide-step-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          </span>
+          <div class="nww-guide-step-body">
+            <div id="nwwGuideStep2Title" class="nww-guide-step-title">2. SELECT A COUNTRY</div>
+            <div id="nwwGuideStep2Desc" class="nww-guide-step-desc">Zoom in or out and tap a country on the map.</div>
+          </div>
+        </li>
+        <li class="nww-guide-step">
+          <span class="nww-guide-step-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;pointer-events:none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M9.3 15.8l1.9 1.9 3.6-3.8"/></svg>
+          </span>
+          <div class="nww-guide-step-body">
+            <div id="nwwGuideStep3Title" class="nww-guide-step-title">3. LOCK IN</div>
+            <div id="nwwGuideStep3Desc" class="nww-guide-step-desc">Confirm your answer using the Lock In button.</div>
+          </div>
+        </li>
+      </ul>
+      <button id="nwwGuideCta" type="button">GOT IT! LET'S GO</button>
+    </div>
   </div>
 
   <!-- Result Modal: Spotify-Wrapped-Style Character Trading Card + Ultra-Easy 3 Choices -->
@@ -9903,6 +10079,8 @@
       if (!document.getElementById("resultModal").classList.contains("hidden")) {
         openResultModal();
       }
+      // v20.3: keep the HOW TO PLAY card copy in sync with the active language
+      try { if (typeof window.__nwwGuideSyncLang === "function") window.__nwwGuideSyncLang(); } catch (e) {}
     }
 
     function setLanguage(code) {
@@ -14072,6 +14250,10 @@
         const strip = document.getElementById("v15OnboardingStrip");
         const txt = document.getElementById("v15OnboardingText");
         if (!strip || !txt) return;
+        // v20.3: legacy v15 strip is retired — the first-visit HOW TO PLAY card (#nwwGuideOverlay) replaces it.
+        strip.classList.add("hidden");
+        strip.classList.remove("flex");
+        return;
         const l = getLangV15();
         const copyMap = {
           ko: "매일 5문제 원산지 반전 퀴즈 · 풀 때마다 내 세계지도(233개국)에 나라가 영구 색칠돼요!",
@@ -16192,6 +16374,169 @@
     // window load / the map build. (All DOM is parsed by this point; later load-time calls are idempotent.)
     (function () {
       try { if (typeof applyLanguageToStaticUI === "function") applyLanguageToStaticUI(); } catch (e) {}
+    })();
+  </script>
+  <script>
+    // =========================================================================
+    // v20.3 · First-Visit "HOW TO PLAY" Card (single overlay on top of Round 1)
+    // - Auto-shows once for genuine first visitors; returning players skip it.
+    // - Closes via CTA button, backdrop tap, or ESC. Never touches game state.
+    // - Re-open anytime from the header "?" button (#btnHowToPlay).
+    // - Legacy #v15OnboardingStrip stays hidden (retired).
+    // =========================================================================
+    (function () {
+      const GUIDE_SEEN_KEY = "nww_v15_onboard_seen";
+      const GUIDE_I18N = {
+        en: {
+          title: "HOW TO PLAY",
+          s1t: "1. READ THE CLUE", s1d: "Read the clue carefully.",
+          s2t: "2. SELECT A COUNTRY", s2d: "Zoom in or out and tap a country on the map.",
+          s3t: "3. LOCK IN", s3d: "Confirm your answer using the Lock In button.",
+          cta: "GOT IT! LET'S GO"
+        },
+        ko: {
+          title: "게임 방법",
+          s1t: "1. 힌트 읽기", s1d: "제시된 반전 힌트를 잘 읽어보세요.",
+          s2t: "2. 국가 선택", s2d: "지도를 확대/축소해 정답 국가를 탭하세요.",
+          s3t: "3. 정답 확정", s3d: "Lock In 버튼을 눌러 점수를 확인하세요.",
+          cta: "알겠어요! 시작하기"
+        },
+        ja: {
+          title: "遊び方",
+          s1t: "1. ヒントを読む", s1d: "意外なヒントをよく読みましょう。",
+          s2t: "2. 国を選ぶ", s2d: "地図を拡大・縮小して国をタップします。",
+          s3t: "3. 回答を確定", s3d: "Lock Inボタンで回答を確定します。",
+          cta: "OK！スタート"
+        },
+        zh: {
+          title: "玩法说明",
+          s1t: "1. 阅读线索", s1d: "仔细阅读这条出人意料的线索。",
+          s2t: "2. 选择国家", s2d: "缩放世界地图并点击对应的国家。",
+          s3t: "3. 锁定答案", s3d: "点击 Lock In 按钮确认答案并查看得分。",
+          cta: "明白了！开始游戏"
+        },
+        es: {
+          title: "CÓMO JUGAR",
+          s1t: "1. LEE LA PISTA", s1d: "Lee la pista con atención.",
+          s2t: "2. ELIGE UN PAÍS", s2d: "Acerca o aleja el mapa y toca un país.",
+          s3t: "3. CONFIRMA", s3d: "Pulsa el botón Lock In para confirmar.",
+          cta: "¡ENTENDIDO! VAMOS"
+        }
+      };
+
+      function getGuideLang() {
+        try {
+          if (typeof state !== "undefined" && state && state.lang) return String(state.lang).toLowerCase();
+        } catch (e) {}
+        return "en";
+      }
+
+      function applyGuideLang() {
+        const l = getGuideLang();
+        const t = GUIDE_I18N[l] || GUIDE_I18N.en;
+        const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        set("nwwGuideTitle", t.title);
+        set("nwwGuideStep1Title", t.s1t);
+        set("nwwGuideStep1Desc", t.s1d);
+        set("nwwGuideStep2Title", t.s2t);
+        set("nwwGuideStep2Desc", t.s2d);
+        set("nwwGuideStep3Title", t.s3t);
+        set("nwwGuideStep3Desc", t.s3d);
+        set("nwwGuideCta", t.cta);
+        const btn = document.getElementById("btnHowToPlay");
+        if (btn) btn.title = t.title;
+      }
+      window.__nwwGuideSyncLang = applyGuideLang;
+
+      // Returning-player detection: any one of these marks an existing player.
+      // 1) nww_v15_onboard_seen === "1"
+      // 2) nowaywhere_my_stats_v9 with played > 0
+      // 3) nowaywhere_personal_stage_v1 holding an existing play record
+      function hasPriorPlayRecord() {
+        try {
+          if (localStorage.getItem(GUIDE_SEEN_KEY) === "1") return true;
+          const stRaw = localStorage.getItem("nowaywhere_my_stats_v9");
+          if (stRaw) {
+            const st = JSON.parse(stRaw);
+            if (st && typeof st === "object" && Number(st.played) > 0) return true;
+          }
+          const psRaw = localStorage.getItem("nowaywhere_personal_stage_v1");
+          if (psRaw) {
+            const ps = JSON.parse(psRaw);
+            if (ps && typeof ps === "object") {
+              const byDate = ps.byDate;
+              if (byDate && typeof byDate === "object" && Object.keys(byDate).length > 0) return true;
+              if (!byDate && Object.keys(ps).length > 0) return true;
+            }
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      function isGuideOpen() {
+        const ov = document.getElementById("nwwGuideOverlay");
+        return !!ov && !ov.classList.contains("hidden");
+      }
+
+      function openGuide() {
+        const ov = document.getElementById("nwwGuideOverlay");
+        if (!ov) return;
+        applyGuideLang();
+        ov.classList.remove("hidden");
+        ov.setAttribute("aria-hidden", "false");
+      }
+
+      function closeGuide() {
+        const ov = document.getElementById("nwwGuideOverlay");
+        if (!ov) return;
+        ov.classList.add("hidden");
+        ov.setAttribute("aria-hidden", "true");
+        try { localStorage.setItem(GUIDE_SEEN_KEY, "1"); } catch (e) {}
+      }
+
+      function wireGuide() {
+        const ov = document.getElementById("nwwGuideOverlay");
+        const cta = document.getElementById("nwwGuideCta");
+        const help = document.getElementById("btnHowToPlay");
+        const strip = document.getElementById("v15OnboardingStrip");
+        if (strip) { strip.classList.add("hidden"); strip.classList.remove("flex"); }
+        if (ov && !ov.__nwwGuideWired) {
+          ov.__nwwGuideWired = true;
+          ov.addEventListener("click", (e) => {
+            if (e.target === ov) closeGuide();
+          });
+        }
+        if (cta && !cta.__nwwGuideWired) {
+          cta.__nwwGuideWired = true;
+          cta.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); closeGuide(); });
+        }
+        if (help && !help.__nwwGuideWired) {
+          help.__nwwGuideWired = true;
+          help.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openGuide(); });
+        }
+        if (!window.__nwwGuideEscWired) {
+          window.__nwwGuideEscWired = true;
+          document.addEventListener("keydown", (e) => {
+            if ((e.key === "Escape" || e.key === "Esc") && isGuideOpen()) {
+              e.preventDefault();
+              closeGuide();
+            }
+          }, true);
+        }
+      }
+
+      function initGuide() {
+        wireGuide();
+        applyGuideLang();
+        const ov = document.getElementById("nwwGuideOverlay");
+        if (ov && ov.classList.contains("hidden") && !hasPriorPlayRecord()) {
+          openGuide();
+        }
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initGuide);
+      else initGuide();
+      window.addEventListener("load", function () { wireGuide(); applyGuideLang(); });
     })();
   </script>
 </body>
