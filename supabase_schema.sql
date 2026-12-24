@@ -159,17 +159,90 @@ CREATE INDEX IF NOT EXISTS idx_atlas_scores_rank
 
 ALTER TABLE public.atlas_scores ENABLE ROW LEVEL SECURITY;
 
-GRANT SELECT, INSERT, UPDATE ON public.atlas_scores TO anon, authenticated;
-REVOKE DELETE ON public.atlas_scores FROM anon, authenticated;
-
 DROP POLICY IF EXISTS "atlas_scores_select" ON public.atlas_scores;
 CREATE POLICY "atlas_scores_select"
   ON public.atlas_scores FOR SELECT TO anon, authenticated USING (true);
 
-DROP POLICY IF EXISTS "atlas_scores_insert" ON public.atlas_scores;
-CREATE POLICY "atlas_scores_insert"
-  ON public.atlas_scores FOR INSERT TO anon, authenticated WITH CHECK (true);
+-- 8. 누적 랭킹 보호 (supabase_atlas_step1.sql + step2.sql 과 같은 최종 상태)
+-- 이미 운영 중인 DB에는 이 파일 대신 step1 → 코드 배포 → step2 순서로 실행하세요.
 
-DROP POLICY IF EXISTS "atlas_scores_update" ON public.atlas_scores;
-CREATE POLICY "atlas_scores_update"
-  ON public.atlas_scores FOR UPDATE TO anon, authenticated USING (true) WITH CHECK (true);
+create table if not exists public.atlas_player_secrets (
+  player_id text primary key references public.atlas_scores(player_id) on delete cascade,
+  secret_hash bytea not null,
+  created_at timestamptz not null default now()
+);
+alter table public.atlas_player_secrets enable row level security;
+revoke all on public.atlas_player_secrets from public, anon, authenticated;
+
+create or replace function public.submit_atlas_score(
+  p_player_id text,
+  p_secret text,
+  p_player_name text,
+  p_total_score integer,
+  p_countries_count integer,
+  p_first_try_rate numeric
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_name text := btrim(p_player_name);
+  v_hash bytea;
+  v_saved_hash bytea;
+  v_old_score integer;
+  v_is_new boolean;
+begin
+  if p_player_id is null or char_length(p_player_id) not between 6 and 100
+     or p_secret is null or char_length(p_secret) not between 32 and 200
+     or v_name is null or char_length(v_name) not between 1 and 40
+     or p_countries_count is null or p_countries_count not between 0 and 233
+     or p_total_score is null or p_total_score not between 0 and p_countries_count * 200
+     or p_first_try_rate is null or p_first_try_rate not between 0 and 100 then
+    raise exception 'invalid atlas score' using errcode = '22023';
+  end if;
+  v_hash := sha256(convert_to(p_secret, 'UTF8'));
+
+  insert into public.atlas_scores (player_id, player_name, total_score, countries_count, first_try_rate)
+  values (p_player_id, v_name, p_total_score, p_countries_count, p_first_try_rate)
+  on conflict (player_id) do nothing;
+  v_is_new := found;
+
+  -- 같은 player_id 의 동시 요청은 여기서 한 줄로 처리됩니다.
+  select total_score into v_old_score
+    from public.atlas_scores where player_id = p_player_id for update;
+  select secret_hash into v_saved_hash
+    from public.atlas_player_secrets where player_id = p_player_id;
+
+  if v_saved_hash is null then
+    -- 기존 행의 첫 등록: 저장된 점수보다 낮으면 덮어쓰지도, 토큰을 등록하지도 않습니다.
+    -- 점수가 기존 값 이상이 되는 다음 요청에서 다시 등록할 수 있습니다.
+    if not v_is_new and p_total_score < v_old_score then
+      return 'kept';
+    end if;
+    insert into public.atlas_player_secrets (player_id, secret_hash)
+    values (p_player_id, v_hash);
+  elsif v_saved_hash <> v_hash then
+    return 'denied';
+  end if;
+
+  update public.atlas_scores
+     set player_name = v_name,
+         total_score = p_total_score,
+         countries_count = p_countries_count,
+         first_try_rate = p_first_try_rate,
+         updated_at = now()
+   where player_id = p_player_id;
+  return 'ok';
+end;
+$$;
+
+revoke all on function public.submit_atlas_score(text, text, text, integer, integer, numeric) from public;
+grant execute on function public.submit_atlas_score(text, text, text, integer, integer, numeric) to anon, authenticated;
+
+drop policy if exists "atlas_scores_insert" on public.atlas_scores;
+drop policy if exists "atlas_scores_update" on public.atlas_scores;
+
+revoke all on public.atlas_scores from public, anon, authenticated;
+grant select (total_score, first_try_rate) on public.atlas_scores to anon, authenticated;

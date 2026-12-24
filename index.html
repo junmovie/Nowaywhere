@@ -16062,6 +16062,19 @@
         try { localStorage.setItem(V17_PLAYER_ID_KEY, id); } catch (e) {}
         return id;
       }
+      // Per-browser write secret: the server only lets this token update this player_id.
+      function v17Secret() {
+        const KEY = "ww_atlas_secret_v1";
+        try {
+          const saved = localStorage.getItem(KEY);
+          if (saved && saved.length >= 32) return saved;
+          const bytes = window.crypto.getRandomValues(new Uint8Array(32));
+          const secret = Array.from(bytes, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+          localStorage.setItem(KEY, secret);
+          // Never register a token that would be lost on reload.
+          return localStorage.getItem(KEY) === secret ? secret : "";
+        } catch (e) { return ""; }
+      }
       function v17PlayerName() {
         try {
           const n = (localStorage.getItem("ww_player_nick_v1") || "").trim();
@@ -16097,21 +16110,22 @@
       async function v17UpsertScore(st) {
         if (!v17HasSupabase() || !st || st.totalScore <= 0) return false;
         try {
-          const resp = await fetch(v17BaseUrl() + "/rest/v1/atlas_scores?on_conflict=player_id", {
+          const secret = v17Secret();
+          if (!secret) return false;
+          const resp = await fetch(v17BaseUrl() + "/rest/v1/rpc/submit_atlas_score", {
             method: "POST",
-            headers: v17Headers({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
+            headers: v17Headers(),
             body: JSON.stringify({
-              player_id: v17PlayerId(),
-              player_name: v17PlayerName(),
-              total_score: st.totalScore,
-              countries_count: st.countries,
-              first_try_rate: st.firstTryRate,
-              updated_at: new Date().toISOString()
+              p_player_id: v17PlayerId(),
+              p_secret: secret,
+              p_player_name: v17PlayerName(),
+              p_total_score: st.totalScore,
+              p_countries_count: st.countries,
+              p_first_try_rate: st.firstTryRate
             })
           });
-          if (!resp) return false;
-          try { if (resp.body && typeof resp.body.cancel === "function") resp.body.cancel().catch(function () {}); } catch (e) {}
-          return !!resp.ok;
+          if (!resp || !resp.ok) return false;
+          return (await resp.json()) === "ok";
         } catch (e) { return false; }
       }
 
@@ -16121,7 +16135,7 @@
           const myScore = Math.floor(Number(st.totalScore) || 0);
           const myRate = Number(st.firstTryRate) || 0;
           const orExpr = "(total_score.gt." + myScore + ",and(total_score.eq." + myScore + ",first_try_rate.gt." + myRate + "))";
-          const q = "/rest/v1/atlas_scores?select=player_id&or=" + encodeURIComponent(orExpr) + "&limit=1";
+          const q = "/rest/v1/atlas_scores?select=total_score&or=" + encodeURIComponent(orExpr) + "&limit=1";
           const resp = await fetch(v17BaseUrl() + q, {
             method: "GET",
             headers: v17Headers({ "Prefer": "count=exact" })
