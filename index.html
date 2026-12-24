@@ -88,8 +88,34 @@
       window.__NWW_NOTRACK_FLAG = flag;
       window.__NWW_WEBDRIVER = isWebdriver;
       window.__NWW_NOTRACK_MODE = mode;
-      // Effective exclusion flag used by Clarity + Vercel Analytics
+      // Effective exclusion flag used by Clarity + Vercel Analytics + Supabase write blocking
       window.__NWW_NOTRACK = flag || isWebdriver;
+      // Defense in depth: when notrack is active, block ANY non-GET Supabase request
+      // (daily_scores / atlas_scores / clue votes / fact submissions / RPC writes) at the
+      // network layer so no DB write can leave the browser, even from a future code path.
+      // GET/HEAD reads stay allowed (leaderboard, crowd stats, atlas rank).
+      try {
+        var nativeFetch = window.fetch;
+        if (typeof nativeFetch === "function" && !nativeFetch.__nwwNotrackGuard) {
+          var guardedFetch = function (input, init) {
+            try {
+              var reqMethod = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+              if (window.__NWW_NOTRACK && reqMethod !== "GET" && reqMethod !== "HEAD" && reqMethod !== "OPTIONS") {
+                var url = String((typeof input === "string") ? input : ((input && input.url) || ""));
+                var cfg = window.NOWAYWHERE_CONFIG || {};
+                var sb = String(cfg.supabaseUrl || "").replace(/\/+$/, "");
+                if (sb && url.indexOf(sb) === 0) {
+                  try { console.info("[NoWayWhere] notrack active — blocked Supabase write: " + reqMethod + " " + url.slice(sb.length).split("?")[0]); } catch (e) {}
+                  try { return Promise.resolve(new Response(null, { status: 204 })); } catch (e) { return Promise.resolve(null); }
+                }
+              }
+            } catch (e) {}
+            return nativeFetch.apply(this, arguments);
+          };
+          guardedFetch.__nwwNotrackGuard = true;
+          window.fetch = guardedFetch;
+        }
+      } catch (e) {}
     })();
   </script>
   <script>
@@ -8804,8 +8830,22 @@
       return Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey);
     }
 
+    // ?notrack=1 / automation exclusion: any Supabase write (POST/PATCH/PUT/DELETE, incl. RPC)
+    // is skipped before the network call. GET/HEAD reads stay allowed for result-screen rendering.
+    function isNoTrackWriteBlocked(method) {
+      try {
+        if (!window.__NWW_NOTRACK) return false;
+        const m = String(method || "GET").toUpperCase();
+        return m !== "GET" && m !== "HEAD" && m !== "OPTIONS";
+      } catch (e) { return false; }
+    }
+
     async function supaFetch(path, options) {
       if (!hasSupabase()) return null;
+      if (isNoTrackWriteBlocked((options && options.method) || "GET")) {
+        try { console.info("[NoWayWhere] notrack active — skipped Supabase write: " + String((options && options.method) || "POST").toUpperCase() + " " + String(path || "").split("?")[0]); } catch (e) {}
+        return null;
+      }
       const cfg = window.NOWAYWHERE_CONFIG;
       const base = cfg.supabaseUrl.replace(/\/+$/, "");
       const headers = Object.assign({
@@ -8862,6 +8902,11 @@
 
     function recordClueVoteAsync(clueId, pickedCid, isCorrect) {
       if (!hasSupabase()) return;
+      if (window.__NWW_NOTRACK) {
+        try { console.info("[NoWayWhere] notrack active — skipped Supabase write: POST /rest/v1/rpc/record_clue_vote"); } catch (e) {}
+        fetchAndRenderRarityBadge(clueId, isCorrect); // GET read only
+        return;
+      }
       supaFetch("/rest/v1/rpc/record_clue_vote", {
         method: "POST",
         body: JSON.stringify({ p_clue_id: clueId, p_country_cid: String(pickedCid), p_is_correct: Boolean(isCorrect) })
@@ -8871,6 +8916,13 @@
 
     function submitDailyScoreAsync(dateKey, setLabel, totalKm, bullseyes, personaKey) {
       if (!hasSupabase()) return;
+      if (window.__NWW_NOTRACK) {
+        // ?notrack=1 / automation: never write to daily_scores. Resolve immediately so any
+        // waiter (e.g. fetchLiveCrowdMetrics) is not left pending.
+        window.__lastScoreSubmitPromise = Promise.resolve(null);
+        try { console.info("[NoWayWhere] notrack active — skipped Supabase write: POST /rest/v1/daily_scores"); } catch (e) {}
+        return;
+      }
       let nick = "Explorer";
       try {
         nick = localStorage.getItem("ww_player_nick_v1") || ("Player_" + Math.floor(100 + Math.random() * 899));
@@ -11332,7 +11384,9 @@
           localStorage.setItem("ww_submitted_facts_v1", JSON.stringify(prev.slice(-30)));
         } catch (e) {}
 
-        if (hasSupabase()) {
+        if (window.__NWW_NOTRACK) {
+          try { console.info("[NoWayWhere] notrack active — skipped Supabase write: POST /rest/v1/fact_submissions"); } catch (e) {}
+        } else if (hasSupabase()) {
           supaFetch("/rest/v1/fact_submissions", {
             method: "POST",
             body: JSON.stringify({
@@ -16111,6 +16165,11 @@
 
       async function v17UpsertScore(st) {
         if (!v17HasSupabase() || !st || st.totalScore <= 0) return false;
+        if (window.__NWW_NOTRACK) {
+          // ?notrack=1 / automation: never submit to atlas_scores (rank GET below still runs).
+          try { console.info("[NoWayWhere] notrack active — skipped Supabase write: POST /rest/v1/rpc/submit_atlas_score"); } catch (e) {}
+          return false;
+        }
         try {
           const secret = v17Secret();
           if (!secret) return false;
