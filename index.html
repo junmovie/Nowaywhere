@@ -16576,18 +16576,18 @@
           }
         } catch (e) {}
         var onMsg = {
-          ko: "🚫 추적 제외 켜짐 (Analytics·Clarity OFF)",
-          en: "🚫 Tracking excluded (Analytics & Clarity OFF)",
-          ja: "🚫 計測対象外（Analytics・Clarity OFF）",
-          zh: "🚫 已排除统计（Analytics·Clarity OFF）",
-          es: "🚫 Seguimiento excluido (Analytics y Clarity OFF)"
+          ko: "🚫 통계·DB 기록 제외됨 (Analytics · Clarity · DB OFF)",
+          en: "🚫 Tracking & DB excluded (Analytics · Clarity · DB OFF)",
+          ja: "🚫 計測・DB記録対象外 (Analytics · Clarity · DB OFF)",
+          zh: "🚫 已排除统计与DB记录 (Analytics · Clarity · DB OFF)",
+          es: "🚫 Seguimiento y DB excluidos (Analytics · Clarity · DB OFF)"
         };
         var offMsg = {
-          ko: "✅ 추적 제외 해제 (Analytics·Clarity ON)",
-          en: "✅ Tracking exclusion off (Analytics & Clarity ON)",
-          ja: "✅ 計測対象外を解除（Analytics・Clarity ON）",
-          zh: "✅ 已解除统计排除（Analytics·Clarity ON）",
-          es: "✅ Exclusión desactivada (Analytics y Clarity ON)"
+          ko: "✅ 추적 제외 해제 (Analytics·Clarity·DB ON)",
+          en: "✅ Tracking exclusion off (Analytics, Clarity & DB ON)",
+          ja: "✅ 計測対象外を解除（Analytics・Clarity・DB ON）",
+          zh: "✅ 已解除统计与DB排除（Analytics·Clarity·DB ON）",
+          es: "✅ Exclusión desactivada (Analytics, Clarity y DB ON)"
         };
         var msg = notrack ? (onMsg[lang] || onMsg.en) : (offMsg[lang] || offMsg.en);
         // Webdriver: console log only (runtime exclusion, nothing stored, no user toast).
