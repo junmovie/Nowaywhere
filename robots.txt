@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nowaywhere.vercel.app/sitemap.xml

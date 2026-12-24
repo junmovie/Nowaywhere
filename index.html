@@ -5,15 +5,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1E1B4B" />
-  <title>NoWayWhere? — 5-Round Global Plot-Twist Map Game</title>
+  <title>NoWayWhere? - Daily Geography Quiz & World Map Game</title>
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
-  <meta name="description" content="5 rounds. 233 countries. Everything you think comes from Country A actually comes from Country B. Can you dodge the plot-twist trap?" />
+  <meta name="description" content="Think you know the world? Play NoWayWhere?, a free online daily geography quiz and world map game. Guess countries from clever clues and challenge your friends." />
+  <link rel="canonical" href="https://nowaywhere.vercel.app/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="NoWayWhere?" />
-  <meta property="og:title" content="NoWayWhere? — 5-Round Global Plot-Twist Map Game" />
-  <meta property="og:description" content="Everything you think comes from Country A actually comes from Country B. Play today's 5-round Daily set!" />
   <meta property="og:url" content="https://nowaywhere.vercel.app/" />
+  <meta property="og:title" content="NoWayWhere? - Daily Geography Quiz & World Map Game" />
+  <meta property="og:description" content="Think you know the world? Free online daily geography quiz and interactive world map game. No account required." />
   <meta property="og:image" content="https://nowaywhere.vercel.app/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -21,10 +22,35 @@
   <meta property="og:image:alt" content="NoWayWhere? — 5 Daily Plot-Twist Map Clues on a dark navy world map" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@playnowaywhere" />
-  <meta name="twitter:title" content="NoWayWhere? — 5-Round Global Plot-Twist Map Game" />
-  <meta name="twitter:description" content="5 Daily Plot-Twist Map Clues. Everything you think comes from Country A is actually from Country B." />
+  <meta name="twitter:title" content="NoWayWhere? - Daily Geography Quiz & World Map Game" />
+  <meta name="twitter:description" content="Guess countries from 5 daily clues on an interactive world map. Free online geography quiz." />
   <meta name="twitter:image" content="https://nowaywhere.vercel.app/og-image.png" />
   <meta name="twitter:image:alt" content="NoWayWhere? — 5 Daily Plot-Twist Map Clues" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "NoWayWhere?",
+        "url": "https://nowaywhere.vercel.app/"
+      },
+      {
+        "@type": "VideoGame",
+        "name": "NoWayWhere?",
+        "url": "https://nowaywhere.vercel.app/",
+        "image": "https://nowaywhere.vercel.app/og-image.png",
+        "description": "Free online daily geography quiz and world map game where players identify countries using clues and an interactive world map.",
+        "genre": ["Trivia", "Geography", "Puzzle", "Educational"],
+        "playMode": "SinglePlayer",
+        "applicationCategory": "Game",
+        "operatingSystem": "Web Browser",
+        "inLanguage": ["en", "ko", "ja", "zh", "es"],
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    ]
+  }
+  </script>
   <script>
     // =========================================================================
     // NoWayWhere? Owner Tracking Opt-Out (?notrack=1 / ?notrack=0)
@@ -614,6 +640,67 @@
       .nww-guide-step-desc { font-size: 11px; line-height: 1.32; }
       #nwwGuideCta { padding: 10px 12px; font-size: 13px; }
     }
+
+    /* ===== SEO · Static About Section (bottom of page, below the game; sits OUTSIDE the flex-1 game wrapper so the desktop layout height is untouched) ===== */
+    /* Keep the original game wrapper filling the first viewport exactly as before (flex-1 alone would now share
+       the auto body height with the About section below it and shrink the desktop map by ~70px). */
+    body > .max-w-7xl.flex-1 { min-height: 100vh; }
+    #nwwSeoAboutWrap {
+      width: 100%;
+      max-width: 80rem;
+      margin: 0 auto;
+      padding: 0 0.625rem 0.625rem;
+      box-sizing: border-box;
+      flex: none;
+    }
+    #nwwSeoAbout {
+      padding: 16px 16px 6rem;
+      border-radius: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(15, 23, 42, 0.55);
+      color: #CBD5E1;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans KR', ui-sans-serif, system-ui, sans-serif;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    #nwwSeoAbout h2 {
+      margin: 0 0 6px;
+      color: #F8FAFC;
+      font-family: 'Fredoka', 'Outfit', 'Noto Sans KR', ui-sans-serif, system-ui, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+    #nwwSeoAbout h3 {
+      margin: 12px 0 4px;
+      color: #F1F5F9;
+      font-family: 'Fredoka', 'Outfit', 'Noto Sans KR', ui-sans-serif, system-ui, sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    #nwwSeoAbout p {
+      margin: 0;
+    }
+    #nwwSeoAbout ol {
+      margin: 0;
+      padding-left: 1.25rem;
+      list-style: decimal outside;
+    }
+    #nwwSeoAbout li {
+      margin: 2px 0;
+    }
+    @media (min-width: 640px) {
+      #nwwSeoAboutWrap { padding: 0 1rem 1rem; }
+      #nwwSeoAbout { padding: 20px 22px 6rem; font-size: 13px; }
+      #nwwSeoAbout h2 { font-size: 15px; }
+      #nwwSeoAbout h3 { font-size: 13.5px; }
+    }
+    /* Desktop (>768px): pb-24 -> sm:pb-10 (2.5rem). 640-768px keeps 6rem to clear the fixed bottom Lock In dock (v20.2). */
+    @media (min-width: 769px) {
+      #nwwSeoAbout { padding-bottom: 2.5rem; }
+    }
   </style>
   <!-- v19 perf: precompiled Tailwind 3.4.17 CSS (same utility engine as the Play CDN, built from this file's classes) -->
   <style id="nww-tailwind-css">
@@ -849,6 +936,23 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- SEO · Static About Section (plain HTML, readable by crawlers without JS; below the game area, outside the flex-1 game wrapper) -->
+  <div id="nwwSeoAboutWrap">
+    <section id="nwwSeoAbout" class="pb-24 sm:pb-10" aria-label="About NoWayWhere?">
+      <h2>NoWayWhere? - Daily Geography Quiz &amp; World Map Game</h2>
+      <p>Think you know the world? NoWayWhere? is a free online geography quiz game where you use clues and an interactive world map to identify countries.</p>
+      <h3>How to Play</h3>
+      <ol>
+        <li>Read the clue carefully.</li>
+        <li>Explore the world map.</li>
+        <li>Select the country you think matches the clue.</li>
+        <li>Lock in your answer and test your geography knowledge.</li>
+      </ol>
+      <h3>Challenge Your Friends</h3>
+      <p>Play the daily geography challenge, improve your world map knowledge, and challenge friends to beat your score. Can you find your way around the world?</p>
+    </section>
   </div>
 
   <!-- v20.3 First-Visit HOW TO PLAY Card (single overlay over Round 1; legacy #v15OnboardingStrip retired) -->
