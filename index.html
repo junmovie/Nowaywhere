@@ -10085,9 +10085,97 @@
       centerOnMapXY(c.projCenter[0], c.projCenter[1], Math.max(currentZoomK, targetZoom), 340);
     }
 
+    // SEO · Static About section (#nwwSeoAbout): the HTML source stays English for crawlers (no JS),
+    // and this sync swaps the visible copy live for the active UI language (en/ko/ja/zh/es).
+    const SEO_ABOUT_I18N = {
+      en: {
+        title: "NoWayWhere? - Daily Geography Quiz & World Map Game",
+        desc: "Think you know the world? NoWayWhere? is a free online geography quiz game where you use clues and an interactive world map to identify countries.",
+        howTo: "How to Play",
+        steps: [
+          "Read the clue carefully.",
+          "Explore the world map.",
+          "Select the country you think matches the clue.",
+          "Lock in your answer and test your geography knowledge."
+        ],
+        challenge: "Challenge Your Friends",
+        desc2: "Play the daily geography challenge, improve your world map knowledge, and challenge friends to beat your score. Can you find your way around the world?"
+      },
+      ko: {
+        title: "NoWayWhere? - 매일 즐기는 세계지도 지리 퀴즈 게임",
+        desc: "세상을 얼마나 알고 계신가요? NoWayWhere?는 반전 힌트와 인터랙티브 세계지도를 활용해 정답 국가를 맞히는 무료 온라인 지리 퀴즈 게임입니다.",
+        howTo: "게임 방법",
+        steps: [
+          "제시된 힌트를 주의 깊게 읽어보세요.",
+          "세계지도를 확대·이동하며 탐색하세요.",
+          "힌트와 일치하는 국가를 선택하세요.",
+          "정답을 확정하고 지리 상식 점수를 확인하세요."
+        ],
+        challenge: "친구와 대결하기",
+        desc2: "매일 새로운 데일리 지리 챌린지를 즐기고, 월드 아틀라스를 채우며, 친구에게 링크를 보내 내 점수에 도전하게 해보세요."
+      },
+      ja: {
+        title: "NoWayWhere? - 毎日遊べる世界地図クイズゲーム",
+        desc: "世界をどれだけ知っていますか？NoWayWhere?は、意外なヒントと世界地図から国を当てる無料オンライン地理クイズゲームです。",
+        howTo: "遊び方",
+        steps: [
+          "ヒントをよく読みましょう。",
+          "世界地図を拡大・移動して探します。",
+          "ヒントに合う国を選択します。",
+          "回答を確定してスコアを確認しましょう。"
+        ],
+        challenge: "友達と対戦",
+        desc2: "毎日のデイリーチャレンジに挑戦し、ワールドアトラスを埋めて、友達とスコアを競い合いましょう。"
+      },
+      zh: {
+        title: "NoWayWhere? - 每日世界地图地理问答游戏",
+        desc: "你真的了解世界吗？NoWayWhere? 是一款免费在线地理问答游戏，根据趣味线索在互动世界地图上找出对应国家。",
+        howTo: "玩法说明",
+        steps: [
+          "仔细阅读线索。",
+          "缩放并浏览世界地图。",
+          "选择你认为符合线索的国家。",
+          "锁定答案，测试你的地理知识。"
+        ],
+        challenge: "挑战好友",
+        desc2: "每天参与地理挑战，点亮世界图鉴，并分享链接邀请好友挑战你的分数。"
+      },
+      es: {
+        title: "NoWayWhere? - Juego Diario de Geografía y Mapa Mundial",
+        desc: "¿Crees que conoces el mundo? NoWayWhere? es un juego gratuito de geografía en línea donde usas pistas y un mapa mundial interactivo para adivinar países.",
+        howTo: "Cómo Jugar",
+        steps: [
+          "Lee la pista con atención.",
+          "Explora el mapa mundial.",
+          "Selecciona el país que coincida con la pista.",
+          "Confirma tu respuesta y pon a prueba tu geografía."
+        ],
+        challenge: "Desafía a tus Amigos",
+        desc2: "Juega el reto diario, completa tu Atlas Mundial y desafía a tus amigos a superar tu puntuación."
+      }
+    };
+
+    function applySeoAboutLang(lang) {
+      const sec = document.getElementById("nwwSeoAbout");
+      if (!sec) return;
+      const L = SEO_ABOUT_I18N[lang] || SEO_ABOUT_I18N.en;
+      const h2 = sec.querySelector("h2");
+      const h3s = sec.querySelectorAll("h3");
+      const ps = sec.querySelectorAll("p");
+      const lis = sec.querySelectorAll("ol li");
+      if (h2) h2.textContent = L.title;
+      if (ps[0]) ps[0].textContent = L.desc;
+      if (h3s[0]) h3s[0].textContent = L.howTo;
+      for (let i = 0; i < lis.length && i < L.steps.length; i++) lis[i].textContent = L.steps[i];
+      if (h3s[1]) h3s[1].textContent = L.challenge;
+      if (ps[1]) ps[1].textContent = L.desc2;
+    }
+
     function applyLanguageToStaticUI() {
       const t = T();
       document.getElementById("currentLangCode").textContent = state.lang.toUpperCase();
+      // SEO About section copy follows the active UI language (en/ko/ja/zh/es)
+      try { applySeoAboutLang(state.lang); } catch (e) {}
 
       // Polite 1-tap OS language pill next to EN ONLY when user hasn't switched to it yet!
       const sugBtn = document.getElementById("btnSuggestedLang");
