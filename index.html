@@ -12317,10 +12317,11 @@
         // Direct REST query on daily_scores gives exact real-time #Rank / TodayPlayers + Avg + Top% without login!
         const dayFilter = "daily_date=eq." + encodeURIComponent(dateKey);
         const deckFilter = "&or=" + encodeURIComponent("(set_label.not.like.DECK_*,set_label.eq." + getTodayDailySpec().deckKey + ")");
-        const [todayRows, allCount, deckCount] = await Promise.all([
+        const [todayRows, allCount, deckCount, dayCount] = await Promise.all([
           supaFetch("/rest/v1/daily_scores?daily_date=eq." + encodeURIComponent(dateKey) + "&select=nickname,total_km,bullseyes,set_label&order=total_km.asc&limit=500", { method: "GET" }),
           supaCount("/rest/v1/daily_scores?select=id"),
-          supaCount("/rest/v1/daily_scores?select=id&" + dayFilter + deckFilter)
+          supaCount("/rest/v1/daily_scores?select=id&" + dayFilter + deckFilter),
+          supaCount("/rest/v1/daily_scores?select=id&" + dayFilter)
         ]);
         // An empty list is a valid answer (first player of the day); only a failed query falls back.
         if (Array.isArray(todayRows)) {
@@ -12378,7 +12379,9 @@
           const rankPos = strictlyBetter + 1;
           const todayCount = Math.max(entries.length, rankPos, deckCount || 0);
           const topPct = calcDailyRankPct(rankPos, todayCount, roundedMyKm, myPts);
-          const totalCount = allCount === null ? null : Math.max(allCount, todayCount);
+          // "Today's players" counts every deck; rank and average stay within the same deck.
+          const todayAll = Math.max(todayCount, dayCount || 0);
+          const totalCount = allCount === null ? null : Math.max(allCount, todayAll);
           const sortedEntries = entries.slice().sort((a, b) => (b.pts - a.pts) || (a.km - b.km) || (b.bullseyes - a.bullseyes));
           const top5 = sortedEntries.slice(0, 5).map((e, idx) => ({
             rank: idx + 1,
@@ -12395,6 +12398,7 @@
             rankPos,
             top5,
             liveToday: todayCount,
+            liveTodayAll: todayAll,
             liveTotal: totalCount
           };
         }
@@ -13881,9 +13885,10 @@
               verdEl.textContent = l === "ko" ? "실시간 순위 정보 없음" : "Live ranking unavailable";
             } else if (hasLiveRank && cr.liveToday === 1) {
               verdEl.className = "text-[#FACC15] truncate";
+              const othersToday = cr.liveTodayAll > 1;
               verdEl.textContent = l === "ko"
-                ? "오늘 첫 번째 도전자! 🔥"
-                : "First player on today's board! 🔥";
+                ? (othersToday ? "이 문제의 첫 번째 도전자! 🔥" : "오늘 첫 번째 도전자! 🔥")
+                : (othersToday ? "First player on this set today! 🔥" : "First player on today's board! 🔥");
             } else if (diff > 0) {
               verdEl.className = "text-[#FACC15] truncate";
               verdEl.textContent = l === "ko"
@@ -13919,7 +13924,8 @@
           const tdEl = document.getElementById("v9TodayPlayersVal");
           const totEl = document.getElementById("v9TotalPlayersVal");
           const unit = l === "ko" ? "명" : "";
-          if (tdEl) tdEl.textContent = cr.liveToday !== null ? (cr.liveToday.toLocaleString("en-US") + unit) : "—";
+          const tdCount = cr.liveTodayAll || cr.liveToday;
+          if (tdEl) tdEl.textContent = tdCount !== null ? (tdCount.toLocaleString("en-US") + unit) : "—";
           if (totEl) totEl.textContent = cr.liveTotal !== null ? (cr.liveTotal.toLocaleString("en-US") + unit) : "—";
 
           // My Personal Stats 4 boxes
