@@ -764,7 +764,7 @@
 
           <button id="headerStreakPill" type="button" title="Daily Streak & Lifesavers" class="tactile-btn px-2 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-[11px] font-extrabold text-slate-300 flex items-center gap-1 whitespace-nowrap">
             <span id="headerStreakTxt">🔥 0</span>
-            <span id="headerLifesaverTxt" class="hidden text-sky-300">🛟 0</span>
+            <span id="headerLifesaverTxt" class="hidden text-sky-300">🦺 0</span>
           </button>
 
           <button id="btnOpenSubmitFact" type="button" title="Submit a Plot-Twist Fact" class="tactile-btn px-2.5 py-1.5 rounded-xl bg-[#FACC15]/15 hover:bg-[#FACC15]/25 border border-[#FACC15]/40 text-xs font-extrabold text-[#FACC15] flex items-center gap-1">
@@ -12456,7 +12456,7 @@
         }
         if (lfTxt) {
           if (lf > 0) {
-            lfTxt.textContent = "🛟 " + lf;
+            lfTxt.textContent = "🦺 " + lf;
             lfTxt.classList.remove("hidden");
           } else {
             lfTxt.classList.add("hidden");
@@ -12474,37 +12474,37 @@
       let msg = "";
       if (st.lastSavedDate === dateKey) {
         msg = {
-          en: `🛟 Lifesaver saved your ${s}-day streak!`,
-          ko: `🛟 구명튜브가 ${s}일 연속 출석 기록을 지켜줬어요!`,
-          ja: `🛟 ライフセーバーが${s}日連続記録を守りました！`,
-          zh: `🛟 救生圈保住了你的 ${s} 天连续打卡记录！`,
-          es: `🛟 ¡El salvavidas protegió tu racha de ${s} días!`
-        }[l] || `🛟 Lifesaver saved your ${s}-day streak!`;
+          en: `🦺 Lifesaver saved your ${s}-day streak!`,
+          ko: `🦺 구명튜브가 ${s}일 연속 출석 기록을 지켜줬어요!`,
+          ja: `🦺 ライフセーバーが${s}日連続記録を守りました！`,
+          zh: `🦺 救生圈保住了你的 ${s} 天连续打卡记录！`,
+          es: `🦺 ¡El salvavidas protegió tu racha de ${s} días!`
+        }[l] || `🦺 Lifesaver saved your ${s}-day streak!`;
       } else if (st.lastEarnedDate === dateKey) {
         msg = {
-          en: `🔥 ${s}-Day Streak! +1 🛟 Lifesaver unlocked (${lf}/2)`,
-          ko: `🔥 ${s}일 연속 달성! 🛟 구명튜브 1개 획득 (${lf}/2)`,
-          ja: `🔥 ${s}日連続達成！🛟 ライフセーバー獲得 (${lf}/2)`,
-          zh: `🔥 连续 ${s} 天达成！解锁 +1 🛟 救生圈 (${lf}/2)`,
-          es: `🔥 ¡Racha de ${s} días! +1 🛟 salvavidas (${lf}/2)`
-        }[l] || `🔥 ${s}-Day Streak! +1 🛟 Lifesaver unlocked (${lf}/2)`;
+          en: `🔥 ${s}-Day Streak! +1 🦺 Lifesaver unlocked (${lf}/2)`,
+          ko: `🔥 ${s}일 연속 달성! 🦺 구명튜브 1개 획득 (${lf}/2)`,
+          ja: `🔥 ${s}日連続達成！🦺 ライフセーバー獲得 (${lf}/2)`,
+          zh: `🔥 连续 ${s} 天达成！解锁 +1 🦺 救生圈 (${lf}/2)`,
+          es: `🔥 ¡Racha de ${s} días! +1 🦺 salvavidas (${lf}/2)`
+        }[l] || `🔥 ${s}-Day Streak! +1 🦺 Lifesaver unlocked (${lf}/2)`;
       } else if (lf >= 2) {
         msg = {
-          en: `🔥 ${s}-Day Streak · 🛟 2/2 Lifesavers armed for missed days`,
-          ko: `🔥 ${s}일 연속 출석 중 · 🛟 구명튜브 2/2 장착 완료`,
-          ja: `🔥 ${s}日連続中 · 🛟 ライフセーバー 2/2 装備済み`,
-          zh: `🔥 已连续 ${s} 天 · 🛟 救生圈 2/2 已就绪`,
-          es: `🔥 Racha de ${s} días · 🛟 2/2 salvavidas listos`
-        }[l] || `🔥 ${s}-Day Streak · 🛟 2/2 Lifesavers armed`;
+          en: `🔥 ${s}-Day Streak · 🦺 2/2 Lifesavers armed for missed days`,
+          ko: `🔥 ${s}일 연속 출석 중 · 🦺 구명튜브 2/2 장착 완료`,
+          ja: `🔥 ${s}日連続中 · 🦺 ライフセーバー 2/2 装備済み`,
+          zh: `🔥 已连续 ${s} 天 · 🦺 救生圈 2/2 已就绪`,
+          es: `🔥 Racha de ${s} días · 🦺 2/2 salvavidas listos`
+        }[l] || `🔥 ${s}-Day Streak · 🦺 2/2 Lifesavers armed`;
       } else {
         const toNext = 3 - (s % 3);
         msg = {
-          en: `🔥 ${s}-Day Streak! ${toNext} more day${toNext > 1 ? "s" : ""} to unlock a 🛟 Lifesaver`,
-          ko: `🔥 ${s}일 연속 출석! ${toNext}일 더 출석하면 🛟 구명튜브 획득`,
-          ja: `🔥 ${s}日連続！あと${toNext}日で 🛟 ライフセーバー獲得`,
-          zh: `🔥 已连续 ${s} 天！再打卡 ${toNext} 天解锁 🛟 救生圈`,
-          es: `🔥 ¡Racha de ${s} días! ${toNext} día(s) más para ganar 🛟`
-        }[l] || `🔥 ${s}-Day Streak! ${toNext} more day(s) to unlock a 🛟 Lifesaver`;
+          en: `🔥 ${s}-Day Streak! ${toNext} more day${toNext > 1 ? "s" : ""} to unlock a 🦺 Lifesaver`,
+          ko: `🔥 ${s}일 연속 출석! ${toNext}일 더 출석하면 🦺 구명튜브 획득`,
+          ja: `🔥 ${s}日連続！あと${toNext}日で 🦺 ライフセーバー獲得`,
+          zh: `🔥 已连续 ${s} 天！再打卡 ${toNext} 天解锁 🦺 救生圈`,
+          es: `🔥 ¡Racha de ${s} días! ${toNext} día(s) más para ganar 🦺`
+        }[l] || `🔥 ${s}-Day Streak! ${toNext} more day(s) to unlock a 🦺 Lifesaver`;
       }
       el.textContent = msg;
       el.classList.remove("hidden");
@@ -14483,11 +14483,11 @@
               const lf = Number(st.lifesavers) || 0;
               const l = getLangV15();
               const tipMap = {
-                ko: `🔥 ${s}일 연속 출석 · 🛟 구명튜브 ${lf}/2 (3일 연속 달성 시 획득)`,
-                ja: `🔥 ${s}日連続プレイ · 🛟 ライフセーバー ${lf}/2（3日連続で獲得）`,
-                zh: `🔥 连续打卡 ${s} 天 · 🛟 救生圈 ${lf}/2（连签3天获得）`,
-                es: `🔥 Racha de ${s} días · 🛟 Salvavidas ${lf}/2 (1 cada 3 días)`,
-                en: `🔥 ${s}-day streak · 🛟 ${lf}/2 Lifesavers (earn 1 every 3-day streak)`
+                ko: `🔥 ${s}일 연속 출석 · 🦺 구명튜브 ${lf}/2 (3일 연속 달성 시 획득)`,
+                ja: `🔥 ${s}日連続プレイ · 🦺 ライフセーバー ${lf}/2（3日連続で獲得）`,
+                zh: `🔥 连续打卡 ${s} 天 · 🦺 救生圈 ${lf}/2（连签3天获得）`,
+                es: `🔥 Racha de ${s} días · 🦺 Salvavidas ${lf}/2 (1 cada 3 días)`,
+                en: `🔥 ${s}-day streak · 🦺 ${lf}/2 Lifesavers (earn 1 every 3-day streak)`
               };
               if (typeof showToastMsg === "function") showToastMsg(tipMap[l] || tipMap.en);
             } catch (e) {}
