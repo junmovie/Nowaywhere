@@ -8914,6 +8914,40 @@
         .catch(() => fetchAndRenderRarityBadge(clueId, isCorrect));
     }
 
+    const PENDING_SCORES_KEY = "ww_pending_scores_v1";
+    const pendingScoresInFlight = {};
+
+    // Unsent scores older than 3 days are dropped.
+    function readPendingScores() {
+      try {
+        const list = JSON.parse(localStorage.getItem(PENDING_SCORES_KEY) || "[]");
+        return list.filter(x => x && x.row && Date.now() - parseInt(x.id, 10) < 3 * 86400000);
+      } catch (e) { return []; }
+    }
+
+    function writePendingScores(list) {
+      try { localStorage.setItem(PENDING_SCORES_KEY, JSON.stringify(list.slice(-10))); } catch (e) {}
+    }
+
+    function sendPendingScore(item) {
+      if (pendingScoresInFlight[item.id]) return pendingScoresInFlight[item.id];
+      const job = supaFetch("/rest/v1/daily_scores", { method: "POST", body: JSON.stringify(item.row), keepalive: true })
+        .then(res => {
+          if (res !== null) writePendingScores(readPendingScores().filter(x => x.id !== item.id));
+        })
+        .catch(() => {})
+        .then(() => { delete pendingScoresInFlight[item.id]; });
+      pendingScoresInFlight[item.id] = job;
+      return job;
+    }
+
+    function flushPendingScores() {
+      if (!hasSupabase() || window.__NWW_NOTRACK) return Promise.resolve();
+      return Promise.all(readPendingScores().map(sendPendingScore));
+    }
+    window.addEventListener("online", () => flushPendingScores());
+    setTimeout(() => flushPendingScores(), 1500);
+
     function submitDailyScoreAsync(dateKey, setLabel, totalKm, bullseyes, personaKey) {
       if (!hasSupabase()) return;
       if (window.__NWW_NOTRACK) {
@@ -8928,17 +8962,20 @@
         nick = localStorage.getItem("ww_player_nick_v1") || ("Player_" + Math.floor(100 + Math.random() * 899));
         localStorage.setItem("ww_player_nick_v1", nick);
       } catch (e) {}
-      window.__lastScoreSubmitPromise = supaFetch("/rest/v1/daily_scores", {
-        method: "POST",
-        body: JSON.stringify({
+      // Keep the score in this browser until the server confirms it, so a failed save is retried.
+      const item = {
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+        row: {
           daily_date: dateKey,
           set_label: setLabel,
           nickname: nick,
           total_km: totalKm,
           bullseyes: bullseyes,
           persona: personaKey
-        })
-      }).catch(() => {});
+        }
+      };
+      writePendingScores(readPendingScores().concat(item));
+      window.__lastScoreSubmitPromise = sendPendingScore(item);
     }
 
     async function fetchLiveDailyRankers(dateKey, myTotalKm) {
@@ -12313,6 +12350,7 @@
       if (window.__lastScoreSubmitPromise) {
         try { await window.__lastScoreSubmitPromise; } catch (e) {}
       }
+      try { await flushPendingScores(); } catch (e) {}
       try {
         // Direct REST query on daily_scores gives exact real-time #Rank / TodayPlayers + Avg + Top% without login!
         const dayFilter = "daily_date=eq." + encodeURIComponent(dateKey);
