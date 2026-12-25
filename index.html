@@ -12574,7 +12574,25 @@
       el.classList.remove("hidden");
     }
 
-    function recordMyDailyCompletionV9(dateKey, myPts, myKm, topPct, isLiveRank) {
+    // Today's standing is shown as a plain position ("TODAY #1 / 4"): a percentage overstates tiny boards.
+    function todayRankText(lang, rankPos, total) {
+      const r = Number(rankPos).toLocaleString("en-US"), n = Number(total).toLocaleString("en-US");
+      if (lang === "ko") return "오늘 " + n + "명 중 " + r + "위";
+      if (lang === "ja") return "今日 " + n + "人中" + r + "位";
+      if (lang === "zh") return "今日 " + n + "人中第" + r + "名";
+      return (lang === "es" ? "HOY" : "TODAY") + " #" + r + " / " + n;
+    }
+    function bestDailyRankPos(stats) {
+      let best = null;
+      Object.values((stats && stats.history) || {}).forEach(d => {
+        if (!d || !d.live) return;
+        const r = Number(d.rank) || (Number(d.topPct) === 1 ? 1 : 0); // older entries: 1% meant first place
+        if (r > 0 && (best === null || r < best)) best = r;
+      });
+      return best;
+    }
+
+    function recordMyDailyCompletionV9(dateKey, myPts, myKm, topPct, isLiveRank, rankPos) {
       const st = loadMyStatsV9();
       if (!st.history) st.history = {};
       if (!st.history[dateKey]) {
@@ -12607,7 +12625,7 @@
       // "Best Rank" only counts real live-board results (never offline estimates).
       const prevDay = st.history[dateKey];
       const keepPrev = !isLiveRank && prevDay && prevDay.live;
-      st.history[dateKey] = { pts: myPts, km: myKm, topPct: keepPrev ? prevDay.topPct : topPct, live: keepPrev || !!isLiveRank };
+      st.history[dateKey] = { pts: myPts, km: myKm, topPct: keepPrev ? prevDay.topPct : topPct, rank: keepPrev ? prevDay.rank : (isLiveRank ? rankPos : null), live: keepPrev || !!isLiveRank };
       let best = null;
       Object.keys(st.history).forEach(function (k) {
         const d = st.history[k];
@@ -13403,11 +13421,7 @@
 
         const l = state.lang || "en";
         const hasLiveRank = cr && cr.rankPos && cr.liveToday;
-        const topTxt = hasLiveRank
-          ? (l === "ko"
-              ? ("상위 " + displayTopPct + "%  ·  " + cr.liveToday.toLocaleString("en-US") + "명 중 " + cr.rankPos.toLocaleString("en-US") + "위")
-              : ("TOP " + displayTopPct + "%  ·  #" + cr.rankPos.toLocaleString("en-US") + " / " + cr.liveToday.toLocaleString("en-US")))
-          : "";
+        const topTxt = hasLiveRank ? todayRankText(l, cr.rankPos, cr.liveToday) : "";
         const socialHandle = (window.NOWAYWHERE_CONFIG && window.NOWAYWHERE_CONFIG.socialHandle) || "@playnowaywhere";
 
         // Header
@@ -13782,7 +13796,7 @@
           ko: { k: "오늘의 결과 리포트", my: "내 스코어", avg: "참여자 평균", td: "금일 참여자", tot: "누적 참여자", st: "내 스탯 & 랭킹", pl: "참여일수", ma: "내 평균점수", br: "최고 랭킹", sk: "연속 참여", rm: "🗺️ 5문제 오답노트 맵 (번호 터치)", cp: "📋 결과 카드 복사", sh: "🔗 친구에게 공유", rb: "📊 결과 보기", all: "전체" },
           ja: { k: "今日の結果レポート", my: "自分のスコア", avg: "参加者平均", td: "本日の参加者", tot: "累計参加者", st: "マイ成績＆ランキング", pl: "プレイ数", ma: "平均スコア", br: "最高ランク", sk: "連続記録", rm: "🗺️ 5問おさらい詳細マップ", cp: "📋 結果カードをコピー", sh: "🔗 友達にシェア", rb: "📊 結果を見る", all: "全5問" },
           zh: { k: "今日成绩报告", my: "我的得分", avg: "玩家平均分", td: "今日参与", tot: "累计参与", st: "我的数据与排名", pl: "参与次数", ma: "我的均分", br: "最高排名", sk: "连续打卡", rm: "🗺️ 5题复盘详情地图", cp: "📋 复制结果卡片", sh: "🔗 分享给朋友", rb: "📊 查看结果", all: "全部" },
-          es: { k: "RESULTADO DE HOY", my: "MI PUNTUACIÓN", avg: "PROMEDIO", td: "Jugadores hoy", tot: "Total acumulado", st: "MIS ESTADÍSTICAS", pl: "Jugadas", ma: "Mi Prom.", br: "Mejor %", sk: "Racha", rm: "🗺️ MAPA DETALLADO (5 RONDAS)", cp: "📋 Copiar tarjeta", sh: "🔗 Compartir", rb: "📊 Resultado", all: "Todas" }
+          es: { k: "RESULTADO DE HOY", my: "MI PUNTUACIÓN", avg: "PROMEDIO", td: "Jugadores hoy", tot: "Total acumulado", st: "MIS ESTADÍSTICAS", pl: "Jugadas", ma: "Mi Prom.", br: "Mejor puesto", sk: "Racha", rm: "🗺️ MAPA DETALLADO (5 RONDAS)", cp: "📋 Copiar tarjeta", sh: "🔗 Compartir", rb: "📊 Resultado", all: "Todas" }
         }[l] || {};
         const setTxt = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
         setTxt("resultKicker", L.k);
@@ -13918,17 +13932,13 @@
         // Immediate baseline crowd stats, then upgrade asynchronously if Supabase is connected
         const applyCrowdAndStats = (cr) => {
           v9LastCrowd = cr;
-          const myStats = recordMyDailyCompletionV9(spec.dateKey, myPts, summary.totalKm, cr.topPct, Boolean(cr.rankPos && cr.liveToday));
+          const myStats = recordMyDailyCompletionV9(spec.dateKey, myPts, summary.totalKm, cr.topPct, Boolean(cr.rankPos && cr.liveToday), cr.rankPos);
 
           const hasLiveRank = Boolean(cr.rankPos && cr.liveToday);
           const topPill = document.getElementById("v9TopPctPill");
           if (topPill) {
             topPill.classList.toggle("hidden", !hasLiveRank);
-            topPill.textContent = hasLiveRank
-              ? (l === "ko"
-                  ? ("상위 " + cr.topPct + "% · " + cr.liveToday.toLocaleString("en-US") + "명 중 " + cr.rankPos.toLocaleString("en-US") + "위")
-                  : ("TOP " + cr.topPct + "% · #" + cr.rankPos.toLocaleString("en-US") + " / " + cr.liveToday.toLocaleString("en-US")))
-              : "";
+            topPill.textContent = hasLiveRank ? todayRankText(l, cr.rankPos, cr.liveToday) : "";
           }
           const avgPtsEl = document.getElementById("v9AvgPoints");
           if (avgPtsEl) avgPtsEl.textContent = cr.avgPts === null ? "—" : cr.avgPts.toLocaleString("en-US");
@@ -13968,11 +13978,7 @@
           }
           const rankLine = document.getElementById("v9RankLine");
           if (rankLine) {
-            rankLine.textContent = hasLiveRank
-              ? (l === "ko"
-                  ? (cr.rankPos.toLocaleString("en-US") + "/" + cr.liveToday.toLocaleString("en-US") + "위 · 상위 " + cr.topPct + "%")
-                  : ("#" + cr.rankPos.toLocaleString("en-US") + "/" + cr.liveToday.toLocaleString("en-US") + " · Top " + cr.topPct + "%"))
-              : "";
+            rankLine.textContent = hasLiveRank ? todayRankText(l, cr.rankPos, cr.liveToday) : "";
           }
           const avgMarker = document.getElementById("v9AvgMarker");
           if (avgMarker) avgMarker.classList.toggle("hidden", cr.avgPts === null);
@@ -13992,7 +13998,8 @@
           const avgMyScore = myStats.played > 0 ? Math.round(myStats.totalPts / myStats.played) : myPts;
           document.getElementById("v9StatPlayed").textContent = String(myStats.played);
           document.getElementById("v9StatMyAvg").textContent = avgMyScore + "pt";
-          document.getElementById("v9StatBestPct").textContent = myStats.bestTopPct === null ? "—" : (l === "ko" ? "상위 " : "Top ") + myStats.bestTopPct + "%";
+          const bestPos = bestDailyRankPos(myStats);
+          document.getElementById("v9StatBestPct").textContent = bestPos === null ? "—" : (l === "ko" ? bestPos + "위" : "#" + bestPos);
           document.getElementById("v9StatStreak").textContent = myStats.streak + "🔥";
 
           // Live Top 5 Ranking Board (shows immediately even with 1-3 players!)
