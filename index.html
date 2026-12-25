@@ -12322,7 +12322,8 @@
           supaCount("/rest/v1/daily_scores?select=id"),
           supaCount("/rest/v1/daily_scores?select=id&" + dayFilter + deckFilter)
         ]);
-        if (Array.isArray(todayRows) && todayRows.length > 0) {
+        // An empty list is a valid answer (first player of the day); only a failed query falls back.
+        if (Array.isArray(todayRows)) {
           const curDeckKey = getTodayDailySpec().deckKey;
           const sameDeckRows = todayRows.filter(r => !r.set_label || !String(r.set_label).startsWith("DECK_") || r.set_label === curDeckKey);
           if (sameDeckRows.length > 0) todayRows.splice(0, todayRows.length, ...sameDeckRows);
