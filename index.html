@@ -8672,15 +8672,6 @@
       LEGACY_DECK_SLOTS.forEach(([d, p, id]) => { if (d === deckIdx) out[p] = id; });
       return out;
     }
-    // Deck list as this player saw it: decks finished before the switch keep their old questions.
-    function getPlayerDeckLayout() {
-      const playedOn = {};
-      try {
-        const byDate = loadPersonalStageProg().byDate || {};
-        Object.keys(byDate).sort().forEach(d => { if (playedOn[byDate[d]] === undefined) playedOn[byDate[d]] = d; });
-      } catch (e) {}
-      return DAILY_DECK_IDS.map((ids, i) => getDeckIdsForDate(i, playedOn[i]));
-    }
 
     const PERSONAL_STAGE_PROG_KEY = "nowaywhere_personal_stage_v1";
 
@@ -11498,8 +11489,22 @@
       return true;
     }
 
+    // Countries answered inside each set (slot), filled by buildOfficialAtlasMap().
+    // Stage progress counts these, so a country met in another stage is not counted early.
+    let atlasSlotCountries = [];
+    function noteSlotCountry(slot, cid) {
+      if (slot === null || !(slot >= 0)) return;
+      (atlasSlotCountries[slot] || (atlasSlotCountries[slot] = new Set())).add(cid);
+    }
+    function countStageCountries(from, to) {
+      const seen = new Set();
+      for (let i = from; i < to; i++) (atlasSlotCountries[i] || []).forEach(c => seen.add(c));
+      return seen.size;
+    }
+
     function buildOfficialAtlasMap() {
       const cleanMap = {};
+      atlasSlotCountries = [];
       const normalizeOut = (o) => (o === "bullseye" ? "bullseye" : (o === "close" ? "close" : "missed"));
       try {
         const dayKeys = [];
@@ -11549,6 +11554,7 @@
             if (!clue || !clue.targetCid) return;
             const km = Array.isArray(p.roundKm) ? Math.round(Number(p.roundKm[rIdx]) || 0) : 0;
             cleanMap[clue.targetCid] = { outcome: normalizeOut(out), km, clueId: clue.id, dateKey: dateStr };
+            noteSlotCountry(dIdx, clue.targetCid);
           });
         });
 
@@ -11569,7 +11575,9 @@
             const isPerfect18 = (statsHistory18 && (Number(statsHistory18.km) === 0 || Number(statsHistory18.pts) >= 1000));
             (getDeckIdsForDate(0, "2026-12-18") || []).forEach((cidStr) => {
               const clue = CLUE_BY_ID[cidStr];
-              if (!clue || !clue.targetCid || cleanMap[clue.targetCid]) return;
+              if (!clue || !clue.targetCid) return;
+              if (isPerfect18 || (legacyAtlas && legacyAtlas[clue.targetCid])) noteSlotCountry(0, clue.targetCid);
+              if (cleanMap[clue.targetCid]) return;
               if (isPerfect18) {
                 cleanMap[clue.targetCid] = { outcome: "bullseye", km: 0, clueId: clue.id, dateKey: "2026-12-18" };
               } else if (legacyAtlas && legacyAtlas[clue.targetCid]) {
@@ -11592,6 +11600,7 @@
             if (!clue || !clue.targetCid || !out || out === "pending") return;
             const km = Array.isArray(state.roundKm) ? Math.round(Number(state.roundKm[rIdx]) || 0) : 0;
             cleanMap[clue.targetCid] = { outcome: normalizeOut(out), km, clueId: clue.id, dateKey: state.dailyDateKey || "" };
+            noteSlotCountry(getTodayDailySpec().deckIndex, clue.targetCid);
           });
         }
       } catch (e) {}
@@ -11609,19 +11618,9 @@
       const firstTryHits = entries.filter(e => e.outcome === "bullseye" && !e.recovered && !e.upgraded && e.status !== "recovered" && e.status !== "upgraded").length;
       const mapPct = ((played / TOTAL_ATLAS_TARGET) * 100).toFixed(1);
       const accPct = played > 0 ? ((firstTryHits / played) * 100).toFixed(1) : null;
-      const myDecks = getPlayerDeckLayout();
-      const stage1Done = myDecks.slice(0, 7).flat().filter(id => {
-        const c = CLUE_BY_ID[id];
-        return c && m[c.targetCid];
-      }).length;
-      const stage2Done = myDecks.slice(7, 14).flat().filter(id => {
-        const c = CLUE_BY_ID[id];
-        return c && m[c.targetCid];
-      }).length;
-      const stage3Done = myDecks.slice(14, 21).flat().filter(id => {
-        const c = CLUE_BY_ID[id];
-        return c && m[c.targetCid];
-      }).length;
+      const stage1Done = countStageCountries(0, 7);
+      const stage2Done = countStageCountries(7, 14);
+      const stage3Done = countStageCountries(14, 21);
       const curStage = stage1Done < STAGE1_TOTAL ? 1 : (stage2Done < STAGE1_TOTAL ? 2 : 3);
       const curStageDone = curStage === 1 ? stage1Done : (curStage === 2 ? stage2Done : stage3Done);
       return { map: m, played, lime, amber, rose, firstTryHits, mapPct, accPct, stage1Done, stage2Done, stage3Done, curStage, curStageDone };
