@@ -12576,10 +12576,10 @@
     // Today's standing is shown as a plain position ("TODAY #1 / 4"): a percentage overstates tiny boards.
     function todayRankText(lang, rankPos, total) {
       const r = Number(rankPos).toLocaleString("en-US"), n = Number(total).toLocaleString("en-US");
-      if (lang === "ko") return "오늘 " + n + "명 중 " + r + "위";
-      if (lang === "ja") return "今日 " + n + "人中" + r + "位";
-      if (lang === "zh") return "今日 " + n + "人中第" + r + "名";
-      return (lang === "es" ? "HOY" : "TODAY") + " #" + r + " / " + n;
+      if (lang === "ko") return "같은 스테이지 " + n + "명 중 " + r + "위";
+      if (lang === "ja") return "同じステージ " + n + "人中" + r + "位";
+      if (lang === "zh") return "同阶段 " + n + "人中第" + r + "名";
+      return (lang === "es" ? "MISMA ETAPA" : "SAME STAGE") + " #" + r + " / " + n;
     }
     function bestDailyRankPos(stats) {
       let best = null;
