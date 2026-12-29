@@ -1090,6 +1090,21 @@
         </div>
       </div>
 
+      <!-- 4. Clean 2+1 Share Row: Emoji Dots Text vs Card Image + 1v1 Share -->
+      <div class="space-y-2 mb-3">
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnCopyEmojiText" type="button" class="tactile-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-black bg-[#FACC15] hover:bg-[#d5ff4a] text-slate-950 shadow-[0_6px_20px_rgba(250,204,21,0.28)]">
+            🟢 Copy Emoji Score
+          </button>
+          <button id="btnCopyCardImage" type="button" class="tactile-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-white/12 hover:bg-white/20 text-white border border-white/20">
+            🖼️ Copy Card Image
+          </button>
+        </div>
+        <button id="btnOneTapShareLink" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-2xl text-xs font-extrabold bg-white/[0.06] hover:bg-white/[0.14] text-slate-100 border border-white/15">
+          🔗 Share &amp; 1v1 Challenge
+        </button>
+      </div>
+
       <!-- 1v1 Duel Verdict (only shown when opened via friend's challenge link) -->
       <div id="duelSummaryBox" class="hidden mb-3 p-2.5 rounded-2xl bg-violet-500/15 border border-violet-400/35 text-xs">
         <div class="flex items-center justify-between font-extrabold mb-1.5">
@@ -1192,21 +1207,6 @@
         </div>
         <!-- 5-Question Answer & Distance Breakdown -->
         <div id="resultRoundList" class="space-y-1.5"></div>
-      </div>
-
-      <!-- 4. Clean 2+1 Share Row: Emoji Dots Text vs Card Image + 1v1 Share -->
-      <div class="space-y-2">
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btnCopyEmojiText" type="button" class="tactile-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-black bg-[#FACC15] hover:bg-[#d5ff4a] text-slate-950 shadow-[0_6px_20px_rgba(250,204,21,0.28)]">
-            🟢 Copy Emoji Score
-          </button>
-          <button id="btnCopyCardImage" type="button" class="tactile-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-white/12 hover:bg-white/20 text-white border border-white/20">
-            🖼️ Copy Card Image
-          </button>
-        </div>
-        <button id="btnOneTapShareLink" type="button" class="tactile-btn w-full py-2.5 px-3 rounded-2xl text-xs font-extrabold bg-white/[0.06] hover:bg-white/[0.14] text-slate-100 border border-white/15">
-          🔗 Share &amp; 1v1 Challenge
-        </button>
       </div>
 
       <!-- 4.5 Zero-Server Daily Reminder (1-tap recurring .ics + Home Screen tip) -->
