@@ -980,6 +980,8 @@
       </ol>
       <h3>Challenge Your Friends</h3>
       <p>Play the daily geography challenge, improve your world map knowledge, and challenge friends to beat your score. Can you find your way around the world?</p>
+      <h3>⛏️ Gold Mines</h3>
+      <p>Every correct daily answer earns you 1 pickaxe ⛏️. Open the World Atlas (🗺️) and tap a gold mine to dig. Finish a whole mine to get a retry pass, which lets you retry the countries you got wrong.</p>
     </section>
   </div>
 
@@ -12811,7 +12813,9 @@
           "Lock in your answer and test your geography knowledge."
         ],
         challenge: "Challenge Your Friends",
-        desc2: "Play the daily geography challenge, improve your world map knowledge, and challenge friends to beat your score. Can you find your way around the world?"
+        desc2: "Play the daily geography challenge, improve your world map knowledge, and challenge friends to beat your score. Can you find your way around the world?",
+        mineTitle: "⛏️ Gold Mines",
+        mine: "Every correct daily answer earns you 1 pickaxe ⛏️. Open the World Atlas (🗺️) and tap a gold mine to dig. Finish a whole mine to get a retry pass, which lets you retry the countries you got wrong."
       },
       ko: {
         title: "NoWayWhere? - 매일 즐기는 세계지도 지리 퀴즈 게임",
@@ -12824,7 +12828,9 @@
           "정답을 확정하고 지리 상식 점수를 확인하세요."
         ],
         challenge: "친구와 대결하기",
-        desc2: "매일 새로운 데일리 지리 챌린지를 즐기고, 월드 아틀라스를 채우며, 친구에게 링크를 보내 내 점수에 도전하게 해보세요."
+        desc2: "매일 새로운 데일리 지리 챌린지를 즐기고, 월드 아틀라스를 채우며, 친구에게 링크를 보내 내 점수에 도전하게 해보세요.",
+        mineTitle: "⛏️ 금광 캐기",
+        mine: "데일리 문제를 맞힐 때마다 곡괭이 ⛏️ 1개를 받아요. 월드 아틀라스(🗺️ 도감)를 열고 금광을 눌러 캐 보세요. 광산 하나를 다 캐면 복구권을 받아, 틀렸던 나라를 다시 풀 수 있어요."
       },
       ja: {
         title: "NoWayWhere? - 毎日遊べる世界地図クイズゲーム",
@@ -12837,7 +12843,9 @@
           "回答を確定してスコアを確認しましょう。"
         ],
         challenge: "友達と対戦",
-        desc2: "毎日のデイリーチャレンジに挑戦し、ワールドアトラスを埋めて、友達とスコアを競い合いましょう。"
+        desc2: "毎日のデイリーチャレンジに挑戦し、ワールドアトラスを埋めて、友達とスコアを競い合いましょう。",
+        mineTitle: "⛏️ 金鉱を掘る",
+        mine: "デイリー問題に正解するたびに、つるはし⛏️が1本もらえます。ワールドアトラス（🗺️ 図鑑）を開き、金鉱をタップして掘りましょう。鉱山を1つ掘り終えると復旧券がもらえ、間違えた国に再挑戦できます。"
       },
       zh: {
         title: "NoWayWhere? - 每日世界地图地理问答游戏",
@@ -12850,7 +12858,9 @@
           "锁定答案，测试你的地理知识。"
         ],
         challenge: "挑战好友",
-        desc2: "每天参与地理挑战，点亮世界图鉴，并分享链接邀请好友挑战你的分数。"
+        desc2: "每天参与地理挑战，点亮世界图鉴，并分享链接邀请好友挑战你的分数。",
+        mineTitle: "⛏️ 挖金矿",
+        mine: "每答对一道每日题目，可获得1把镐子⛏️。打开世界图鉴（🗺️），点击金矿即可开挖。挖完一整座矿，可获得复原券，重新挑战答错的国家。"
       },
       es: {
         title: "NoWayWhere? - Juego Diario de Geografía y Mapa Mundial",
@@ -12863,7 +12873,9 @@
           "Confirma tu respuesta y pon a prueba tu geografía."
         ],
         challenge: "Desafía a tus Amigos",
-        desc2: "Juega el reto diario, completa tu Atlas Mundial y desafía a tus amigos a superar tu puntuación."
+        desc2: "Juega el reto diario, completa tu Atlas Mundial y desafía a tus amigos a superar tu puntuación.",
+        mineTitle: "⛏️ Minas de oro",
+        mine: "Cada respuesta diaria correcta te da 1 pico ⛏️. Abre el Atlas Mundial (🗺️) y toca una mina de oro para excavar. Al completar una mina ganas un pase para volver a intentar los países que fallaste."
       }
     };
 
@@ -12881,6 +12893,8 @@
       for (let i = 0; i < lis.length && i < L.steps.length; i++) lis[i].textContent = L.steps[i];
       if (h3s[1]) h3s[1].textContent = L.challenge;
       if (ps[1]) ps[1].textContent = L.desc2;
+      if (h3s[2]) h3s[2].textContent = L.mineTitle;
+      if (ps[2]) ps[2].textContent = L.mine;
     }
 
     function applyLanguageToStaticUI() {
